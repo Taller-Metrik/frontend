@@ -164,6 +164,26 @@ class ApiIntegrationTest {
 
     @Test
     @Evidencia(
+        id = "FI-16", nombre = "Descarga del DXF crudo y comparativo", requisito = "RF-12, OE3",
+        entrada = "GET /surveys/55/export/dxf?scale=50&etapa=crudo y ...&etapa=comparar simulados",
+        esperado = "La consulta lleva la etapa en el formato del servidor y los bytes llegan completos",
+    )
+    fun dxfPorEtapa() = runBlocking {
+        val dxf = "0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n"
+        repeat(2) { server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/dxf").body(dxf).build()) }
+        val repo = DefaultPlanRepository(api)
+        val crudo = repo.exportDxf(55, 50, com.metrik.app.data.repository.DxfStage.RAW)
+        val comparar = repo.exportDxf(55, 50, com.metrik.app.data.repository.DxfStage.COMPARE)
+        val q1 = server.takeRequest().url.query
+        val q2 = server.takeRequest().url.query
+        ev.obtenido = "consultas: $q1 | $q2; bytes=${crudo.size}, ${comparar.size}"
+        assertEquals("scale=50&etapa=crudo", q1)
+        assertEquals("scale=50&etapa=comparar", q2)
+        assertEquals(dxf, crudo.decodeToString())
+    }
+
+    @Test
+    @Evidencia(
         id = "FI-11", nombre = "Descarga del informe técnico en PDF", requisito = "RF-28 (CU-10)",
         entrada = "GET /surveys/55/report.pdf simulado",
         esperado = "Ruta /api/v1/surveys/55/report.pdf y bytes del PDF recibidos completos",
