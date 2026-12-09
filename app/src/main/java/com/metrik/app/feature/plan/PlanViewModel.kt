@@ -14,6 +14,7 @@ import com.metrik.app.data.remote.ImportedPlanDto
 import com.metrik.app.data.remote.MlAnalysisDto
 import com.metrik.app.data.remote.userMessage
 import com.metrik.app.data.repository.DxfComparisonStore
+import com.metrik.app.data.repository.DxfStage
 import com.metrik.app.data.repository.InMemoryDxfComparisonStore
 import com.metrik.app.data.repository.PlanRepository
 import com.metrik.app.data.repository.SavedDxfComparison
@@ -118,6 +119,23 @@ class PlanViewModel(
         val bytes = plans.exportDxf(remoteId, s.scale)
         val where = saveFile(dxfFileName(s.survey?.name ?: "plano", s.scale), bytes)
         _state.update { it.copy(message = "DXF guardado en $where") }
+    }
+
+    /**
+     * DXF del trazo sin suavizar ([DxfStage.RAW]) o superpuesto al plano ([DxfStage.COMPARE]) para la validación
+     * experimental: el servidor guarda el trazo crudo, así que primero se sincroniza el recorrido.
+     */
+    fun exportDxfStage(stage: DxfStage) = runBusy {
+        val remoteId = ensureSynced()
+        val s = _state.value
+        val bytes = plans.exportDxf(remoteId, s.scale, stage)
+        val where = saveFile(dxfFileName(s.survey?.name ?: "plano", s.scale, stage), bytes)
+        val what = when (stage) {
+            DxfStage.SMOOTHED -> "DXF"
+            DxfStage.RAW -> "DXF sin suavizar"
+            DxfStage.COMPARE -> "DXF comparativo (suavizado + crudo)"
+        }
+        _state.update { it.copy(message = "$what guardado en $where") }
     }
 
     /** Informe técnico en PDF (CU-10): lo genera el servidor, así que primero se sincroniza el recorrido. */
@@ -249,7 +267,8 @@ class PlanViewModel(
         fun axisPath(a: com.metrik.app.core.geometry.Point, b: com.metrik.app.core.geometry.Point) =
             listOf(a, com.metrik.app.core.geometry.Point(b.x, a.y), b)
 
-        fun dxfFileName(name: String, scale: Int) = "metrik_${slug(name)}_1-$scale.dxf"
+        fun dxfFileName(name: String, scale: Int, stage: DxfStage = DxfStage.SMOOTHED) =
+            "metrik_${slug(name)}_1-$scale${stage.suffix}.dxf"
 
         fun reportFileName(name: String) = "metrik_informe_${slug(name)}.pdf"
 

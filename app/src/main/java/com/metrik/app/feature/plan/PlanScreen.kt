@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrik.app.core.geometry.Geometry
 import com.metrik.app.core.geometry.Scale
+import com.metrik.app.data.repository.DxfStage
 import com.metrik.app.domain.SurveyMode
 import com.metrik.app.ui.components.ErrorBanner
 import com.metrik.app.ui.components.MetrikTopBar
@@ -167,6 +168,20 @@ fun PlanScreen(
                 }
                 Button(onClick = vm::exportDxf, enabled = !s.busy, modifier = Modifier.weight(1f).testTag("plan_export_dxf")) {
                     Icon(Icons.Filled.Download, null); Spacer(Modifier.width(4.dp)); Text("Exportar CAD")
+                }
+            }
+            // Validación experimental: el trazo antes del suavizado, solo o superpuesto al plano, para medirlo en CAD.
+            // Un plano importado no se suaviza, así que no tiene trazo crudo.
+            if (survey.mode != SurveyMode.IMPORTED) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { vm.exportDxfStage(DxfStage.RAW) }, enabled = !s.busy,
+                        modifier = Modifier.weight(1f).testTag("plan_export_dxf_raw"),
+                    ) { Text("DXF sin suavizar") }
+                    OutlinedButton(
+                        onClick = { vm.exportDxfStage(DxfStage.COMPARE) }, enabled = !s.busy,
+                        modifier = Modifier.weight(1f).testTag("plan_export_dxf_compare"),
+                    ) { Text("DXF comparar") }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

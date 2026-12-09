@@ -54,7 +54,12 @@ interface MetrikApi {
 
     @Streaming
     @GET("surveys/{id}/export/dxf")
-    suspend fun exportDxf(@Path("id") id: Int, @Query("scale") scale: Int?): ResponseBody
+    suspend fun exportDxf(
+        @Path("id") id: Int,
+        @Query("scale") scale: Int?,
+        /** suavizado (por defecto en el servidor), crudo o comparar; ver [com.metrik.app.data.repository.DxfStage]. */
+        @Query("etapa") stage: String? = null,
+    ): ResponseBody
 
     /** Informe técnico de la medición en PDF (CU-10, RF-28). */
     @Streaming

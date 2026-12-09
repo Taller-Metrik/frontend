@@ -13,9 +13,23 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
+/**
+ * Qué se dibuja en el DXF. El trazo crudo (antes del suavizado) sirve para la validación experimental:
+ * medirlo en AutoCAD/LibreCAD y compararlo con el plano suavizado y con la wincha (OE3).
+ * [api] es el valor del parámetro `etapa` del servidor y [suffix] lo que se agrega al nombre del archivo.
+ */
+enum class DxfStage(val api: String, val suffix: String) {
+    SMOOTHED("suavizado", ""),
+    RAW("crudo", "_crudo"),
+    COMPARE("comparar", "_comparar"),
+}
+
 /** Funciones del plano que requieren el backend: DXF, análisis ML e informe técnico (RF-04, RF-12, RF-15, RF-28). */
 interface PlanRepository {
     suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray
+    /** DXF de una etapa del procesamiento (ver [DxfStage]). */
+    suspend fun exportDxf(remoteId: Int, scale: Int, stage: DxfStage): ByteArray =
+        if (stage == DxfStage.SMOOTHED) exportDxf(remoteId, scale) else throw UnsupportedOperationException()
     suspend fun ml(remoteId: Int): MlAnalysisDto
     /** Informe técnico de la medición en PDF (CU-10). */
     suspend fun reportPdf(remoteId: Int): ByteArray
@@ -26,6 +40,8 @@ interface PlanRepository {
 
 class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {
     override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = api.api().exportDxf(remoteId, scale).bytes()
+    override suspend fun exportDxf(remoteId: Int, scale: Int, stage: DxfStage): ByteArray =
+        api.api().exportDxf(remoteId, scale, stage.api.takeIf { stage != DxfStage.SMOOTHED }).bytes()
     override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)
     override suspend fun reportPdf(remoteId: Int): ByteArray = api.api().reportPdf(remoteId).bytes()
     override suspend fun importDxf(bytes: ByteArray, fileName: String, units: String?): ImportedPlanDto {
