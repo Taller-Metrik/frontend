@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Satellite
 import androidx.compose.material.icons.filled.Settings
@@ -163,6 +164,7 @@ fun ProjectDetailScreen(
     onMeasureInterior: () -> Unit,
     onMeasureExterior: () -> Unit,
     onOpenPlan: (Long) -> Unit,
+    onHousePlan: () -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val local by vm.local.collectAsStateWithLifecycle()
@@ -201,6 +203,16 @@ fun ProjectDetailScreen(
                     )
                 }
             }
+            // Plano de vivienda (CU-08): une los ambientes ya medidos por sus muros compartidos
+            if (local.count { it.mode.isRoom } >= 2) item {
+                Card(Modifier.fillMaxWidth().clickable(onClick = onHousePlan).testTag("house_plan")) {
+                    ListItem(
+                        headlineContent = { Text("Plano de vivienda") },
+                        supportingContent = { Text("Une los ambientes medidos por sus muros: planta completa, cuadro de áreas y DXF.") },
+                        leadingContent = { Icon(Icons.Filled.Home, null, tint = MaterialTheme.colorScheme.primary) },
+                    )
+                }
+            }
             item { if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth()) }
             item { ErrorBanner(s.error) }
             item { Text("Mediciones guardadas", style = MaterialTheme.typography.titleSmall) }
@@ -211,7 +223,7 @@ fun ProjectDetailScreen(
                         headlineContent = { Text(sv.name) },
                         supportingContent = {
                             androidx.compose.foundation.layout.Column {
-                                Text("${if (sv.mode == SurveyMode.INTERIOR) "Interior" else "Exterior"} · ${sv.areaM2.m2()} · ${sv.perimeterM.m()} · 1:${sv.scaleDenominator}")
+                                Text("${sv.mode.shortLabel} ·${sv.areaM2.m2()} · ${sv.perimeterM.m()} · 1:${sv.scaleDenominator}")
                                 Text(
                                     if (sv.synced) "✔ Guardado en el servidor" else "↑ Solo en este celular — toca la nube para subirlo",
                                     style = MaterialTheme.typography.labelSmall,

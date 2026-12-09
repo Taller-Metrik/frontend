@@ -41,12 +41,25 @@ class AppContainer(context: Context) {
     val projects: ProjectRepository by lazy { DefaultProjectRepository(api) }
     val surveys: SurveyRepository by lazy { DefaultSurveyRepository(api, database.surveyDao()) }
     val plans: PlanRepository by lazy { DefaultPlanRepository(api) }
+    /** Comparaciones con el plano oficial DXF guardadas en el celular (una por recorrido). */
+    val dxfComparisons: com.metrik.app.data.repository.DxfComparisonStore by lazy {
+        com.metrik.app.data.repository.FileDxfComparisonStore(java.io.File(app.filesDir, "dxf"))
+    }
+    val fences: com.metrik.app.data.repository.FenceRepository by lazy {
+        com.metrik.app.data.repository.DefaultFenceRepository(api)
+    }
+    val finishes: com.metrik.app.data.repository.FinishesRepository by lazy {
+        com.metrik.app.data.repository.DefaultFinishesRepository(api)
+    }
+    val floorPlans: com.metrik.app.data.repository.FloorPlanRepository by lazy {
+        com.metrik.app.data.repository.DefaultFloorPlanRepository(api)
+    }
     val validation: ValidationRepository by lazy { DefaultValidationRepository(api) }
     val calibrations: com.metrik.app.data.repository.CalibrationRepository by lazy {
         com.metrik.app.data.repository.DefaultCalibrationRepository(api)
     }
 
-    val location: LocationSource by lazy { FusedLocationSource(app) }
+    val location: LocationSource by lazy { FusedLocationSource(app, scope) }
     val heading: HeadingSensor by lazy { HeadingSensor(app) }
 
     /** Solo pruebas E2E: reemplaza el odómetro físico. En la app real siempre es null. */

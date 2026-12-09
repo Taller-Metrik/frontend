@@ -2,8 +2,14 @@ package com.metrik.app.data
 
 import com.metrik.app.core.geometry.Point
 import com.metrik.app.data.remote.ApiClient
+import com.metrik.app.data.remote.FenceInDto
+import com.metrik.app.data.remote.FloorJoinDto
+import com.metrik.app.data.remote.FloorPlanInDto
+import com.metrik.app.data.remote.GateDto
 import com.metrik.app.data.remote.userMessage
 import com.metrik.app.data.repository.DefaultAuthRepository
+import com.metrik.app.data.repository.DefaultFenceRepository
+import com.metrik.app.data.repository.DefaultFloorPlanRepository
 import com.metrik.app.data.repository.DefaultPlanRepository
 import com.metrik.app.data.repository.DefaultProjectRepository
 import com.metrik.app.data.repository.DefaultSurveyRepository
@@ -158,6 +164,68 @@ class ApiIntegrationTest {
 
     @Test
     @Evidencia(
+        id = "FI-16", nombre = "Descarga del DXF crudo y comparativo", requisito = "RF-12, OE3",
+        entrada = "GET /surveys/55/export/dxf?scale=50&etapa=crudo y ...&etapa=comparar simulados",
+        esperado = "La consulta lleva la etapa en el formato del servidor y los bytes llegan completos",
+    )
+    fun dxfPorEtapa() = runBlocking {
+        val dxf = "0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n"
+        repeat(2) { server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/dxf").body(dxf).build()) }
+        val repo = DefaultPlanRepository(api)
+        val crudo = repo.exportDxf(55, 50, com.metrik.app.data.repository.DxfStage.RAW)
+        val comparar = repo.exportDxf(55, 50, com.metrik.app.data.repository.DxfStage.COMPARE)
+        val q1 = server.takeRequest().url.query
+        val q2 = server.takeRequest().url.query
+        ev.obtenido = "consultas: $q1 | $q2; bytes=${crudo.size}, ${comparar.size}"
+        assertEquals("scale=50&etapa=crudo", q1)
+        assertEquals("scale=50&etapa=comparar", q2)
+        assertEquals(dxf, crudo.decodeToString())
+    }
+
+    @Test
+    @Evidencia(
+        id = "FI-11", nombre = "Descarga del informe técnico en PDF", requisito = "RF-28 (CU-10)",
+        entrada = "GET /surveys/55/report.pdf simulado",
+        esperado = "Ruta /api/v1/surveys/55/report.pdf y bytes del PDF recibidos completos",
+    )
+    fun informeTecnicoPdf() = runBlocking {
+        val pdf = "%PDF-1.4\n% MetriK\n%%EOF\n"
+        server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/pdf").body(pdf).build())
+        val bytes = DefaultPlanRepository(api).reportPdf(55)
+        val req = server.takeRequest()
+        ev.obtenido = "${req.url.encodedPath} → ${bytes.size} bytes"
+        assertTrue(req.url.encodedPath.endsWith("/surveys/55/report.pdf"))
+        assertEquals(pdf, bytes.decodeToString())
+    }
+
+    @Test
+    @Evidencia(
+        id = "FI-12", nombre = "Metrado del cerco perimétrico por la API", requisito = "RF-27 (CU-09)",
+        entrada = "POST /surveys/55/fence con cerco de alambre y un portón; respuesta simulada con una partida y presupuesto",
+        esperado = "JSON con kind, gates[side, width_m] y prices; respuesta con U95, partida y total deserializados",
+    )
+    fun cercoPerimetrico() = runBlocking {
+        server.enqueue(json(200, """{"survey_id":55,"kind":"wire","perimeter_m":320.0,"perimeter_u95_m":9.6,"net_length_m":316.0,
+            "items":[{"key":"posts_total","description":"Postes en total","unit":"und","quantity":107,"min":106,"max":112,"purchase":112,"priceable":true}],
+            "assumptions":["Postes cada 3 m"],"notes":["Metrado referencial"],
+            "budget":{"lines":[],"direct_cost":2800.0,"overhead_pct":10.0,"overhead":280.0,"profit_pct":5.0,"profit":140.0,
+            "subtotal":3220.0,"igv_pct":18.0,"igv":579.6,"total":3799.6,"missing_prices":[],"currency":"PEN"}}"""))
+        val out = DefaultFenceRepository(api).calculate(
+            55, FenceInDto(kind = "wire", gates = listOf(GateDto(0, 4.0)), prices = mapOf("posts_total" to 25.0)),
+        )
+        val req = server.takeRequest()
+        val body = req.body!!.utf8()
+        ev.obtenido = "${req.method} ${req.url.encodedPath} $body → U95=${out.perimeterU95M}, total=${out.budget?.total}"
+        assertEquals("POST", req.method)
+        assertTrue(req.url.encodedPath.endsWith("/surveys/55/fence"))
+        assertTrue("\"kind\":\"wire\"" in body && "\"width_m\":4.0" in body && "\"posts_total\":25.0" in body)
+        assertEquals(9.6, out.perimeterU95M!!, 1e-9)
+        assertEquals(112.0, out.items.single().purchase, 1e-9)
+        assertEquals(3799.6, out.budget!!.total, 1e-9)
+    }
+
+    @Test
+    @Evidencia(
         id = "FI-06", nombre = "Enviar lecturas de wincha", requisito = "RF-13, RF-14",
         entrada = "Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20",
         esperado = "PUT con muros ordenados por índice; reporte deserializado",
@@ -211,5 +279,63 @@ class ApiIntegrationTest {
         assertEquals("/api/v1/surveys/18", r.url.encodedPath)
         assertEquals(vacia, id)
         assertEquals(5, s.vertices.size)
+    }
+
+    @Test
+    @Evidencia(
+        id = "FI-15", nombre = "Abrir un plano importado del servidor", requisito = "RF-11 (CU-05), RF-17",
+        objetivo = "Verificar que un recorrido «imported» del servidor se guarda en el celular como plano importado, no como interior.",
+        entrada = "GET /surveys/21 con mode = imported",
+        esperado = "La copia local tiene modo imported y sus 4 vértices",
+    )
+    fun descargaPlanoImportado() = runBlocking {
+        val detalle = """{"id":21,"project_id":2,"name":"Plano escaneado","mode":"imported","area_m2":12.0,"perimeter_m":14.0,
+            "closed":true,"scale_denominator":50,"vertices":[[0,0],[4,0],[4,3],[0,3]],"wall_lengths_m":[4,3,4,3]}"""
+        server.enqueue(json(200, detalle))
+        val repo = DefaultSurveyRepository(api, InMemorySurveyDao())
+        val s = repo.getLocal(repo.downloadRemote(2, 21))!!
+        ev.obtenido = "modo=${s.mode.api}, vértices=${s.vertices.size}"
+        assertEquals("imported", s.mode.api)
+        assertEquals(4, s.vertices.size)
+    }
+
+    @Test
+    @Evidencia(
+        id = "FI-13", nombre = "Plano de vivienda por la API", requisito = "RF-25 (CU-08)",
+        objetivo = "Verificar el JSON del plano de vivienda y la lectura de los ambientes ubicados y las advertencias.",
+        entrada = "POST /projects/7/floor-plan con 2 ambientes y una unión; respuesta simulada",
+        esperado = "JSON con rooms, joins[a_survey, a_wall, b_survey, b_wall, thickness_m]; respuesta con vértices, área total y advertencia",
+    )
+    fun planoVivienda() = runBlocking {
+        server.enqueue(json(200, """{"project_id":7,"rooms":[{"survey_id":41,"name":"Sala","vertices":[[0,0],[4,0],[4,3],[0,3]],"area_m2":12.0}],
+            "total_area_m2":12.0,"warnings":["El ambiente «Cocina» está sin unir: no se incluye en la planta."]}"""))
+        val out = DefaultFloorPlanRepository(api).plan(7, FloorPlanInDto(listOf(41, 42), listOf(FloorJoinDto(41, 1, 42, 3, 0.15))))
+        val req = server.takeRequest()
+        val body = req.body!!.utf8()
+        ev.obtenido = "${req.method} ${req.url.encodedPath} $body → ambientes=${out.rooms.size}, advertencias=${out.warnings}"
+        assertEquals("POST", req.method)
+        assertTrue(req.url.encodedPath.endsWith("/projects/7/floor-plan"))
+        assertTrue("\"rooms\":[41,42]" in body && "\"a_wall\":1" in body && "\"thickness_m\":0.15" in body)
+        assertEquals(4, out.rooms.single().vertices.size)
+        assertEquals(12.0, out.totalAreaM2, 1e-9)
+        assertEquals(1, out.warnings.size)
+    }
+
+    @Test
+    @Evidencia(
+        id = "FI-14", nombre = "Unión por puerta en el JSON del plano de vivienda", requisito = "RF-25 (CU-08)",
+        objetivo = "Verificar que una unión por puerta envía a_point y b_point y no envía los números de muro.",
+        entrada = "Unión Pasillo (41) ↔ Sala (42) con puertas (2; 1,2) y (2; 0)",
+        esperado = "JSON con a_point [2.0,1.2] y b_point [2.0,0.0], sin a_wall ni b_wall",
+    )
+    fun unionPorPuerta() = runBlocking {
+        server.enqueue(json(200, """{"project_id":7,"rooms":[],"total_area_m2":0.0,"warnings":[]}"""))
+        DefaultFloorPlanRepository(api).plan(
+            7, FloorPlanInDto(listOf(41, 42), listOf(FloorJoinDto(41, null, 42, null, 0.15, aPoint = listOf(2.0, 1.2), bPoint = listOf(2.0, 0.0)))),
+        )
+        val body = server.takeRequest().body!!.utf8()
+        ev.obtenido = body
+        assertTrue("\"a_point\":[2.0,1.2]" in body && "\"b_point\":[2.0,0.0]" in body)
+        assertTrue("a_wall" !in body && "b_wall" !in body)
     }
 }

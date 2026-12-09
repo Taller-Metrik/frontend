@@ -27,6 +27,9 @@ data class GpsPointDto(
     val lon: Double,
     @SerialName("accuracy_m") val accuracyM: Double,
     @SerialName("timestamp_s") val timestampS: Double? = null,
+    val satellites: Int? = null,
+    @SerialName("cn0_dbhz") val cn0DbHz: Double? = null,
+    @SerialName("vertex_id") val vertexId: Int? = null,
 )
 
 @Serializable
@@ -47,6 +50,8 @@ data class SurveyCreateDto(
     @SerialName("scale_denominator") val scaleDenominator: Int? = null,
     val capture: CaptureDto? = null,
     val transport: String? = null,
+    /** Etapas del procesamiento en el celular (solo diagnóstico; el servidor no las usa para calcular). */
+    val stages: Map<String, List<List<Double>>>? = null,
 )
 
 @Serializable
@@ -153,3 +158,16 @@ data class GpsReferenceDto(
 
 @Serializable
 data class CalibrationDto(val kind: String, @SerialName("device_id") val deviceId: String?, val params: Map<String, Double>)
+
+/** Plano oficial importado de LibreCAD/AutoCAD (POST /geometry/import-dxf): contorno en metros, anclado en su punto de partida. */
+@Serializable
+data class ImportedPlanDto(
+    val vertices: List<List<Double>>,
+    @SerialName("area_m2") val areaM2: Double,
+    @SerialName("perimeter_m") val perimeterM: Double,
+    @SerialName("wall_lengths_m") val wallLengthsM: List<Double>,
+    val origin: List<Double>,
+    val units: String,
+    @SerialName("units_assumed") val unitsAssumed: Boolean,
+    val layer: String,
+)
