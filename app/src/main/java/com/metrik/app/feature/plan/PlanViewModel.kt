@@ -66,6 +66,12 @@ class PlanViewModel(
 
     fun setPoints(a: Int, b: Int) = _state.update { it.copy(pointA = a, pointB = b) }
 
+    /** Esquina de partida. Si es la misma que la de llegada se intercambian (nunca queda una distancia 0). */
+    fun setFrom(i: Int) = _state.update { s -> if (i == s.pointB) s.copy(pointA = i, pointB = s.pointA) else s.copy(pointA = i) }
+
+    /** Esquina de llegada. Si es la misma que la de partida se intercambian. */
+    fun setTo(i: Int) = _state.update { s -> if (i == s.pointA) s.copy(pointA = s.pointB, pointB = i) else s.copy(pointB = i) }
+
     /** Medidas de cada muro en el papel (mm) según la escala elegida. */
     fun paperMm(): List<Double> {
         val s = _state.value
@@ -119,6 +125,10 @@ class PlanViewModel(
     }
 
     companion object {
+        /** Camino «por los ejes» (Manhattan) de [a] a [b]: primero al este u oeste, luego al norte o sur. */
+        fun axisPath(a: com.metrik.app.core.geometry.Point, b: com.metrik.app.core.geometry.Point) =
+            listOf(a, com.metrik.app.core.geometry.Point(b.x, a.y), b)
+
         fun dxfFileName(name: String, scale: Int) = "metrik_${slug(name)}_1-$scale.dxf"
 
         fun reportFileName(name: String) = "metrik_informe_${slug(name)}.pdf"

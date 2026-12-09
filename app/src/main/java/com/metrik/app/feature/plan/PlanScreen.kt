@@ -99,20 +99,14 @@ fun PlanScreen(
                 Icon(Icons.Filled.Insights, null); Spacer(Modifier.width(6.dp)); Text("Ver precisión y margen de error")
             }
             Spacer(Modifier.height(12.dp))
-            Text("Resumen", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            StatRow("Modo", survey.mode.shortLabel)
-            StatRow("Área", a.areaM2.m2())
-            StatRow("Perímetro", a.perimeterM.m())
-            StatRow("Forma", if (a.isConvex) "Convexa" else "Cóncava (${a.concaveVertices.size} vértice(s))")
-            StatRow("Suma de ángulos", "${a.angleSumDeg.deg()} (esperado ${a.expectedAngleSumDeg.deg()})")
-            StatRow("Estado", if (survey.synced) "Sincronizado (#${survey.remoteId})" else "Solo en el celular", Modifier.testTag("plan_sync_state"))
+            PlanSummaryCard(survey, a)
 
             Spacer(Modifier.height(12.dp))
-            Text("Escala del plano", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Scale.STANDARD.forEach { d ->
-                    FilterChip(selected = s.scale == d, onClick = { vm.setScale(d) }, label = { Text("1:$d") }, modifier = Modifier.testTag("scale_$d"))
-                }
+            PaperScaleCard(s.scale, vm::setScale)
+
+            if (survey.mode == SurveyMode.EXTERIOR) {
+                Spacer(Modifier.height(12.dp))
+                ReferenceMapCard(a.vertices)
             }
 
             Spacer(Modifier.height(8.dp))
@@ -128,20 +122,7 @@ fun PlanScreen(
             }
 
             Spacer(Modifier.height(8.dp))
-            Text("Distancia entre vértices", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            val n = a.vertices.size
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("A:", Modifier.padding(top = 14.dp))
-                (0 until n).forEach { i -> FilterChip(s.pointA == i, { vm.setPoints(i, s.pointB) }, { Text("V${i + 1}") }) }
-            }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("B:", Modifier.padding(top = 14.dp))
-                (0 until n).forEach { i -> FilterChip(s.pointB == i, { vm.setPoints(s.pointA, i) }, { Text("V${i + 1}") }) }
-            }
-            val pa = a.vertices[s.pointA.coerceIn(0, n - 1)]
-            val pb = a.vertices[s.pointB.coerceIn(0, n - 1)]
-            StatRow("Euclidiana (línea recta)", Geometry.euclidean(pa, pb).m(), Modifier.testTag("dist_euclid"))
-            StatRow("Manhattan (recorrido en ejes)", Geometry.manhattan(pa, pb).m(), Modifier.testTag("dist_manhattan"))
+            VertexDistanceCard(a.vertices, s.pointA, s.pointB, vm::setFrom, vm::setTo)
 
             s.ml?.let { ml ->
                 Spacer(Modifier.height(8.dp))

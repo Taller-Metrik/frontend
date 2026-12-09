@@ -135,13 +135,13 @@ class ViewModelsTest {
                     for (i in 0..3) for (k in 0 until 40) {
                         val (x1, y1) = poly[i]
                         val (x2, y2) = poly[(i + 1) % 4]
-                        emit(at(x1 + (x2 - x1) * k / 40, y1 + (y2 - y1) * k / 40, k.toDouble()))
+                        emit(at(x1 + (x2 - x1) * k / 40, y1 + (y2 - y1) * k / 40, 100.0 + i * 40 + k)) // la hora avanza
                     }
                 }
             }
         }
         val repo = FakeSurveyRepository()
-        val vm = GpsViewModel(1, source, repo)
+        val vm = GpsViewModel(1, source, repo, startGate = { com.metrik.app.gps.GpsStartGate.off() })
         vm.calibrate()
         val cal = vm.state.value
         recording = true
@@ -178,15 +178,18 @@ class ViewModelsTest {
         }
         val brujula = flow { repeat(pasos) { emit(0.0) } } // 0 rad = norte
         // A) quieto
-        val vmA = GpsViewModel(1, source, FakeSurveyRepository(), compassSteps = brujula, stepLengthM = 0.70)
+        val vmA = GpsViewModel(1, source, FakeSurveyRepository(), startGate = { com.metrik.app.gps.GpsStartGate.off() }, compassSteps = brujula, stepLengthM = 0.70)
         vmA.calibrate(); calibrated = true; vmA.startRecording()
         val quieto = vmA.state.value
         // B) caminando 10 pasos al norte
-        calibrated = false; pasos = 10
+        // La brújula es un sensor en vivo: queda encendida desde la precisión y los pasos llegan al caminar
+        calibrated = false
+        val brujulaEnVivo = kotlinx.coroutines.flow.MutableSharedFlow<Double>(extraBufferCapacity = 100)
         val vmB = GpsViewModel(1, object : LocationSource {
             override val samples = flow { if (!calibrated) repeat(15) { emit(at(0.0, 0.0, it.toDouble())) } }
-        }, FakeSurveyRepository(), compassSteps = brujula, stepLengthM = 0.70)
+        }, FakeSurveyRepository(), startGate = { com.metrik.app.gps.GpsStartGate.off() }, compassSteps = brujulaEnVivo, stepLengthM = 0.70)
         vmB.calibrate(); calibrated = true; vmB.startRecording()
+        repeat(10) { brujulaEnVivo.emit(0.0) }
         val caminando = vmB.state.value
         val ultimo = caminando.track.last()
         ev.obtenido = "A) puntos=${quieto.track.size}, correcciones=${quieto.gpsCorrections}; " +
@@ -196,6 +199,41 @@ class ViewModelsTest {
         assertEquals(11, caminando.track.size)
         assertEquals(7.0, ultimo.y, 0.01)
         assertEquals(0.0, ultimo.x, 0.01)
+    }
+
+    @Test
+    @Evidencia(
+        id = "FU-123", nombre = "Distancia entre vértices sin equivocarse", requisito = "RF-07",
+        objetivo = "Verificar que «Desde» y «Hasta» nunca quedan en la misma esquina (distancia 0) y que el camino por los "
+            + "ejes que se dibuja va primero al este y luego al norte.",
+        entrada = "Aula 5×4 m; Desde V1, Hasta V3; luego Hasta = V1 (la misma que Desde); camino de (0,0) a (5,4)",
+        esperado = "Al elegir V1 en «Hasta» se intercambian: Desde V3, Hasta V1; camino (0,0) → (5,0) → (5,4)",
+    )
+    fun distanciaEntreVertices() = runBlocking {
+        val repo = FakeSurveyRepository()
+        val id = repo.saveLocal(
+            LocalSurvey(
+                projectId = 1, name = "Aula", mode = SurveyMode.INTERIOR,
+                vertices = listOf(Point(0.0, 0.0), Point(5.0, 0.0), Point(5.0, 4.0), Point(0.0, 4.0)),
+                areaM2 = 20.0, perimeterM = 18.0, scaleDenominator = 50,
+            ),
+        )
+        val noPlan = object : PlanRepository {
+            override suspend fun exportDxf(remoteId: Int, scale: Int) = ByteArray(0)
+            override suspend fun reportPdf(remoteId: Int) = ByteArray(0)
+            override suspend fun ml(remoteId: Int) = error("no usado")
+        }
+        val vm = PlanViewModel(id, repo, noPlan) { _, _ -> "" }
+        withTimeout(5_000) { vm.state.first { it.analysis != null } }
+        vm.setFrom(0); vm.setTo(2)
+        val antes = vm.state.value.pointA to vm.state.value.pointB
+        vm.setTo(0)
+        val despues = vm.state.value.pointA to vm.state.value.pointB
+        val camino = PlanViewModel.axisPath(Point(0.0, 0.0), Point(5.0, 4.0))
+        ev.obtenido = "antes=$antes, tras elegir V1 en Hasta=$despues, camino=$camino"
+        assertEquals(0 to 2, antes)
+        assertEquals(2 to 0, despues)
+        assertEquals(listOf(Point(0.0, 0.0), Point(5.0, 0.0), Point(5.0, 4.0)), camino)
     }
 
     @Test
