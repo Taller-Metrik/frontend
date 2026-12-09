@@ -4,10 +4,14 @@ import com.metrik.app.data.remote.ApiClient
 import com.metrik.app.data.remote.CalibrationDto
 import com.metrik.app.data.remote.GpsReferenceDto
 import com.metrik.app.data.remote.GpsReferenceInDto
+import com.metrik.app.data.remote.ImportedPlanDto
 import com.metrik.app.data.remote.MlAnalysisDto
 import com.metrik.app.data.remote.ReferencesDto
 import com.metrik.app.data.remote.SurveyValidationDto
 import com.metrik.app.data.remote.WallReferenceDto
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /** Funciones del plano que requieren el backend: DXF, análisis ML e informe técnico (RF-04, RF-12, RF-15, RF-28). */
 interface PlanRepository {
@@ -15,12 +19,19 @@ interface PlanRepository {
     suspend fun ml(remoteId: Int): MlAnalysisDto
     /** Informe técnico de la medición en PDF (CU-10). */
     suspend fun reportPdf(remoteId: Int): ByteArray
+    /** Plano oficial en DXF de LibreCAD/AutoCAD; [units] fuerza la unidad del dibujo si el archivo no la trae. */
+    suspend fun importDxf(bytes: ByteArray, fileName: String, units: String? = null): ImportedPlanDto =
+        throw UnsupportedOperationException()
 }
 
 class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {
     override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = api.api().exportDxf(remoteId, scale).bytes()
     override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)
     override suspend fun reportPdf(remoteId: Int): ByteArray = api.api().reportPdf(remoteId).bytes()
+    override suspend fun importDxf(bytes: ByteArray, fileName: String, units: String?): ImportedPlanDto {
+        val body = bytes.toRequestBody("application/dxf".toMediaType())
+        return api.api().importDxf(MultipartBody.Part.createFormData("file", fileName, body), units)
+    }
 }
 
 /** Medidas reales con wincha y margen de error (RF-13, RF-14). */

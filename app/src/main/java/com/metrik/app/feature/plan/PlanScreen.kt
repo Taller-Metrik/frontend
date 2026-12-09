@@ -74,13 +74,25 @@ fun PlanScreen(
     val survey = s.survey
     val a = s.analysis
     var renaming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // Salir con una importación en curso o una comparación sin guardar: se pregunta antes de perderla
+    var askLeave by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val tryBack = { if (s.dxf.hasUnsavedWork) askLeave = true else onBack() }
+    androidx.activity.compose.BackHandler(enabled = s.dxf.hasUnsavedWork) { askLeave = true }
+    if (askLeave) {
+        LeavePlanDialog(
+            s.dxf,
+            onSaveAndLeave = { askLeave = false; vm.saveDxfComparison(onSaved = onBack) },
+            onLeave = { askLeave = false; vm.cancelDxfImport(); onBack() },
+            onStay = { askLeave = false },
+        )
+    }
     if (renaming && survey != null) {
         com.metrik.app.ui.components.RenameDialog("Cambiar nombre del plano", survey.name, onConfirm = { vm.rename(it); renaming = false }, onDismiss = { renaming = false })
     }
 
     Scaffold(
         topBar = {
-            MetrikTopBar(survey?.name ?: "Plano", onBack = onBack, actions = {
+            MetrikTopBar(survey?.name ?: "Plano", onBack = tryBack, actions = {
                 if (survey != null) androidx.compose.material3.IconButton(onClick = { renaming = true }, modifier = Modifier.testTag("rename_plan")) {
                     Icon(androidx.compose.material.icons.Icons.Filled.Edit, "Cambiar nombre")
                 }
@@ -91,7 +103,7 @@ fun PlanScreen(
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
             if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             ErrorBanner(s.error)
-            Card(Modifier.fillMaxWidth().height(320.dp)) { PlanDrawing(polygon = survey?.vertices.orEmpty()) }
+            Card(Modifier.fillMaxWidth().height(320.dp)) { PlanDrawing(polygon = survey?.vertices.orEmpty(), straighten = survey?.mode == SurveyMode.INTERIOR) }
             if (survey == null || a == null) return@Column
 
             Spacer(Modifier.height(12.dp))
@@ -103,6 +115,15 @@ fun PlanScreen(
 
             Spacer(Modifier.height(12.dp))
             PaperScaleCard(s.scale, vm::setScale)
+
+            // Plano oficial de LibreCAD/AutoCAD frente al recorrido, anclados en el punto de partida (todos los modos)
+            Spacer(Modifier.height(12.dp))
+            DxfPlanCard(
+                a.vertices, s.dxf,
+                onImport = { name, bytes -> vm.importDxf(name, bytes) },
+                onUnits = vm::setDxfUnits, onCancel = vm::cancelDxfImport, onStart = vm::setDxfStart,
+                onSave = { vm.saveDxfComparison() }, onRemove = vm::removeDxf,
+            )
 
             if (survey.mode == SurveyMode.EXTERIOR) {
                 Spacer(Modifier.height(12.dp))
@@ -122,7 +143,10 @@ fun PlanScreen(
             }
 
             Spacer(Modifier.height(8.dp))
-            VertexDistanceCard(a.vertices, s.pointA, s.pointB, vm::setFrom, vm::setTo)
+            VertexDistanceCard(
+                a.vertices, s.pointA, s.pointB, vm::setFrom, vm::setTo,
+                straighten = survey.mode == SurveyMode.INTERIOR,
+            )
 
             s.ml?.let { ml ->
                 Spacer(Modifier.height(8.dp))

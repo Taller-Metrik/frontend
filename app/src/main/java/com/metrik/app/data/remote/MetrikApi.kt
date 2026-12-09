@@ -1,5 +1,6 @@
 package com.metrik.app.data.remote
 
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -7,8 +8,10 @@ import retrofit2.http.DELETE
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -40,6 +43,11 @@ interface MetrikApi {
 
     @POST("projects/{id}/surveys")
     suspend fun createSurvey(@Path("id") projectId: Int, @Body body: SurveyCreateDto): SurveyDto
+
+    /** Plano oficial en DXF (LibreCAD/AutoCAD): contorno en metros anclado en su punto de partida (RF-11). */
+    @Multipart
+    @POST("geometry/import-dxf")
+    suspend fun importDxf(@Part file: MultipartBody.Part, @Query("units") units: String?): ImportedPlanDto
 
     @GET("surveys/{id}")
     suspend fun survey(@Path("id") id: Int): SurveyDto

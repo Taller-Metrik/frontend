@@ -232,6 +232,7 @@ fun MeasureScreen(
                     track = s.track, corners = s.corners, polygon = s.polygon,
                     current = if (s.phase == com.metrik.app.feature.measure.MeasurePhase.MEASURING) s.current else null,
                     showDimensions = s.phase == MeasurePhase.FINISHED,
+                    straighten = s.phase == MeasurePhase.FINISHED,
                 )
             }
 

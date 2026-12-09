@@ -41,6 +41,10 @@ class AppContainer(context: Context) {
     val projects: ProjectRepository by lazy { DefaultProjectRepository(api) }
     val surveys: SurveyRepository by lazy { DefaultSurveyRepository(api, database.surveyDao()) }
     val plans: PlanRepository by lazy { DefaultPlanRepository(api) }
+    /** Comparaciones con el plano oficial DXF guardadas en el celular (una por recorrido). */
+    val dxfComparisons: com.metrik.app.data.repository.DxfComparisonStore by lazy {
+        com.metrik.app.data.repository.FileDxfComparisonStore(java.io.File(app.filesDir, "dxf"))
+    }
     val fences: com.metrik.app.data.repository.FenceRepository by lazy {
         com.metrik.app.data.repository.DefaultFenceRepository(api)
     }

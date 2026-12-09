@@ -37,6 +37,7 @@ import com.metrik.app.feature.finishes.FinishesViewModel
 import com.metrik.app.feature.house.HouseScreen
 import com.metrik.app.feature.house.HouseViewModel
 import com.metrik.app.feature.plan.mimeTypeFor
+import com.metrik.app.feature.plan.saveAndShare
 import com.metrik.app.feature.plan.saveToDownloads
 import com.metrik.app.feature.projects.ProjectDetailScreen
 import com.metrik.app.feature.projects.ProjectDetailViewModel
@@ -158,7 +159,9 @@ fun MetrikNavHost(container: AppContainer) {
         composable(Routes.PLAN, arguments = listOf(navArgument("localId") { type = NavType.LongType })) { entry ->
             val localId = entry.arguments!!.getLong("localId")
             val vm = viewModel {
-                PlanViewModel(localId, container.surveys, container.plans) { name, bytes -> saveToDownloads(context, name, bytes, mimeTypeFor(name)) }
+                PlanViewModel(localId, container.surveys, container.plans, container.dxfComparisons) { name, bytes ->
+                    saveAndShare(context, name, bytes)
+                }
             }
             PlanScreen(
                 vm, onBack = { nav.popBackStack() },
@@ -178,7 +181,7 @@ fun MetrikNavHost(container: AppContainer) {
             val projectId = entry.arguments!!.getInt("projectId")
             val vm = viewModel {
                 HouseViewModel(projectId, container.surveys, container.floorPlans) { name, bytes ->
-                    saveToDownloads(context, name, bytes, mimeTypeFor(name))
+                    saveAndShare(context, name, bytes)
                 }
             }
             HouseScreen(

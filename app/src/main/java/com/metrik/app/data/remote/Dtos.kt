@@ -158,3 +158,16 @@ data class GpsReferenceDto(
 
 @Serializable
 data class CalibrationDto(val kind: String, @SerialName("device_id") val deviceId: String?, val params: Map<String, Double>)
+
+/** Plano oficial importado de LibreCAD/AutoCAD (POST /geometry/import-dxf): contorno en metros, anclado en su punto de partida. */
+@Serializable
+data class ImportedPlanDto(
+    val vertices: List<List<Double>>,
+    @SerialName("area_m2") val areaM2: Double,
+    @SerialName("perimeter_m") val perimeterM: Double,
+    @SerialName("wall_lengths_m") val wallLengthsM: List<Double>,
+    val origin: List<Double>,
+    val units: String,
+    @SerialName("units_assumed") val unitsAssumed: Boolean,
+    val layer: String,
+)

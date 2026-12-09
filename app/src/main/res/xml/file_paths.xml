@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Archivos que la app comparte con otras apps (DXF exportados para abrir en CAD). -->
+<paths>
+    <cache-path name="exports" path="exports/" />
+</paths>
