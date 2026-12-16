@@ -162,7 +162,10 @@ fun ValidationScreen(vm: ValidationViewModel, onBack: () -> Unit, onDashboard: (
             ErrorBanner(s.error)
             if (survey == null) return@Column
             androidx.compose.material3.Card(Modifier.fillMaxWidth().height(230.dp)) {
-                com.metrik.app.ui.components.PlanDrawing(polygon = survey.vertices, numberWalls = true)
+                com.metrik.app.ui.components.PlanDrawing(
+                    polygon = survey.vertices, numberWalls = true,
+                    straighten = survey.mode == com.metrik.app.domain.SurveyMode.INTERIOR,
+                )
             }
             Text(
                 "El punto verde es la esquina donde empieza el Muro 1 (la pared donde empezaste a caminar). " +

@@ -126,7 +126,7 @@ class DefaultSurveyRepository(private val api: ApiClient, private val dao: Surve
         val survey = LocalSurvey(
             projectId = projectId,
             name = d.name,
-            mode = if (d.mode == "exterior") SurveyMode.EXTERIOR else SurveyMode.INTERIOR,
+            mode = SurveyMode.fromApi(d.mode),
             vertices = d.vertices.map { com.metrik.app.core.geometry.Point(it[0], it[1]) },
             areaM2 = d.areaM2,
             perimeterM = d.perimeterM,
@@ -155,10 +155,12 @@ fun LocalSurvey.toCreateDto(): SurveyCreateDto = SurveyCreateDto(
     name = name,
     mode = mode.api,
     deviceModel = listOfNotNull(Build.MANUFACTURER, Build.MODEL).joinToString(" ").trim().ifBlank { null },
-    points = if (mode == SurveyMode.INTERIOR) points.map { listOf(it.x, it.y) } else emptyList(),
+    // Interior: trazo del odómetro que procesa el servidor. Exterior: trazo tal como se vio (solo se guarda)
+    points = points.map { listOf(it.x, it.y) },
     corners = corners?.map { listOf(it.x, it.y) },
     gpsPoints = gps?.map { it.toDto() },
     scaleDenominator = scaleDenominator,
     capture = if (mode == SurveyMode.INTERIOR) capture?.let { CaptureDto(it.odometry, it.trackingLossS, it.durationS) } else null,
     transport = if (mode == SurveyMode.EXTERIOR) capture?.transport ?: "walk" else null,
+    stages = stages?.mapValues { (_, v) -> v.map { listOf(it.x, it.y) } },
 )

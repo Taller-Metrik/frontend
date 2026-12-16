@@ -1,5 +1,9 @@
 package com.metrik.app.feature.measure
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.FlowRow
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -95,6 +99,8 @@ fun MeasureScreen(
     stepLengthM: Double = 0.70,
     onBack: () -> Unit,
     onSaved: (Long) -> Unit,
+    /** Nombre ya escrito al guardar (p. ej. «Contorno de la casa»). */
+    initialName: String = "",
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -226,6 +232,7 @@ fun MeasureScreen(
                     track = s.track, corners = s.corners, polygon = s.polygon,
                     current = if (s.phase == com.metrik.app.feature.measure.MeasurePhase.MEASURING) s.current else null,
                     showDimensions = s.phase == MeasurePhase.FINISHED,
+                    straighten = s.phase == MeasurePhase.FINISHED,
                 )
             }
 
@@ -247,7 +254,23 @@ fun MeasureScreen(
                 )
                 ErrorBanner(s.error)
                 when (s.phase) {
-                    MeasurePhase.IDLE -> Button(
+                    MeasurePhase.IDLE -> Column {
+                    // Puerta donde empieza el recorrido (para unir este ambiente solo): se escribe; las ya marcadas en
+                    // otros ambientes aparecen como sugerencias
+                    Text("¿Empiezas en una puerta? Escribe su nombre (opcional)", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        s.startDoor.orEmpty(), { vm.setStartDoor(it.ifBlank { null }) }, Modifier.fillMaxWidth().testTag("start_door_name"),
+                        label = { Text("Puerta (p. ej. cocina, pasadizo)") }, singleLine = true,
+                    )
+                    if (s.availableDoors.isNotEmpty()) {
+                        Text("Puertas ya marcadas:", style = MaterialTheme.typography.bodySmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            s.availableDoors.forEach { d ->
+                                FilterChip(s.startDoor == d, { vm.setStartDoor(d) }, { Text(d) }, Modifier.testTag("start_door_$d"))
+                            }
+                        }
+                    }
+                    Button(
                         onClick = {
                             val source = injectedSource ?: if (mode == "arcore") arSource else StepOdometrySource(context, stepLengthM)
                             if (source === arSource) { diagnosticsPath = null; ArDiagnostics.start() }
@@ -261,6 +284,7 @@ fun MeasureScreen(
                         Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(6.dp))
                         val waiting = injectedSource == null && (mode == "checking" || (mode == "arcore" && !arStatus.ready))
                         Text(if (waiting) "Esperando a la cámara…" else "Iniciar recorrido")
+                    }
                     }
 
                     MeasurePhase.MEASURING -> {
@@ -296,6 +320,27 @@ fun MeasureScreen(
                                 Icon(Icons.Filled.CheckCircle, null); Spacer(Modifier.width(6.dp)); Text("Finalizar")
                             }
                         }
+                        // Pasillo (referencia): al pasar frente a la puerta de un ambiente, marcarla con su nombre
+                        var doorDialog by remember { mutableStateOf(false) }
+                        OutlinedButton(onClick = { doorDialog = true }, modifier = Modifier.fillMaxWidth().testTag("measure_door")) {
+                            Text("Puerta aquí")
+                        }
+                        if (s.doors.isNotEmpty()) StatRow("Puertas marcadas", s.doors.joinToString { it.name })
+                        if (doorDialog) {
+                            var doorName by remember { mutableStateOf("") }
+                            AlertDialog(
+                                onDismissRequest = { doorDialog = false },
+                                title = { Text("Puerta aquí") },
+                                text = {
+                                    OutlinedTextField(
+                                        doorName, { doorName = it }, label = { Text("¿A qué ambiente lleva? (Sala, Cocina…)") },
+                                        singleLine = true, modifier = Modifier.testTag("door_name"),
+                                    )
+                                },
+                                confirmButton = { TextButton(onClick = { vm.markDoor(doorName); doorDialog = false }) { Text("Marcar") } },
+                                dismissButton = { TextButton(onClick = { doorDialog = false }) { Text("Cancelar") } },
+                            )
+                        }
                     }
 
                     MeasurePhase.FINISHED -> {
@@ -317,7 +362,7 @@ fun MeasureScreen(
                                 "El recorrido no terminó en el punto de inicio: se cerró automáticamente (EX-01)",
                                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                             )
-                            var name by rememberSaveable { mutableStateOf("") }
+                            var name by rememberSaveable { mutableStateOf(initialName) }
                             OutlinedTextField(
                                 name, { name = it }, label = { Text("Nombre del ambiente") }, singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("survey_name"),

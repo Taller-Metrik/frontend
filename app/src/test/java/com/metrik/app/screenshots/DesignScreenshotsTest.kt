@@ -58,6 +58,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -218,6 +220,7 @@ class DesignScreenshotsTest {
         tall()
         val plans = object : PlanRepository {
             override suspend fun exportDxf(remoteId: Int, scale: Int) = ByteArray(0)
+            override suspend fun reportPdf(remoteId: Int) = ByteArray(0)
             override suspend fun ml(remoteId: Int) = MlAnalysisDto(
                 0.93, true, "Recorrido confiable: puede usar las medidas",
                 listOf(WallCorrectionDto(0, 4.94, 5.0, 0.06), WallCorrectionDto(1, 3.95, 4.0, 0.05),
@@ -276,6 +279,7 @@ class DesignScreenshotsTest {
         tall()
         val plans = object : PlanRepository {
             override suspend fun exportDxf(remoteId: Int, scale: Int) = ByteArray(0)
+            override suspend fun reportPdf(remoteId: Int) = ByteArray(0)
             override suspend fun ml(remoteId: Int) = MlAnalysisDto(
                 0.93, true, "Recorrido confiable: puede usar las medidas",
                 listOf(WallCorrectionDto(0, 4.94, 4.99, 0.05), WallCorrectionDto(1, 3.95, 3.99, 0.04),
@@ -349,6 +353,22 @@ class DesignScreenshotsTest {
         compose.waitForIdle()
         vm.onArea("6000"); vm.onPerimeter("320"); vm.submit(); compose.waitForIdle()
         capture("14_validar_terreno_gps")
+    }
+
+    @Test
+    fun p16_plano_referencia() {
+        tall()
+        // Hitos del «puente del parque» (foto del 23/11): franja de 27 × 2,4 m
+        val puente = listOf(Point(0.09, 0.11), Point(18.05, 20.82), Point(17.32, 22.94), Point(-0.79, 2.56))
+        compose.setContent {
+            MetrikTheme {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(12.dp)) {
+                    com.metrik.app.feature.plan.ReferenceMapCard(puente)
+                }
+            }
+        }
+        compose.waitForIdle()
+        capture("16_plano_referencia")
     }
 
     @Test

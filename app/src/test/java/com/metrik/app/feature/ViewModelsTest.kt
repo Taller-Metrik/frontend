@@ -203,6 +203,41 @@ class ViewModelsTest {
 
     @Test
     @Evidencia(
+        id = "FU-123", nombre = "Distancia entre vértices sin equivocarse", requisito = "RF-07",
+        objetivo = "Verificar que «Desde» y «Hasta» nunca quedan en la misma esquina (distancia 0) y que el camino por los "
+            + "ejes que se dibuja va primero al este y luego al norte.",
+        entrada = "Aula 5×4 m; Desde V1, Hasta V3; luego Hasta = V1 (la misma que Desde); camino de (0,0) a (5,4)",
+        esperado = "Al elegir V1 en «Hasta» se intercambian: Desde V3, Hasta V1; camino (0,0) → (5,0) → (5,4)",
+    )
+    fun distanciaEntreVertices() = runBlocking {
+        val repo = FakeSurveyRepository()
+        val id = repo.saveLocal(
+            LocalSurvey(
+                projectId = 1, name = "Aula", mode = SurveyMode.INTERIOR,
+                vertices = listOf(Point(0.0, 0.0), Point(5.0, 0.0), Point(5.0, 4.0), Point(0.0, 4.0)),
+                areaM2 = 20.0, perimeterM = 18.0, scaleDenominator = 50,
+            ),
+        )
+        val noPlan = object : PlanRepository {
+            override suspend fun exportDxf(remoteId: Int, scale: Int) = ByteArray(0)
+            override suspend fun reportPdf(remoteId: Int) = ByteArray(0)
+            override suspend fun ml(remoteId: Int) = error("no usado")
+        }
+        val vm = PlanViewModel(id, repo, noPlan) { _, _ -> "" }
+        withTimeout(5_000) { vm.state.first { it.analysis != null } }
+        vm.setFrom(0); vm.setTo(2)
+        val antes = vm.state.value.pointA to vm.state.value.pointB
+        vm.setTo(0)
+        val despues = vm.state.value.pointA to vm.state.value.pointB
+        val camino = PlanViewModel.axisPath(Point(0.0, 0.0), Point(5.0, 4.0))
+        ev.obtenido = "antes=$antes, tras elegir V1 en Hasta=$despues, camino=$camino"
+        assertEquals(0 to 2, antes)
+        assertEquals(2 to 0, despues)
+        assertEquals(listOf(Point(0.0, 0.0), Point(5.0, 0.0), Point(5.0, 4.0)), camino)
+    }
+
+    @Test
+    @Evidencia(
         id = "FU-21", nombre = "Plano: medidas en papel y nombre del DXF", requisito = "RF-10, RF-12",
         entrada = "Aula 5×4 m guardada; escala 1:50 → 1:100; nombre 'Aula Ñandú 2'",
         esperado = "1:50 → [100, 80, 100, 80] mm; 1:100 → [50, 40, 50, 40] mm; archivo metrik_aula_nandu_2_1-100.dxf",
@@ -218,6 +253,7 @@ class ViewModelsTest {
         )
         val noPlan = object : PlanRepository {
             override suspend fun exportDxf(remoteId: Int, scale: Int) = ByteArray(0)
+            override suspend fun reportPdf(remoteId: Int) = ByteArray(0)
             override suspend fun ml(remoteId: Int) = error("no usado")
         }
         val vm = PlanViewModel(id, repo, noPlan) { _, _ -> "" }

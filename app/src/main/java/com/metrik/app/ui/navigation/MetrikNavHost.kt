@@ -36,6 +36,14 @@ import com.metrik.app.feature.measure.MeasureScreen
 import com.metrik.app.feature.measure.MeasureViewModel
 import com.metrik.app.feature.plan.PlanScreen
 import com.metrik.app.feature.plan.PlanViewModel
+import com.metrik.app.feature.fence.FenceScreen
+import com.metrik.app.feature.fence.FenceViewModel
+import com.metrik.app.feature.finishes.FinishesScreen
+import com.metrik.app.feature.finishes.FinishesViewModel
+import com.metrik.app.feature.house.HouseScreen
+import com.metrik.app.feature.house.HouseViewModel
+import com.metrik.app.feature.plan.mimeTypeFor
+import com.metrik.app.feature.plan.saveAndShare
 import com.metrik.app.feature.plan.saveToDownloads
 import com.metrik.app.feature.projects.ProjectDetailScreen
 import com.metrik.app.feature.projects.ProjectDetailViewModel
@@ -54,7 +62,7 @@ object Routes {
     const val PROJECTS = "projects"
     const val SETTINGS = "settings"
     const val PROJECT = "project/{id}/{name}"
-    const val MEASURE = "measure/{projectId}"
+    const val MEASURE = "measure/{projectId}?name={name}"
     const val GPS = "gps/{projectId}"
     const val PLAN = "plan/{localId}"
     const val VALIDATION = "validation/{localId}"
@@ -63,9 +71,15 @@ object Routes {
     const val SENSOR_VALIDATION = "sensor-validation"
     const val GPS_REFERENCE = "gps-reference/{localId}"
     fun gpsReference(localId: Long) = "gps-reference/$localId"
+    const val FENCE = "fence/{localId}"
+    fun fence(localId: Long) = "fence/$localId"
+    const val FINISHES = "finishes/{localId}"
+    fun finishes(localId: Long) = "finishes/$localId"
+    const val HOUSE = "house/{projectId}"
+    fun house(projectId: Int) = "house/$projectId"
 
     fun project(id: Int, name: String) = "project/$id/${Uri.encode(name)}"
-    fun measure(projectId: Int) = "measure/$projectId"
+    fun measure(projectId: Int, name: String = "") = "measure/$projectId?name=${android.net.Uri.encode(name)}"
     fun gps(projectId: Int) = "gps/$projectId"
     fun plan(localId: Long) = "plan/$localId"
     fun validation(localId: Long) = "validation/$localId"
@@ -121,15 +135,24 @@ fun MetrikNavHost(container: AppContainer) {
                 onMeasureInterior = { nav.navigate(Routes.measure(id)) },
                 onMeasureExterior = { nav.navigate(Routes.gps(id)) },
                 onOpenPlan = { nav.navigate(Routes.plan(it)) },
+                onHousePlan = { nav.navigate(Routes.house(id)) },
             )
         }
-        composable(Routes.MEASURE, arguments = listOf(navArgument("projectId") { type = NavType.IntType })) { entry ->
+        composable(
+            Routes.MEASURE,
+            arguments = listOf(
+                navArgument("projectId") { type = NavType.IntType },
+                navArgument("name") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
             val projectId = entry.arguments!!.getInt("projectId")
+            val initialName = entry.arguments?.getString("name").orEmpty()
             val vm = viewModel { MeasureViewModel(projectId, container.surveys) }
             MeasureScreen(
                 vm, session.odometryMode, container.heading, container.odometryOverride, session.stepLengthM,
                 onBack = { nav.popBackStack() },
                 onSaved = { localId -> nav.navigate(Routes.plan(localId)) { popUpTo(Routes.MEASURE) { inclusive = true } } },
+                initialName = initialName,
             )
         }
         composable(Routes.GPS, arguments = listOf(navArgument("projectId") { type = NavType.IntType })) { entry ->
@@ -148,14 +171,40 @@ fun MetrikNavHost(container: AppContainer) {
         composable(Routes.PLAN, arguments = listOf(navArgument("localId") { type = NavType.LongType })) { entry ->
             val localId = entry.arguments!!.getLong("localId")
             val vm = viewModel {
-                PlanViewModel(localId, container.surveys, container.plans) { name, bytes -> saveToDownloads(context, name, bytes) }
+                PlanViewModel(localId, container.surveys, container.plans, container.dxfComparisons) { name, bytes ->
+                    saveAndShare(context, name, bytes)
+                }
             }
             PlanScreen(
                 vm, onBack = { nav.popBackStack() },
                 onValidate = { nav.navigate(Routes.validation(it)) },
                 onDashboard = { nav.navigate(Routes.dashboard(it)) },
                 onGpsReference = { nav.navigate(Routes.gpsReference(it)) },
+                onFence = { nav.navigate(Routes.fence(it)) },
+                onFinishes = { nav.navigate(Routes.finishes(it)) },
             )
+        }
+        composable(Routes.FENCE, arguments = listOf(navArgument("localId") { type = NavType.LongType })) { entry ->
+            val localId = entry.arguments!!.getLong("localId")
+            val vm = viewModel { FenceViewModel(localId, container.surveys, container.fences) }
+            FenceScreen(vm, onBack = { nav.popBackStack() })
+        }
+        composable(Routes.HOUSE, arguments = listOf(navArgument("projectId") { type = NavType.IntType })) { entry ->
+            val projectId = entry.arguments!!.getInt("projectId")
+            val vm = viewModel {
+                HouseViewModel(projectId, container.surveys, container.floorPlans) { name, bytes ->
+                    saveAndShare(context, name, bytes)
+                }
+            }
+            HouseScreen(
+                vm, onBack = { nav.popBackStack() },
+                onMeasureContour = { nav.navigate(Routes.measure(projectId, HouseViewModel.CONTOUR_NAME)) },
+            )
+        }
+        composable(Routes.FINISHES, arguments = listOf(navArgument("localId") { type = NavType.LongType })) { entry ->
+            val localId = entry.arguments!!.getLong("localId")
+            val vm = viewModel { FinishesViewModel(localId, container.surveys, container.finishes) }
+            FinishesScreen(vm, onBack = { nav.popBackStack() })
         }
         composable(Routes.VALIDATION, arguments = listOf(navArgument("localId") { type = NavType.LongType })) { entry ->
             val localId = entry.arguments!!.getLong("localId")

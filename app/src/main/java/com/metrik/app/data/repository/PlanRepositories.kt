@@ -4,26 +4,55 @@ import com.metrik.app.data.remote.ApiClient
 import com.metrik.app.data.remote.CalibrationDto
 import com.metrik.app.data.remote.GpsReferenceDto
 import com.metrik.app.data.remote.GpsReferenceInDto
+import com.metrik.app.data.remote.ImportedPlanDto
 import com.metrik.app.data.remote.MlAnalysisDto
 import com.metrik.app.data.remote.ReferencesDto
 import com.metrik.app.data.remote.SurveyValidationDto
 import com.metrik.app.data.remote.WallReferenceDto
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Funciones del plano que requieren el backend: DXF y análisis ML (RF-04, RF-12, RF-15). */
+/**
+ * Qué se dibuja en el DXF. El trazo crudo (antes del suavizado) sirve para la validación experimental:
+ * medirlo en AutoCAD/LibreCAD y compararlo con el plano suavizado y con la wincha (OE3).
+ * [api] es el valor del parámetro `etapa` del servidor y [suffix] lo que se agrega al nombre del archivo.
+ */
+enum class DxfStage(val api: String, val suffix: String) {
+    SMOOTHED("suavizado", ""),
+    RAW("crudo", "_crudo"),
+    COMPARE("comparar", "_comparar"),
+}
+
+/** Funciones del plano que requieren el backend: DXF, análisis ML e informe técnico (RF-04, RF-12, RF-15, RF-28). */
 interface PlanRepository {
     suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray
+    /** DXF de una etapa del procesamiento (ver [DxfStage]). */
+    suspend fun exportDxf(remoteId: Int, scale: Int, stage: DxfStage): ByteArray =
+        if (stage == DxfStage.SMOOTHED) exportDxf(remoteId, scale) else throw UnsupportedOperationException()
     suspend fun ml(remoteId: Int): MlAnalysisDto
+    /** Informe técnico de la medición en PDF (CU-10). */
+    suspend fun reportPdf(remoteId: Int): ByteArray
+    /** Plano oficial en DXF de LibreCAD/AutoCAD; [units] fuerza la unidad del dibujo si el archivo no la trae. */
+    suspend fun importDxf(bytes: ByteArray, fileName: String, units: String? = null): ImportedPlanDto =
+        throw UnsupportedOperationException()
 }
 
 class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {
     // bytes() lee la red: debe hacerse fuera del hilo principal (NetworkOnMainThreadException en el celular).
-    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray {
-        val body = api.api().exportDxf(remoteId, scale)
-        return withContext(Dispatchers.IO) { body.bytes() }
-    }
+    private suspend fun leer(body: okhttp3.ResponseBody): ByteArray = withContext(Dispatchers.IO) { body.bytes() }
+
+    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = leer(api.api().exportDxf(remoteId, scale))
+    override suspend fun exportDxf(remoteId: Int, scale: Int, stage: DxfStage): ByteArray =
+        leer(api.api().exportDxf(remoteId, scale, stage.api.takeIf { stage != DxfStage.SMOOTHED }))
     override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)
+    override suspend fun reportPdf(remoteId: Int): ByteArray = leer(api.api().reportPdf(remoteId))
+    override suspend fun importDxf(bytes: ByteArray, fileName: String, units: String?): ImportedPlanDto {
+        val body = bytes.toRequestBody("application/dxf".toMediaType())
+        return api.api().importDxf(MultipartBody.Part.createFormData("file", fileName, body), units)
+    }
 }
 
 /** Medidas reales con wincha y margen de error (RF-13, RF-14). */
