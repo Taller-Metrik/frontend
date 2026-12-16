@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.data.SurveyMappingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:31.367Z" hostname="XINEFDEV" time="0.007">
+  <properties/>
+  <testcase name="trazoYEtapasViajan" classname="com.metrik.app.data.SurveyMappingTest" time="0.007"/>
+  <system-out><![CDATA[[FU-117] El trazo y las etapas sobreviven a la base local y se envían al servidor
+  Requisito : RF-08
+  Entrada   : Recorrido exterior con 3 puntos de trazo y 2 etapas
+  Esperado  : Ida y vuelta por la entidad sin pérdidas; el DTO lleva points (3) y stages con las 2 etapas
+  Obtenido  : points=3, stages={esquinas_tocadas=2, poligonal=1}
+EVIDENCIA_JSON {"id":"FU-117","nombre":"El trazo y las etapas sobreviven a la base local y se envían al servidor","requisito":"RF-08","objetivo":"Verificar que el trazo de pantalla y las etapas del procesamiento se guardan en Room y viajan al backend en `points` y `stages` (antes el recorrido exterior enviaba `points` vacío).","precondiciones":"","entrada":"Recorrido exterior con 3 puntos de trazo y 2 etapas","esperado":"Ida y vuelta por la entidad sin pérdidas; el DTO lleva points (3) y stages con las 2 etapas","obtenido":"points=3, stages={esquinas_tocadas=2, poligonal=1}","estado":"APROBADO","clase":"com.metrik.app.data.SurveyMappingTest","metodo":"trazoYEtapasViajan"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

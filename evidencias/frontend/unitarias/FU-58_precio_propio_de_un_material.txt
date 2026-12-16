@@ -1,0 +1,16 @@
+ID:                 FU-58
+Nombre:             Precio propio de un material
+Tipo:               Unitaria (frontend)
+Requisito:          RF-23
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: precioPropio
+Objetivo:           Verificar que el usuario reemplaza el precio de la tienda por el suyo y puede
+                    volver al de la tienda.
+Precondiciones:     Ninguna.
+Datos de entrada:   Catálogo con cemento a S/ 30,90 (Promart); precio propio '28,50'; luego 'Usar
+                    precio de tienda'
+Resultado esperado: Cemento 28,50 (propio) y luego 30,90 (tienda)
+Resultado obtenido: propio=28.5 (user), tienda=30.9 (store)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:19
+Captura:            FU-58_precio_propio_de_un_material.png

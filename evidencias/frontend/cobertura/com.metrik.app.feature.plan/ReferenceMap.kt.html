@@ -1,37 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReferenceMap.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.plan</a> &gt; <span class="el_source">ReferenceMap.kt</span></div><h1>ReferenceMap.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.plan
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,203 +30,204 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrik.app.core.geometry.Geometry
 import com.metrik.app.core.geometry.Point
-import com.metrik.app.ui.components.StatRow
 import com.metrik.app.ui.components.m
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.metrik.app.ui.theme.MetrikColors
 import java.util.Locale
-import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
+
+/** Lado del terreno entre dos hitos: largo real y lo que mide en el plano de referencia. */
+<span class="fc" id="L56">data class Lindero(val from: Int, val to: Int, val lengthM: Double, val paperCm: Double)</span>
 
 /**
- * Plano de referencia a escala (indicación del profesor): se importa un plano ya escalado (1:50, 1:100, 1:200, 1:500),
- * la medición caminada se pone encima con su tamaño real según esa escala y se ubican los **hitos** (los vértices que
- * marcan los límites del área) frente al plano, para los colindantes. Con 1:100, 1 cm del plano = 1 m del terreno.
+ * Hitos y linderos a escala (1:50, 1:100, 1:200, 1:500): cuánto mide cada lindero en el papel, para los colindantes.
+ * Con 1:100, 1 cm del plano = 1 m del terreno. El plano oficial ya no se importa como imagen sino en DXF de
+ * LibreCAD/AutoCAD (ver [DxfPlanCard]), con sus medidas reales y anclado en el punto de partida.
  */
 object ScaledMap {
     /** Escalas de plano habituales para terrenos. */
-<span class="pc" id="L77">    val SCALES = listOf(50, 100, 200, 500)</span>
-
-    /** Hojas: lado largo en cm (el plano escaneado o exportado ocupa la hoja entera). */
-<span class="pc" id="L80">    val PAPERS = listOf(&quot;A4&quot; to 29.7, &quot;A3&quot; to 42.0, &quot;A2&quot; to 59.4, &quot;A1&quot; to 84.1)</span>
-
-    /** Metros de terreno por píxel de la imagen: la hoja mide [paperLongCm] en su lado largo, que son [imageLongPx] píxeles. */
-    fun metersPerPixel(scaleDenominator: Int, paperLongCm: Double, imageLongPx: Int): Double {
-<span class="pc bpc" id="L84" title="4 of 8 branches missed.">        require(scaleDenominator &gt; 0 &amp;&amp; paperLongCm &gt; 0 &amp;&amp; imageLongPx &gt; 0)</span>
-<span class="fc" id="L85">        return paperLongCm / 100.0 * scaleDenominator / imageLongPx</span>
-    }
+<span class="pc" id="L65">    val SCALES = listOf(50, 100, 200, 500)</span>
 
     /** Lo que mide en el plano (cm) un largo real [lengthM] a escala 1:[scaleDenominator]. */
-<span class="fc" id="L89">    fun paperCm(lengthM: Double, scaleDenominator: Int): Double = lengthM * 100.0 / scaleDenominator</span>
+<span class="fc" id="L68">    fun paperCm(lengthM: Double, scaleDenominator: Int): Double = lengthM * 100.0 / scaleDenominator</span>
 
-    /** Centro de los hitos (la medición gira alrededor de él al alinearla). */
-<span class="nc bnc" id="L92" title="All 4 branches missed.">    fun centroid(vertices: List&lt;Point&gt;) = Point(vertices.sumOf { it.x } / vertices.size, vertices.sumOf { it.y } / vertices.size)</span>
+    /** Cuánto terreno representa 1 cm del plano a escala 1:[scaleDenominator]. */
+<span class="fc" id="L71">    fun equivalence(scaleDenominator: Int): String = String.format(Locale.US, &quot;1 cm = %.2f m&quot;, scaleDenominator / 100.0)</span>
 
-    /**
-     * Píxel de la imagen donde cae el hito [p] (metros, x = este, y = norte): la medición se gira [rotationRad] alrededor
-     * de [center], se pasa a píxeles con [metersPerPixel] y su centro se pone en [centerPx] (y de la imagen hacia abajo).
-     */
-    fun toImage(p: Point, center: Point, rotationRad: Double, metersPerPixel: Double, centerPx: Point): Point {
-<span class="fc" id="L99">        val dx = p.x - center.x</span>
-<span class="fc" id="L100">        val dy = p.y - center.y</span>
-<span class="fc" id="L101">        val rx = dx * cos(rotationRad) - dy * sin(rotationRad)</span>
-<span class="fc" id="L102">        val ry = dx * sin(rotationRad) + dy * cos(rotationRad)</span>
-<span class="fc" id="L103">        return Point(centerPx.x + rx / metersPerPixel, centerPx.y - ry / metersPerPixel)</span>
-    }
-
-    /** Lee la imagen achicándola a lo sumo a [maxPx] de lado (un escaneo de 300 ppp no entra en memoria entero). */
-<span class="nc" id="L107">    fun decode(context: Context, uri: Uri, maxPx: Int = 2048): Bitmap? = runCatching {</span>
-<span class="nc" id="L108">        val cr = context.contentResolver</span>
-<span class="nc" id="L109">        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }</span>
-<span class="nc bnc" id="L110" title="All 2 branches missed.">        cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }</span>
-<span class="nc bnc" id="L111" title="All 4 branches missed.">        if (bounds.outWidth &lt;= 0 || bounds.outHeight &lt;= 0) return@runCatching null</span>
-<span class="nc" id="L112">        var sample = 1</span>
-<span class="nc bnc" id="L113" title="All 2 branches missed.">        while (max(bounds.outWidth, bounds.outHeight) / sample &gt; maxPx) sample *= 2</span>
-<span class="nc bnc" id="L114" title="All 2 branches missed.">        cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }</span>
-<span class="nc bnc" id="L115" title="All 2 branches missed.">    }.getOrNull()</span>
+    /** Linderos en el orden del recorrido: H1→H2, H2→H3, …, Hn→H1. */
+<span class="fc" id="L74">    fun linderos(vertices: List&lt;Point&gt;, scaleDenominator: Int): List&lt;Lindero&gt; = vertices.indices.map { i -&gt;</span>
+<span class="fc" id="L75">        val j = (i + 1) % vertices.size</span>
+<span class="fc" id="L76">        val len = Geometry.euclidean(vertices[i], vertices[j])</span>
+<span class="fc" id="L77">        Lindero(i, j, len, paperCm(len, scaleDenominator))</span>
+<span class="fc" id="L78">    }</span>
 }
 
 /**
- * Tarjeta del plano de referencia: importar la imagen, elegir su escala y hoja, alinear la medición encima (arrastrar y
- * girar con dos dedos; el tamaño no cambia porque lo fija la escala) y la tabla de hitos y linderos con su colindante.
+ * Tarjeta de hitos y linderos del terreno: escala, croquis con el norte y los hitos, tabla Este/Norte y cada lindero con
+ * su colindante (al escribirlo, su lado se resalta en ámbar en el croquis).
  */
 @Composable
-<span class="nc bnc" id="L123" title="All 2 branches missed.">fun ReferenceMapCard(vertices: List&lt;Point&gt;, modifier: Modifier = Modifier) {</span>
-<span class="nc bnc" id="L124" title="All 2 branches missed.">    if (vertices.size &lt; 3) return</span>
-<span class="nc" id="L125">    val context = LocalContext.current</span>
-<span class="nc" id="L126">    var uri by rememberSaveable { mutableStateOf&lt;String?&gt;(null) }</span>
-<span class="nc" id="L127">    var bitmap by remember { mutableStateOf&lt;Bitmap?&gt;(null) }</span>
-<span class="nc" id="L128">    var loadError by remember { mutableStateOf&lt;String?&gt;(null) }</span>
-<span class="nc" id="L129">    var mapScale by rememberSaveable { mutableStateOf(100) }</span>
-<span class="nc" id="L130">    var paper by rememberSaveable { mutableStateOf(&quot;A4&quot;) }</span>
-<span class="nc" id="L131">    var shiftX by remember { mutableFloatStateOf(0f) } // desplazamiento de la medición, en píxeles de la imagen</span>
-<span class="nc" id="L132">    var shiftY by remember { mutableFloatStateOf(0f) }</span>
-<span class="nc" id="L133">    var rotation by remember { mutableFloatStateOf(0f) } // grados</span>
-<span class="nc bnc" id="L134" title="All 2 branches missed.">    val neighbors = remember(vertices.size) { mutableStateListOf(*Array(vertices.size) { &quot;&quot; }) }</span>
-<span class="nc" id="L135">    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { picked -&gt;</span>
-<span class="nc bnc" id="L136" title="All 2 branches missed.">        if (picked != null) { uri = picked.toString(); shiftX = 0f; shiftY = 0f; rotation = 0f }</span>
-<span class="nc" id="L137">    }</span>
-<span class="nc" id="L138">    LaunchedEffect(uri) {</span>
-<span class="nc bnc" id="L139" title="All 2 branches missed.">        val u = uri ?: return@LaunchedEffect</span>
-<span class="nc" id="L140">        val b = withContext(Dispatchers.IO) { ScaledMap.decode(context, Uri.parse(u)) }</span>
-<span class="nc" id="L141">        bitmap = b</span>
-<span class="nc bnc" id="L142" title="All 2 branches missed.">        loadError = if (b == null) &quot;No se pudo abrir la imagen del plano&quot; else null</span>
-<span class="nc" id="L143">    }</span>
-<span class="nc bnc" id="L144" title="All 6 branches missed.">    val center = remember(vertices) { ScaledMap.centroid(vertices) }</span>
-<span class="nc" id="L145">    val paperCm = ScaledMap.PAPERS.first { it.first == paper }.second</span>
-<span class="nc" id="L146">    val n = vertices.size</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">fun ReferenceMapCard(vertices: List&lt;Point&gt;, modifier: Modifier = Modifier) {</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">    if (vertices.size &lt; 3) return</span>
+<span class="nc" id="L88">    var mapScale by rememberSaveable { mutableStateOf(100) }</span>
+<span class="nc" id="L89">    var focusedSide by remember { mutableStateOf&lt;Int?&gt;(null) }</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">    val neighbors = remember(vertices.size) { mutableStateListOf(*Array(vertices.size) { &quot;&quot; }) }</span>
 
-<span class="nc" id="L148">    Column(modifier.fillMaxWidth()) {</span>
-<span class="nc" id="L149">        Text(&quot;Plano de referencia a escala&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L150">        Text(</span>
-<span class="nc" id="L151">            &quot;Importa el plano ya escalado (foto o escaneo de la hoja entera). Con 1:$mapScale, 1 cm del plano = &quot; +</span>
-<span class="nc" id="L152">                &quot;${String.format(Locale.US, &quot;%.2f&quot;, mapScale / 100.0)} m del terreno. Tu medición se dibuja encima con su tamaño &quot; +</span>
-                &quot;real: arrástrala y gírala con dos dedos hasta que los hitos caigan sobre los del plano.&quot;,
-<span class="nc" id="L154">            style = MaterialTheme.typography.bodySmall,</span>
-        )
-<span class="nc" id="L156">        Spacer(Modifier.height(6.dp))</span>
-<span class="nc" id="L157">        OutlinedButton(onClick = { pick.launch(&quot;image/*&quot;) }, modifier = Modifier.fillMaxWidth().testTag(&quot;reference_import&quot;)) {</span>
-<span class="nc bnc" id="L158" title="All 2 branches missed.">            Icon(Icons.Filled.Map, null); Spacer(Modifier.width(6.dp)); Text(if (uri == null) &quot;Importar plano a escala&quot; else &quot;Cambiar plano&quot;)</span>
-<span class="nc" id="L159">        }</span>
-<span class="nc" id="L160">        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L161">            Text(&quot;Escala:&quot;, Modifier.padding(top = 14.dp))</span>
-<span class="nc" id="L162">            ScaledMap.SCALES.forEach { d -&gt;</span>
-<span class="nc bnc" id="L163" title="All 2 branches missed.">                FilterChip(mapScale == d, { mapScale = d }, { Text(&quot;1:$d&quot;) }, modifier = Modifier.testTag(&quot;reference_scale_$d&quot;))</span>
-<span class="nc" id="L164">            }</span>
-<span class="nc" id="L165">        }</span>
-<span class="nc" id="L166">        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L167">            Text(&quot;Hoja:&quot;, Modifier.padding(top = 14.dp))</span>
-<span class="nc" id="L168">            ScaledMap.PAPERS.forEach { (name, _) -&gt; FilterChip(paper == name, { paper = name }, { Text(name) }) }</span>
-<span class="nc" id="L169">        }</span>
-<span class="nc bnc" id="L170" title="All 2 branches missed.">        loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }</span>
+<span class="nc" id="L92">    Card(modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L93">        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {</span>
+<span class="nc" id="L94">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L95">                Icon(Icons.Filled.Map, null, tint = MaterialTheme.colorScheme.primary)</span>
+<span class="nc" id="L96">                Text(&quot;Hitos y linderos a escala&quot;, Modifier.padding(start = 8.dp),</span>
+<span class="nc" id="L97">                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L98">            }</span>
+<span class="nc" id="L99">            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc" id="L100">                ScaledMap.SCALES.forEach { d -&gt;</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                    FilterChip(mapScale == d, { mapScale = d }, { Text(&quot;1:$d&quot;) }, modifier = Modifier.testTag(&quot;reference_scale_$d&quot;))</span>
+<span class="nc" id="L102">                }</span>
+<span class="nc" id="L103">            }</span>
+<span class="nc" id="L104">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L105">                Canvas(Modifier.width((160f / 2.54f).dp).height(14.dp)) {</span>
+<span class="nc" id="L106">                    drawLine(MetrikColors.Amber, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 8f)</span>
+<span class="nc" id="L107">                }</span>
+<span class="nc" id="L108">                Text(ScaledMap.equivalence(mapScale), Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L109">            }</span>
 
-<span class="nc" id="L172">        val b = bitmap</span>
-<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (b != null) {</span>
-<span class="nc" id="L174">            val mpp = ScaledMap.metersPerPixel(mapScale, paperCm, max(b.width, b.height))</span>
-<span class="nc" id="L175">            val image = remember(b) { b.asImageBitmap() }</span>
-<span class="nc" id="L176">            val measurer = rememberTextMeasurer()</span>
-<span class="nc" id="L177">            val hitoColor = MaterialTheme.colorScheme.primary</span>
-<span class="nc" id="L178">            Card(Modifier.fillMaxWidth().height(360.dp).padding(top = 6.dp)) {</span>
-<span class="nc" id="L179">                Canvas(</span>
-<span class="nc" id="L180">                    Modifier.fillMaxWidth().height(360.dp).testTag(&quot;reference_canvas&quot;).pointerInput(b) {</span>
-<span class="nc" id="L181">                        detectTransformGestures { _, pan, _, rot -&gt;</span>
-<span class="nc" id="L182">                            val v = min(size.width / b.width.toFloat(), size.height / b.height.toFloat())</span>
-<span class="nc" id="L183">                            shiftX += pan.x / v</span>
-<span class="nc" id="L184">                            shiftY += pan.y / v</span>
-<span class="nc" id="L185">                            rotation -= rot // en pantalla y crece hacia abajo: el giro se invierte</span>
-<span class="nc" id="L186">                        }</span>
-<span class="nc" id="L187">                    },</span>
-<span class="nc" id="L188">                ) {</span>
-<span class="nc" id="L189">                    val v = min(size.width / b.width, size.height / b.height)</span>
-<span class="nc" id="L190">                    val ox = (size.width - b.width * v) / 2</span>
-<span class="nc" id="L191">                    val oy = (size.height - b.height * v) / 2</span>
-<span class="nc" id="L192">                    drawImage(</span>
-<span class="nc" id="L193">                        image, dstOffset = IntOffset(ox.toInt(), oy.toInt()),</span>
-<span class="nc" id="L194">                        dstSize = IntSize((b.width * v).toInt(), (b.height * v).toInt()), alpha = 0.85f,</span>
-                    )
-<span class="nc" id="L196">                    val centerPx = Point(b.width / 2.0 + shiftX, b.height / 2.0 + shiftY)</span>
-<span class="nc" id="L197">                    val pts = vertices.map {</span>
-<span class="nc" id="L198">                        val q = ScaledMap.toImage(it, center, Math.toRadians(rotation.toDouble()), mpp, centerPx)</span>
-<span class="nc" id="L199">                        Offset(ox + q.x.toFloat() * v, oy + q.y.toFloat() * v)</span>
-                    }
-<span class="nc" id="L201">                    val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }</span>
-<span class="nc" id="L202">                    drawPath(path, Color(0x332E7D32))</span>
-<span class="nc" id="L203">                    drawPath(path, Color(0xFFC62828), style = Stroke(width = 4f))</span>
-<span class="nc" id="L204">                    pts.forEachIndexed { i, p -&gt;</span>
-<span class="nc" id="L205">                        drawCircle(hitoColor, 9f, p)</span>
-<span class="nc" id="L206">                        drawText(measurer, &quot;H${i + 1}&quot;, p + Offset(10f, -30f), TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828)))</span>
-<span class="nc" id="L207">                    }</span>
-<span class="nc" id="L208">                }</span>
-<span class="nc" id="L209">            }</span>
-<span class="nc" id="L210">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
-<span class="nc" id="L211">                Text(</span>
-<span class="nc" id="L212">                    &quot;Giro ${String.format(Locale.US, &quot;%.0f&quot;, rotation)}° · 1 píxel = ${String.format(Locale.US, &quot;%.1f&quot;, mpp * 100)} cm del terreno&quot;,</span>
-<span class="nc" id="L213">                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),</span>
+<span class="nc" id="L111">            BoundarySketch(vertices, focusedSide, Modifier.fillMaxWidth().height(200.dp))</span>
+<span class="nc" id="L112">            HitoTable(vertices)</span>
+<span class="nc" id="L113">            ScaledMap.linderos(vertices, mapScale).forEach { l -&gt;</span>
+<span class="nc" id="L114">                LinderoRow(</span>
+<span class="nc bnc" id="L115" title="All 4 branches missed.">                    l, mapScale, showPaper = true, highlighted = focusedSide == l.from,</span>
+<span class="nc bnc" id="L116" title="All 6 branches missed.">                    neighbor = neighbors.getOrElse(l.from) { &quot;&quot; },</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">                    onNeighbor = { if (l.from &lt; neighbors.size) neighbors[l.from] = it },</span>
+<span class="nc bnc" id="L118" title="All 8 branches missed.">                    onFocus = { focused -&gt; focusedSide = if (focused) l.from else focusedSide?.takeIf { it != l.from } },</span>
                 )
-<span class="nc" id="L215">                TextButton(onClick = { shiftX = 0f; shiftY = 0f; rotation = 0f }) { Text(&quot;Centrar&quot;) }</span>
-<span class="nc" id="L216">            }</span>
-<span class="nc" id="L217">        }</span>
+<span class="nc" id="L120">            }</span>
+<span class="nc" id="L121">        }</span>
+<span class="nc" id="L122">    }</span>
+<span class="nc" id="L123">}</span>
 
-<span class="nc" id="L219">        Spacer(Modifier.height(8.dp))</span>
-<span class="nc" id="L220">        Text(&quot;Hitos (vértices del lindero)&quot;, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L221">        vertices.forEachIndexed { i, p -&gt;</span>
-<span class="nc" id="L222">            StatRow(&quot;H${i + 1}&quot;, &quot;E ${String.format(Locale.US, &quot;%.2f&quot;, p.x)} m · N ${String.format(Locale.US, &quot;%.2f&quot;, p.y)} m&quot;, Modifier.testTag(&quot;hito_$i&quot;))</span>
-<span class="nc" id="L223">        }</span>
-<span class="nc" id="L224">        Spacer(Modifier.height(6.dp))</span>
-<span class="nc" id="L225">        Text(&quot;Linderos y colindantes&quot;, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L226">        (0 until n).forEach { i -&gt;</span>
-<span class="nc" id="L227">            val len = Geometry.euclidean(vertices[i], vertices[(i + 1) % n])</span>
-<span class="nc" id="L228">            StatRow(</span>
-<span class="nc" id="L229">                &quot;H${i + 1} – H${(i + 1) % n + 1}&quot;,</span>
-<span class="nc" id="L230">                &quot;${len.m()} · ${String.format(Locale.US, &quot;%.1f&quot;, ScaledMap.paperCm(len, mapScale))} cm en el plano 1:$mapScale&quot;,</span>
-<span class="nc" id="L231">                Modifier.testTag(&quot;lindero_$i&quot;),</span>
-            )
-<span class="nc" id="L233">            OutlinedTextField(</span>
-<span class="nc bnc" id="L234" title="All 8 branches missed.">                value = neighbors.getOrElse(i) { &quot;&quot; }, onValueChange = { if (i &lt; neighbors.size) neighbors[i] = it },</span>
-<span class="nc" id="L235">                label = { Text(&quot;Colindante (vecino, calle, acequia…)&quot;) }, singleLine = true,</span>
-<span class="nc" id="L236">                modifier = Modifier.fillMaxWidth().testTag(&quot;colindante_$i&quot;),</span>
-            )
-<span class="nc" id="L238">        }</span>
-<span class="nc" id="L239">    }</span>
-<span class="nc bnc" id="L240" title="All 4 branches missed.">}</span>
+/** Croquis del terreno con el norte arriba, los hitos y el lindero que se está editando en ámbar. */
+@Composable
+<span class="nc" id="L127">private fun BoundarySketch(vertices: List&lt;Point&gt;, highlighted: Int?, modifier: Modifier) {</span>
+<span class="nc" id="L128">    val measurer = rememberTextMeasurer()</span>
+<span class="nc" id="L129">    val outline = MaterialTheme.colorScheme.onSurfaceVariant</span>
+<span class="nc bnc" id="L130" title="All 8 branches missed.">    Canvas(modifier.testTag(&quot;boundary_sketch&quot;)) {</span>
+<span class="nc" id="L131">        val pad = 40.dp.toPx() // lugar para las etiquetas de los hitos, que van por fuera</span>
+<span class="nc bnc" id="L132" title="All 8 branches missed.">        val minX = vertices.minOf { it.x }; val minY = vertices.minOf { it.y }</span>
+<span class="nc bnc" id="L133" title="All 4 branches missed.">        val spanX = (vertices.maxOf { it.x } - minX).coerceAtLeast(0.5)</span>
+<span class="nc bnc" id="L134" title="All 4 branches missed.">        val spanY = (vertices.maxOf { it.y } - minY).coerceAtLeast(0.5)</span>
+<span class="nc" id="L135">        val k = min((size.width - 2 * pad) / spanX, (size.height - 2 * pad) / spanY).toFloat()</span>
+<span class="nc" id="L136">        val ox = (size.width - spanX.toFloat() * k) / 2; val oy = (size.height - spanY.toFloat() * k) / 2</span>
+<span class="nc" id="L137">        fun map(p: Point) = Offset(ox + ((p.x - minX) * k).toFloat(), size.height - oy - ((p.y - minY) * k).toFloat())</span>
+<span class="nc" id="L138">        val pts = vertices.map(::map)</span>
+<span class="nc" id="L139">        val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }</span>
+<span class="nc" id="L140">        drawPath(path, MetrikColors.Wall.copy(alpha = 0.08f))</span>
+<span class="nc" id="L141">        drawPath(path, outline.copy(alpha = 0.7f), style = Stroke(3f))</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        highlighted?.let { i -&gt; drawLine(MetrikColors.Amber, pts[i], pts[(i + 1) % pts.size], 10f, StrokeCap.Round) }</span>
+<span class="nc" id="L143">        hitos(measurer, pts)</span>
+<span class="nc" id="L144">        northArrow(measurer, Offset(size.width - 16.dp.toPx(), 18.dp.toPx()), outline)</span>
+<span class="nc" id="L145">    }</span>
+<span class="nc" id="L146">}</span>
+
+/**
+ * Hitos: un punto en el vértice y la etiqueta «Hn» corrida hacia afuera, en la dirección que abre el ángulo (bisectriz).
+ * Así dos esquinas muy cercanas (el extremo de un puente de 2 m) no se tapan entre sí.
+ */
+private fun DrawScope.hitos(measurer: TextMeasurer, pts: List&lt;Offset&gt;) {
+<span class="nc" id="L153">    val n = pts.size</span>
+<span class="nc" id="L154">    pts.forEachIndexed { i, p -&gt;</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        fun unit(o: Offset) = o.getDistance().let { d -&gt; if (d &lt; 1e-3f) Offset.Zero else o / d }</span>
+<span class="nc" id="L156">        val a = unit(pts[(i - 1 + n) % n] - p)</span>
+<span class="nc" id="L157">        val b = unit(pts[(i + 1) % n] - p)</span>
+<span class="nc" id="L158">        var out = unit(-(a + b))</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        if (out == Offset.Zero) out = unit(Offset(-a.y, a.x)) // lados en línea recta: perpendicular</span>
+<span class="nc" id="L160">        drawCircle(MetrikColors.Petrol, 5.dp.toPx(), p)</span>
+<span class="nc" id="L161">        val t = measurer.measure(&quot;H${i + 1}&quot;, TextStyle(fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold))</span>
+<span class="nc" id="L162">        val c = p + out * 20.dp.toPx()</span>
+<span class="nc" id="L163">        val w = t.size.width + 10.dp.toPx(); val h = t.size.height + 4.dp.toPx()</span>
+<span class="nc" id="L164">        drawRoundRect(MetrikColors.Petrol, Offset(c.x - w / 2, c.y - h / 2), androidx.compose.ui.geometry.Size(w, h),</span>
+<span class="nc" id="L165">            androidx.compose.ui.geometry.CornerRadius(h / 2))</span>
+<span class="nc" id="L166">        drawText(t, topLeft = Offset(c.x - t.size.width / 2, c.y - t.size.height / 2))</span>
+<span class="nc" id="L167">    }</span>
+<span class="nc" id="L168">}</span>
+
+private fun DrawScope.northArrow(measurer: TextMeasurer, top: Offset, color: Color) {
+<span class="nc" id="L171">    val h = 22.dp.toPx()</span>
+<span class="nc" id="L172">    drawLine(color, top + Offset(0f, h), top, 4f, StrokeCap.Round)</span>
+<span class="nc" id="L173">    drawLine(color, top, top + Offset(-6f, 10f), 4f, StrokeCap.Round)</span>
+<span class="nc" id="L174">    drawLine(color, top, top + Offset(6f, 10f), 4f, StrokeCap.Round)</span>
+<span class="nc" id="L175">    val t = measurer.measure(&quot;N&quot;, TextStyle(fontSize = 12.sp, color = color, fontWeight = FontWeight.Bold))</span>
+<span class="nc" id="L176">    drawText(t, topLeft = Offset(top.x - t.size.width / 2, top.y + h + 2f))</span>
+<span class="nc" id="L177">}</span>
+
+/** Tabla de hitos con columnas Este y Norte (en vez de «E 0.09 m · N 0.11 m» en una sola línea). */
+@Composable
+<span class="nc" id="L181">private fun HitoTable(vertices: List&lt;Point&gt;) {</span>
+<span class="nc" id="L182">    val head = MaterialTheme.colorScheme.onSurfaceVariant</span>
+<span class="nc" id="L183">    Column {</span>
+<span class="nc" id="L184">        Row(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L185">            Text(&quot;Hito&quot;, Modifier.weight(1f), color = head, style = MaterialTheme.typography.labelLarge)</span>
+<span class="nc" id="L186">            Text(&quot;Este&quot;, Modifier.weight(1.5f), color = head, style = MaterialTheme.typography.labelLarge)</span>
+<span class="nc" id="L187">            Text(&quot;Norte&quot;, Modifier.weight(1.5f), color = head, style = MaterialTheme.typography.labelLarge)</span>
+<span class="nc" id="L188">        }</span>
+<span class="nc" id="L189">        vertices.forEachIndexed { i, p -&gt;</span>
+<span class="nc" id="L190">            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag(&quot;hito_$i&quot;), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L191">                Box(Modifier.weight(1f)) {</span>
+<span class="nc" id="L192">                    Text(&quot;H${i + 1}&quot;, Modifier.background(MetrikColors.Petrol, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),</span>
+<span class="nc" id="L193">                        color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)</span>
+<span class="nc" id="L194">                }</span>
+<span class="nc" id="L195">                Text(p.x.m(), Modifier.weight(1.5f), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L196">                Text(p.y.m(), Modifier.weight(1.5f), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L197">            }</span>
+<span class="nc" id="L198">        }</span>
+<span class="nc" id="L199">    }</span>
+<span class="nc" id="L200">}</span>
+
+/** Un lindero: de qué hito a qué hito, su largo (y en el plano, si hay plano importado) y su colindante. */
+@Composable
+private fun LinderoRow(
+    l: Lindero, scale: Int, showPaper: Boolean, highlighted: Boolean, neighbor: String,
+    onNeighbor: (String) -&gt; Unit, onFocus: (Boolean) -&gt; Unit,
+<span class="nc" id="L207">) {</span>
+<span class="nc" id="L208">    Column(</span>
+<span class="nc" id="L209">        Modifier.fillMaxWidth()</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">            .background(if (highlighted) MetrikColors.Amber.copy(alpha = 0.15f) else Color.Transparent, RoundedCornerShape(12.dp))</span>
+<span class="nc" id="L211">            .padding(6.dp),</span>
+<span class="nc" id="L212">        verticalArrangement = Arrangement.spacedBy(4.dp),</span>
+    ) {
+<span class="nc" id="L214">        Row(Modifier.fillMaxWidth().testTag(&quot;lindero_${l.from}&quot;), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L215">            Text(&quot;H${l.from + 1} → H${l.to + 1}&quot;, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = MetrikColors.Petrol)</span>
+<span class="nc" id="L216">            Text(l.lengthM.m(), fontWeight = FontWeight.Bold)</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">            if (showPaper) {</span>
+<span class="nc" id="L218">                Text(</span>
+<span class="nc" id="L219">                    String.format(Locale.US, &quot;%.1f cm · 1:%d&quot;, l.paperCm, scale),</span>
+<span class="nc" id="L220">                    Modifier.padding(start = 8.dp).background(MetrikColors.Amber.copy(alpha = 0.35f), RoundedCornerShape(50))</span>
+<span class="nc" id="L221">                        .padding(horizontal = 8.dp, vertical = 2.dp),</span>
+<span class="nc" id="L222">                    style = MaterialTheme.typography.labelLarge,</span>
+                )
+<span class="nc" id="L224">            }</span>
+<span class="nc" id="L225">        }</span>
+<span class="nc" id="L226">        OutlinedTextField(</span>
+<span class="nc" id="L227">            value = neighbor, onValueChange = onNeighbor,</span>
+<span class="nc" id="L228">            label = { Text(&quot;Colindante (vecino, calle, acequia…)&quot;) }, singleLine = true,</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">            modifier = Modifier.fillMaxWidth().testTag(&quot;colindante_${l.from}&quot;).onFocusChanged { onFocus(it.isFocused) },</span>
+        )
+<span class="nc" id="L231">    }</span>
+<span class="nc" id="L232">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

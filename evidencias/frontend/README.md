@@ -1,8 +1,8 @@
 # Evidencias de pruebas — Frontend (Android)
 
-Generado: 2026-12-16 12:21
+Generado: 2026-12-16 13:46
 
-**137 de 137 pruebas aprobadas.**
+**185 de 185 pruebas aprobadas.**
 
 Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, funcionales y humo: captura real de la pantalla del celular.
 
@@ -19,7 +19,6 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FU-09 | [Escalas y sugerencia para A3](unitarias/FU-09_escalas_y_sugerencia_para_a3.png) | Unitaria | RF-10 | ✅ APROBADO |
 | FU-10 | [Odómetro acumula distancia y descarta temblor](unitarias/FU-10_odometro_acumula_distancia_y_descarta_temblor.png) | Unitaria | RF-01 | ✅ APROBADO |
 | FU-100 | [Llegar a la partida cierra aunque el GPS del final esté corrido](unitarias/FU-100_llegar_a_la_partida_cierra_aunque_el_gps_del_final_este_corr.png) | Unitaria | RF-19 | ✅ APROBADO |
-| FU-101 | [Plano importado a escala: 1 cm del plano = 1 m del terreno a 1:100](unitarias/FU-101_plano_importado_a_escala_1_cm_del_plano_1_m_del_terreno_a_1_.png) | Unitaria | RF-10 | ✅ APROBADO |
 | FU-103 | [Ida y vuelta por un puente: valores actuales del final (línea base)](unitarias/FU-103_ida_y_vuelta_por_un_puente_valores_actuales_del_final_linea_.png) | Unitaria | RF-08, RF-19, RF-21 | ✅ APROBADO |
 | FU-104 | [Esquinas espurias al final: zigzag, doble toque y en la partida](unitarias/FU-104_esquinas_espurias_al_final_zigzag_doble_toque_y_en_la_partid.png) | Unitaria | RF-18, RF-19, RF-21 | ✅ APROBADO |
 | FU-105 | [Las esquinas reales no se descartan](unitarias/FU-105_las_esquinas_reales_no_se_descartan.png) | Unitaria | RF-18, RF-21 | ✅ APROBADO |
@@ -34,16 +33,34 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FU-113 | [Puente angosto: los lados de menos de 2 m se marcan y llegan al plano](unitarias/FU-113_puente_angosto_los_lados_de_menos_de_2_m_se_marcan_y_llegan_.png) | Unitaria | RF-18, RF-19 | ✅ APROBADO |
 | FU-114 | [Deshacer la última esquina](unitarias/FU-114_deshacer_la_ultima_esquina.png) | Unitaria | RF-18 | ✅ APROBADO |
 | FU-115 | [La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)](unitarias/FU-115_la_limpieza_final_respeta_las_esquinas_confirmadas_lados_de_.png) | Unitaria | RF-18, RF-19 | ✅ APROBADO |
+| FU-116 | [Se guarda el trazo de pantalla y cada etapa antes del suavizado](unitarias/FU-116_se_guarda_el_trazo_de_pantalla_y_cada_etapa_antes_del_suaviz.png) | Unitaria | RF-08 / RF-18 | ✅ APROBADO |
+| FU-117 | [El trazo y las etapas sobreviven a la base local y se envían al servidor](unitarias/FU-117_el_trazo_y_las_etapas_sobreviven_a_la_base_local_y_se_envian.png) | Unitaria | RF-08 | ✅ APROBADO |
+| FU-118 | [Todas las referencias de terreno del backend](unitarias/FU-118_todas_las_referencias_de_terreno_del_backend.png) | Unitaria | RF-13, RF-14 (CU-06) | ✅ APROBADO |
+| FU-119 | [Plano importado con su propio modo](unitarias/FU-119_plano_importado_con_su_propio_modo.png) | Unitaria | RF-11 (CU-05) | ✅ APROBADO |
 | FU-12 | [Giro entre esquinas con cruce de ±180°](unitarias/FU-12_giro_entre_esquinas_con_cruce_de_180.png) | Unitaria | RF-02 | ✅ APROBADO |
-| FU-120 | [Error de área y perímetro: rectángulo (antes y después de suavizar)](unitarias/FU-120_error_de_area_y_perimetro_rectangulo_antes_y_despues_de_suav.png) | Unitaria | RF-06 | ✅ APROBADO |
-| FU-121 | [Error de área y perímetro: ambiente en L (cóncavo)](unitarias/FU-121_error_de_area_y_perimetro_ambiente_en_l_concavo.png) | Unitaria | RF-06 | ✅ APROBADO |
-| FU-122 | [Error de área y perímetro: ambiente en U (cóncavo)](unitarias/FU-122_error_de_area_y_perimetro_ambiente_en_u_concavo.png) | Unitaria | RF-06 | ✅ APROBADO |
-| FU-123 | [Error de área y perímetro: triángulo (convexo no ortogonal)](unitarias/FU-123_error_de_area_y_perimetro_triangulo_convexo_no_ortogonal.png) | Unitaria | RF-06 | ✅ APROBADO |
-| FU-124 | [Error de área y perímetro: trapecio (convexo)](unitarias/FU-124_error_de_area_y_perimetro_trapecio_convexo.png) | Unitaria | RF-06 | ✅ APROBADO |
-| FU-125 | [Error de área y perímetro: hexágono regular (convexo)](unitarias/FU-125_error_de_area_y_perimetro_hexagono_regular_convexo.png) | Unitaria | RF-06 | ✅ APROBADO |
+| FU-120 | [Qué comprar y gastos de contratista en el cerco](unitarias/FU-120_que_comprar_y_gastos_de_contratista_en_el_cerco.png) | Unitaria | RF-24, RF-27 (CU-09) | ✅ APROBADO |
+| FU-121 | [Gastos de contratista en acabados solo si se contrata](unitarias/FU-121_gastos_de_contratista_en_acabados_solo_si_se_contrata.png) | Unitaria | RF-24 (CU-07) | ✅ APROBADO |
+| FU-122 | [Fila de dato con valor largo](unitarias/FU-122_fila_de_dato_con_valor_largo.png) | Unitaria | RNF (usabilidad) | ✅ APROBADO |
+| FU-123 | [Distancia entre vértices sin equivocarse](unitarias/FU-123_distancia_entre_vertices_sin_equivocarse.png) | Unitaria | RF-07 | ✅ APROBADO |
+| FU-124 | [Resumen y escala que se entienden de un vistazo](unitarias/FU-124_resumen_y_escala_que_se_entienden_de_un_vistazo.png) | Unitaria | RF-06, RF-10 | ✅ APROBADO |
+| FU-125 | [Linderos y escala del plano de referencia en datos](unitarias/FU-125_linderos_y_escala_del_plano_de_referencia_en_datos.png) | Unitaria | RF-10 | ✅ APROBADO |
 | FU-126 | [Error de área y perímetro: estrella de 5 puntas (cóncavo)](unitarias/FU-126_error_de_area_y_perimetro_estrella_de_5_puntas_concavo.png) | Unitaria | RF-06 | ✅ APROBADO |
+| FU-128 | [La figura se dibuja centrada en el lienzo](unitarias/FU-128_la_figura_se_dibuja_centrada_en_el_lienzo.png) | Unitaria | RF-04, RNF (usabilidad) | ✅ APROBADO |
+| FU-129 | [El DXF se abre o envía como DXF y no como imagen](unitarias/FU-129_el_dxf_se_abre_o_envia_como_dxf_y_no_como_imagen.png) | Unitaria | RF-04, RF-12 | ✅ APROBADO |
 | FU-13 | [Detector de pasos del acelerómetro](unitarias/FU-13_detector_de_pasos_del_acelerometro.png) | Unitaria | EX-03 | ✅ APROBADO |
+| FU-130 | [El plano DXF queda anclado en el punto de partida del recorrido](unitarias/FU-130_el_plano_dxf_queda_anclado_en_el_punto_de_partida_del_recorr.png) | Unitaria | RF-11, RF-13 | ✅ APROBADO |
+| FU-131 | [Error del recorrido frente a las medidas oficiales del plano](unitarias/FU-131_error_del_recorrido_frente_a_las_medidas_oficiales_del_plano.png) | Unitaria | RF-13, RF-14 | ✅ APROBADO |
+| FU-132 | [Busca qué esquina del plano es el punto de partida y en qué sentido se caminó](unitarias/FU-132_busca_que_esquina_del_plano_es_el_punto_de_partida_y_en_que_.png) | Unitaria | RF-11 | ✅ APROBADO |
+| FU-133 | [Plano y recorrido con distinto número de esquinas](unitarias/FU-133_plano_y_recorrido_con_distinto_numero_de_esquinas.png) | Unitaria | RF-13 | ✅ APROBADO |
+| FU-134 | [Cancelar la importación del plano DXF](unitarias/FU-134_cancelar_la_importacion_del_plano_dxf.png) | Unitaria | RF-11 | ✅ APROBADO |
+| FU-135 | [Guardar la comparación con el plano DXF y recuperarla al volver](unitarias/FU-135_guardar_la_comparacion_con_el_plano_dxf_y_recuperarla_al_vol.png) | Unitaria | RF-11, RF-13 | ✅ APROBADO |
+| FU-136 | [Aviso al salir solo cuando hay algo sin guardar](unitarias/FU-136_aviso_al_salir_solo_cuando_hay_algo_sin_guardar.png) | Unitaria | RF-11 | ✅ APROBADO |
+| FU-137 | [El plano interior se dibuja derecho y siempre igual](unitarias/FU-137_el_plano_interior_se_dibuja_derecho_y_siempre_igual.png) | Unitaria | RF-04, RNF (usabilidad) | ✅ APROBADO |
+| FU-138 | [El mismo ambiente no sale de cabeza según la esquina de partida](unitarias/FU-138_el_mismo_ambiente_no_sale_de_cabeza_segun_la_esquina_de_part.png) | Unitaria | RF-04, RNF (usabilidad) | ✅ APROBADO |
+| FU-139 | [«Por los ejes» va pegado a las paredes en interiores](unitarias/FU-139_por_los_ejes_va_pegado_a_las_paredes_en_interiores.png) | Unitaria | RF-07 | ✅ APROBADO |
 | FU-14 | [GPS: Haversine, proyección y margen de error](unitarias/FU-14_gps_haversine_proyeccion_y_margen_de_error.png) | Unitaria | RF-08, RF-09 | ✅ APROBADO |
+| FU-140 | [Exportar el DXF sin suavizar y el comparativo](unitarias/FU-140_exportar_el_dxf_sin_suavizar_y_el_comparativo.png) | Unitaria | RF-12, OE3 | ✅ APROBADO |
+| FU-141 | [Nombre del archivo DXF por etapa](unitarias/FU-141_nombre_del_archivo_dxf_por_etapa.png) | Unitaria | RF-12 | ✅ APROBADO |
 | FU-15 | [Área de un terreno con lecturas GPS](unitarias/FU-15_area_de_un_terreno_con_lecturas_gps.png) | Unitaria | RF-08 | ✅ APROBADO |
 | FU-16 | [Validación del formulario de login](unitarias/FU-16_validacion_del_formulario_de_login.png) | Unitaria | RF-16 | ✅ APROBADO |
 | FU-17 | [Error del servidor visible en el login](unitarias/FU-17_error_del_servidor_visible_en_el_login.png) | Unitaria | RF-16 | ✅ APROBADO |
@@ -80,9 +97,25 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FU-48 | [Terreno a pie con esquinas al toque y cierre en la partida](unitarias/FU-48_terreno_a_pie_con_esquinas_al_toque_y_cierre_en_la_partida.png) | Unitaria | RF-18 / RF-19 / RF-21 | ✅ APROBADO |
 | FU-49 | [Un toque doble en la misma esquina no la duplica](unitarias/FU-49_un_toque_doble_en_la_misma_esquina_no_la_duplica.png) | Unitaria | RF-18 | ✅ APROBADO |
 | FU-50 | [Sin esquinas marcadas se usa el recorrido continuo](unitarias/FU-50_sin_esquinas_marcadas_se_usa_el_recorrido_continuo.png) | Unitaria | RF-08 | ✅ APROBADO |
+| FU-51 | [Descargar el informe técnico desde el plano](unitarias/FU-51_descargar_el_informe_tecnico_desde_el_plano.png) | Unitaria | RF-28 (CU-10) | ✅ APROBADO |
+| FU-52 | [Tipo de archivo al guardar en Descargas](unitarias/FU-52_tipo_de_archivo_al_guardar_en_descargas.png) | Unitaria | RF-12 / RF-28 | ✅ APROBADO |
+| FU-53 | [Calcular el metrado del cerco desde la app](unitarias/FU-53_calcular_el_metrado_del_cerco_desde_la_app.png) | Unitaria | RF-27 (CU-09) | ✅ APROBADO |
+| FU-54 | [Presupuesto del cerco con precios ingresados](unitarias/FU-54_presupuesto_del_cerco_con_precios_ingresados.png) | Unitaria | RF-24 (CU-09) | ✅ APROBADO |
+| FU-55 | [Datos inválidos del cerco](unitarias/FU-55_datos_invalidos_del_cerco.png) | Unitaria | RF-27 | ✅ APROBADO |
+| FU-56 | [Calcular el metrado de acabados desde la app](unitarias/FU-56_calcular_el_metrado_de_acabados_desde_la_app.png) | Unitaria | RF-22 (CU-07) | ✅ APROBADO |
+| FU-57 | [Vano inválido en acabados](unitarias/FU-57_vano_invalido_en_acabados.png) | Unitaria | RF-22 / EX-08 | ✅ APROBADO |
+| FU-58 | [Precio propio de un material](unitarias/FU-58_precio_propio_de_un_material.png) | Unitaria | RF-23 | ✅ APROBADO |
+| FU-59 | [Metrado del cerco desactualizado](unitarias/FU-59_metrado_del_cerco_desactualizado.png) | Unitaria | RF-27 | ✅ APROBADO |
+| FU-60 | [Presupuesto de acabados desactualizado](unitarias/FU-60_presupuesto_de_acabados_desactualizado.png) | Unitaria | RF-22 / RF-23 | ✅ APROBADO |
+| FU-61 | [Partidas sin precio con su nombre](unitarias/FU-61_partidas_sin_precio_con_su_nombre.png) | Unitaria | RF-24 | ✅ APROBADO |
+| FU-62 | [Unir ambientes del proyecto desde la app](unitarias/FU-62_unir_ambientes_del_proyecto_desde_la_app.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-63 | [Datos inválidos del plano de vivienda](unitarias/FU-63_datos_invalidos_del_plano_de_vivienda.png) | Unitaria | RF-25 / EX-08 | ✅ APROBADO |
+| FU-64 | [Descargar el DXF de la vivienda](unitarias/FU-64_descargar_el_dxf_de_la_vivienda.png) | Unitaria | RF-26 (CU-08) | ✅ APROBADO |
 | FU-65 | [Pasos solo en racha de caminata](unitarias/FU-65_pasos_solo_en_racha_de_caminata.png) | Unitaria | RF-07 | ✅ APROBADO |
 | FU-66 | [Quieto a pie: ni pasos falsos ni paseo del GPS](unitarias/FU-66_quieto_a_pie_ni_pasos_falsos_ni_paseo_del_gps.png) | Unitaria | RF-07 / RF-08 | ✅ APROBADO |
 | FU-67 | [Quieto con GPS solo: el Doppler frena el paseo](unitarias/FU-67_quieto_con_gps_solo_el_doppler_frena_el_paseo.png) | Unitaria | RF-08 | ✅ APROBADO |
+| FU-68 | [Marcar puertas al medir y empezar un ambiente en una puerta](unitarias/FU-68_marcar_puertas_al_medir_y_empezar_un_ambiente_en_una_puerta.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-69 | [Unir automáticamente por las puertas](unitarias/FU-69_unir_automaticamente_por_las_puertas.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
 | FU-70 | [La medición de precisión espera señal de exterior](unitarias/FU-70_la_medicion_de_precision_espera_senal_de_exterior.png) | Unitaria | RF-09 | ✅ APROBADO |
 | FU-71 | [Recorrido demasiado pequeño para GPS](unitarias/FU-71_recorrido_demasiado_pequeno_para_gps.png) | Unitaria | RF-08 / EX-04 | ✅ APROBADO |
 | FU-72 | [Terreno GPS que se cruza consigo mismo](unitarias/FU-72_terreno_gps_que_se_cruza_consigo_mismo.png) | Unitaria | RF-08 / EX-06 | ✅ APROBADO |
@@ -92,12 +125,21 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FU-76 | [No se fuerza el cierre si no se volvió a la partida](unitarias/FU-76_no_se_fuerza_el_cierre_si_no_se_volvio_a_la_partida.png) | Unitaria | RF-19 | ✅ APROBADO |
 | FU-77 | [Rumbo promedio del paso (media circular)](unitarias/FU-77_rumbo_promedio_del_paso_media_circular.png) | Unitaria | RF-07 | ✅ APROBADO |
 | FU-79 | [Esquinas al toque solo con GPS (bici, moto, carro)](unitarias/FU-79_esquinas_al_toque_solo_con_gps_bici_moto_carro.png) | Unitaria | RF-18 / RF-19 | ✅ APROBADO |
+| FU-80 | [Contorno de la casa comparado con la suma de los ambientes](unitarias/FU-80_contorno_de_la_casa_comparado_con_la_suma_de_los_ambientes.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
 | FU-81 | [El trazo no salta al empezar a corregir con GPS](unitarias/FU-81_el_trazo_no_salta_al_empezar_a_corregir_con_gps.png) | Unitaria | RF-07 / RF-08 | ✅ APROBADO |
 | FU-82 | [Brújula recién encendida al empezar](unitarias/FU-82_brujula_recien_encendida_al_empezar.png) | Unitaria | RF-07 | ✅ APROBADO |
 | FU-83 | [Brújula encendida desde la medición de precisión](unitarias/FU-83_brujula_encendida_desde_la_medicion_de_precision.png) | Unitaria | RF-07 | ✅ APROBADO |
 | FU-84 | [Una lectura GPS vieja al empezar no entra al recorrido](unitarias/FU-84_una_lectura_gps_vieja_al_empezar_no_entra_al_recorrido.png) | Unitaria | RF-08 | ✅ APROBADO |
 | FU-85 | [La partida queda fija mientras se recorre](unitarias/FU-85_la_partida_queda_fija_mientras_se_recorre.png) | Unitaria | RF-08 / RF-19 | ✅ APROBADO |
 | FU-86 | [Brújula torcida al empezar: el terreno final sale bien](unitarias/FU-86_brujula_torcida_al_empezar_el_terreno_final_sale_bien.png) | Unitaria | RF-08 / RF-18 / RF-19 | ✅ APROBADO |
+| FU-87 | [Imán: un ambiente soltado cerca de otro se pega a su muro](unitarias/FU-87_iman_un_ambiente_soltado_cerca_de_otro_se_pega_a_su_muro.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-88 | [Ambientes iniciales sin encimarse](unitarias/FU-88_ambientes_iniciales_sin_encimarse.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-89 | [Panel interactivo: arrastrar la cocina junto a la sala y armar la planta](unitarias/FU-89_panel_interactivo_arrastrar_la_cocina_junto_a_la_sala_y_arma.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-90 | [Enderezar un ambiente medido en diagonal](unitarias/FU-90_enderezar_un_ambiente_medido_en_diagonal.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-91 | [Al separar dos ambientes se borra su unión](unitarias/FU-91_al_separar_dos_ambientes_se_borra_su_union.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-92 | [La planta armada se ve como el panel](unitarias/FU-92_la_planta_armada_se_ve_como_el_panel.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-93 | [Imán con un ambiente medido en el otro sentido](unitarias/FU-93_iman_con_un_ambiente_medido_en_el_otro_sentido.png) | Unitaria | RF-25 (CU-08) | ✅ APROBADO |
+| FU-94 | [Acabados interiores sin materiales del cerco](unitarias/FU-94_acabados_interiores_sin_materiales_del_cerco.png) | Unitaria | RF-23 (CU-07) | ✅ APROBADO |
 | FU-95 | [La partida no se corre con el arranque del GPS](unitarias/FU-95_la_partida_no_se_corre_con_el_arranque_del_gps.png) | Unitaria | RF-08, RF-09 | ✅ APROBADO |
 | FU-96 | [Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida](unitarias/FU-96_sin_lecturas_de_wi_fi_o_red_celular_ni_de_calentamiento_en_l.png) | Unitaria | RF-08, RF-20 | ✅ APROBADO |
 | FU-97 | [Un rebote en la medición de precisión no mueve la partida](unitarias/FU-97_un_rebote_en_la_medicion_de_precision_no_mueve_la_partida.png) | Unitaria | RF-08 | ✅ APROBADO |
@@ -113,6 +155,12 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FI-08 | [Room guarda y recupera el recorrido sin pérdida](integracion/FI-08_room_guarda_y_recupera_el_recorrido_sin_perdida.png) | Integración | RF-17, RNF-04 | ✅ APROBADO |
 | FI-09 | [Sincronización de pendientes con Room y la API](integracion/FI-09_sincronizacion_de_pendientes_con_room_y_la_api.png) | Integración | RF-17, EX-07 | ✅ APROBADO |
 | FI-10 | [Abrir una medición del servidor con sus vértices](integracion/FI-10_abrir_una_medicion_del_servidor_con_sus_vertices.png) | Integración | RF-17 | ✅ APROBADO |
+| FI-11 | [Descarga del informe técnico en PDF](integracion/FI-11_descarga_del_informe_tecnico_en_pdf.png) | Integración | RF-28 (CU-10) | ✅ APROBADO |
+| FI-12 | [Metrado del cerco perimétrico por la API](integracion/FI-12_metrado_del_cerco_perimetrico_por_la_api.png) | Integración | RF-27 (CU-09) | ✅ APROBADO |
+| FI-13 | [Plano de vivienda por la API](integracion/FI-13_plano_de_vivienda_por_la_api.png) | Integración | RF-25 (CU-08) | ✅ APROBADO |
+| FI-14 | [Unión por puerta en el JSON del plano de vivienda](integracion/FI-14_union_por_puerta_en_el_json_del_plano_de_vivienda.png) | Integración | RF-25 (CU-08) | ✅ APROBADO |
+| FI-15 | [Abrir un plano importado del servidor](integracion/FI-15_abrir_un_plano_importado_del_servidor.png) | Integración | RF-11 (CU-05), RF-17 | ✅ APROBADO |
+| FI-16 | [Descarga del DXF crudo y comparativo](integracion/FI-16_descarga_del_dxf_crudo_y_comparativo.png) | Integración | RF-12, OE3 | ✅ APROBADO |
 | FI-21 | [Registro: normaliza correo y nombre, y abre sesión](integracion/FI-21_registro_normaliza_correo_y_nombre_y_abre_sesion.png) | Integración | RF-16 | ✅ APROBADO |
 | FI-22 | [Renombrar y eliminar proyecto](integracion/FI-22_renombrar_y_eliminar_proyecto.png) | Integración | RF-16 | ✅ APROBADO |
 | FI-23 | [Listar los recorridos de un proyecto en el servidor](integracion/FI-23_listar_los_recorridos_de_un_proyecto_en_el_servidor.png) | Integración | RF-17 | ✅ APROBADO |

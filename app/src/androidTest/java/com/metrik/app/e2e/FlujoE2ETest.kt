@@ -18,6 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.metrik.app.MainActivity
 import com.metrik.app.MetrikApp
 import com.metrik.app.testing.DeviceEvidenceRule
+import com.metrik.app.testing.DxfGuardado
 import com.metrik.app.testing.Evidencia
 import com.metrik.app.testing.SimulatedOdometrySource
 import kotlinx.coroutines.runBlocking
@@ -129,8 +130,10 @@ class FlujoE2ETest {
         compose.onNodeWithTag("survey_save").performScrollTo().performClick()
 
         waitTag("plan_export_dxf")
+        DxfGuardado.limpiar("metrik_aula_e2e_1-")
         compose.onNodeWithTag("plan_export_dxf").performScrollTo().performClick()
-        compose.waitUntil(20_000) { compose.onAllNodes(hasText("DXF guardado", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        // La app abre el selector «Abrir o enviar» al guardar: se comprueba el archivo y se cierra el selector.
+        assertTrue("El DXF no se guardó en Descargas/MetriK", DxfGuardado.esperarYCerrarSelector("metrik_aula_e2e_1-"))
 
         // El botón queda deshabilitado mientras la pantalla está ocupada: se espera a que se habilite.
         compose.waitUntil(15_000) { compose.onAllNodes(hasTestTag("plan_ml") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }

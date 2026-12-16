@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.ModosYReferenciasTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:42.745Z" hostname="XINEFDEV" time="0.027">
+  <properties/>
+  <testcase name="planoImportado" classname="com.metrik.app.feature.ModosYReferenciasTest" time="0.025"/>
+  <testcase name="referenciasDeTerreno" classname="com.metrik.app.feature.ModosYReferenciasTest" time="0.002"/>
+  <system-out><![CDATA[[FU-119] Plano importado con su propio modo
+  Requisito : RF-11 (CU-05)
+  Entrada   : Recorrido con modo de API «imported»
+  Esperado  : Modo IMPORTED y algoritmos de plano importado (sin odómetro ni GPS)
+  Obtenido  : modo=imported, algoritmos=[Plano importado, Área y perímetro, Margen de error]
+EVIDENCIA_JSON {"id":"FU-119","nombre":"Plano importado con su propio modo","requisito":"RF-11 (CU-05)","objetivo":"Verificar que la app conoce el modo «imported» del backend y no lo describe como interior ni como GPS.","precondiciones":"","entrada":"Recorrido con modo de API «imported»","esperado":"Modo IMPORTED y algoritmos de plano importado (sin odómetro ni GPS)","obtenido":"modo=imported, algoritmos=[Plano importado, Área y perímetro, Margen de error]","estado":"APROBADO","clase":"com.metrik.app.feature.ModosYReferenciasTest","metodo":"planoImportado"}
+[FU-118] Todas las referencias de terreno del backend
+  Requisito : RF-13, RF-14 (CU-06)
+  Entrada   : Lista GPS_REFERENCES de la pantalla «Validar terreno»
+  Esperado  : cancha, catastro, satelital, tramo_base y rtk, sin repetidos
+  Obtenido  : claves=[cancha, catastro, satelital, tramo_base, rtk]
+EVIDENCIA_JSON {"id":"FU-118","nombre":"Todas las referencias de terreno del backend","requisito":"RF-13, RF-14 (CU-06)","objetivo":"Verificar que la validación de terrenos ofrece los cinco tipos de referencia que acepta el backend.","precondiciones":"","entrada":"Lista GPS_REFERENCES de la pantalla «Validar terreno»","esperado":"cancha, catastro, satelital, tramo_base y rtk, sin repetidos","obtenido":"claves=[cancha, catastro, satelital, tramo_base, rtk]","estado":"APROBADO","clase":"com.metrik.app.feature.ModosYReferenciasTest","metodo":"referenciasDeTerreno"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

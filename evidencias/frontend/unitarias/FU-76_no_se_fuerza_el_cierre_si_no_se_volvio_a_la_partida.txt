@@ -12,5 +12,5 @@ Resultado obtenido: cerrado=false, cierre=32.2 m, fin=Point(x=3.009335231124015E
                     y=32.199999999999974)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:19:19
+Fecha:              2026-12-16 13:27:03
 Captura:            FU-76_no_se_fuerza_el_cierre_si_no_se_volvio_a_la_partida.png

@@ -10,5 +10,5 @@ Resultado esperado: 100 mm y 10 mm; aula 1:25; terreno 1:500
 Resultado obtenido: 1:50→100.0 mm, 1:500→10.0 mm, aula 1:25, terreno 1:500
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:10:27
+Fecha:              2026-12-16 13:06:48
 Captura:            FU-09_escalas_y_sugerencia_para_a3.png

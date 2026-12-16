@@ -10,5 +10,5 @@ Resultado esperado: Cinco de 90°, uno de 270°, suma 720°
 Resultado obtenido: antihorario=[90, 90, 90, 270, 90, 90], horario=[90, 90, 270, 90, 90, 90]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:09:37
+Fecha:              2026-12-16 13:05:29
 Captura:            FU-02_angulos_interiores_y_vertice_concavo.png

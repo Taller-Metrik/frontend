@@ -13,5 +13,5 @@ Resultado obtenido: deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, áre
                     cerrado=false
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:14:50
+Fecha:              2026-12-16 13:17:32
 Captura:            FU-25_cierre_del_recorrido_con_tolerancia_adaptativa.png

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.screenshots.DesignScreenshotsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:33.763Z" hostname="XINEFDEV" time="31.228">
+  <properties/>
+  <testcase name="p16_plano_referencia" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="11.727"/>
+  <testcase name="p11_dashboard" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.277"/>
+  <testcase name="p08_plano_y_ml" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.367"/>
+  <testcase name="p15_renombrar" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.132"/>
+  <testcase name="p02_registro" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.761"/>
+  <testcase name="p06_plano_suavizado" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.98"/>
+  <testcase name="p03_proyectos" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.946"/>
+  <testcase name="p10_ajustes" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.523"/>
+  <testcase name="p01_login" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.128"/>
+  <testcase name="p14_referencia_gps" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.537"/>
+  <testcase name="p13_gps_transporte" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.509"/>
+  <testcase name="p04_detalle_proyecto" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.008"/>
+  <testcase name="p12_calibracion" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.915"/>
+  <testcase name="p03b_proyectos_vacio" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.405"/>
+  <testcase name="p07_gps" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.918"/>
+  <testcase name="p09_validacion" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.294"/>
+  <testcase name="p05_midiendo" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.601"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -13,5 +13,5 @@ Resultado esperado: Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguie
 Resultado obtenido: antes 2; tras deshacer 1 (1 puntos); de nuevo 2
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:12:13
+Fecha:              2026-12-16 13:09:22
 Captura:            FU-114_deshacer_la_ultima_esquina.png

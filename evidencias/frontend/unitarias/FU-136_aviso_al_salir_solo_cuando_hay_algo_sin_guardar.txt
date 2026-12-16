@@ -1,0 +1,17 @@
+ID:                 FU-136
+Nombre:             Aviso al salir solo cuando hay algo sin guardar
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11
+Archivo:            com.metrik.app.feature.DxfComparisonSaveTest :: avisoAlSalir
+Objetivo:           Verificar cuándo la pantalla pregunta «¿En verdad quieres salir?» y que un
+                    archivo que no es DXF no se envía.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano guardado; luego cambiar la esquina de partida; luego elegir 'foto.png'
+Resultado esperado: Guardado: sin aviso; tras cambiar la esquina: aviso; foto.png: error y 0
+                    llamadas nuevas al servidor
+Resultado obtenido: inicio=false, guardado=false, tras cambiar esquina=true, png: error=El plano
+                    debe estar en formato DXF (LibreCAD o AutoCAD), llamadas=[lote.dxf]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:50
+Captura:            FU-136_aviso_al_salir_solo_cuando_hay_algo_sin_guardar.png

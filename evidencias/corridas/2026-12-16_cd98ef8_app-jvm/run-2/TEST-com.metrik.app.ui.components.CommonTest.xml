@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.ui.components.CommonTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:52:05.084Z" hostname="XINEFDEV" time="0.004">
+  <properties/>
+  <testcase name="valorLargoDebajo" classname="com.metrik.app.ui.components.CommonTest" time="0.004"/>
+  <system-out><![CDATA[[FU-122] Fila de dato con valor largo
+  Requisito : RNF (usabilidad)
+  Entrada   : «27.42 m · 274.2 mm en papel · ángulo 120°» y «S/ 240.00»
+  Esperado  : El valor largo va debajo; el corto sigue a la derecha
+  Obtenido  : largo debajo=true, corto debajo=false
+EVIDENCIA_JSON {"id":"FU-122","nombre":"Fila de dato con valor largo","requisito":"RNF (usabilidad)","objetivo":"Verificar que una fila con un valor largo (p. ej. un muro con su medida en papel y su ángulo) pone el valor debajo de la etiqueta, para que la etiqueta no quede partida en «Mur / o 1».","precondiciones":"","entrada":"«27.42 m · 274.2 mm en papel · ángulo 120°» y «S/ 240.00»","esperado":"El valor largo va debajo; el corto sigue a la derecha","obtenido":"largo debajo=true, corto debajo=false","estado":"APROBADO","clase":"com.metrik.app.ui.components.CommonTest","metodo":"valorLargoDebajo"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

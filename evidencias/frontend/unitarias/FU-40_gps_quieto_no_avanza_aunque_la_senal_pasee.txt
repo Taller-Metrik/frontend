@@ -13,5 +13,5 @@ Resultado esperado: 0 puntos agregados a pie sin pasos y 0 en carro (el paseo no
 Resultado obtenido: a pie=0, carro=0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:16:37
+Fecha:              2026-12-16 13:20:02
 Captura:            FU-40_gps_quieto_no_avanza_aunque_la_senal_pasee.png

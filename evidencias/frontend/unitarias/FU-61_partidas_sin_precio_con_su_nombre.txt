@@ -1,0 +1,15 @@
+ID:                 FU-61
+Nombre:             Partidas sin precio con su nombre
+Tipo:               Unitaria (frontend)
+Requisito:          RF-24
+Archivo:            com.metrik.app.feature.FenceViewModelTest :: partidasSinPrecio
+Objetivo:           Verificar que las partidas que quedaron fuera del presupuesto se muestran por su
+                    descripción.
+Precondiciones:     Ninguna.
+Datos de entrada:   Presupuesto con missing_prices=[wire_rolls, clave_desconocida]
+Resultado esperado: [Rollos de alambre de 200 m, clave_desconocida]
+Resultado obtenido: [Rollos de alambre de 200 m, clave_desconocida]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:43
+Captura:            FU-61_partidas_sin_precio_con_su_nombre.png

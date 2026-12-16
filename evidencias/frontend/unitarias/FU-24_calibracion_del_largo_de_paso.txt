@@ -11,5 +11,5 @@ Resultado esperado: 0,68 m guardado en la sesión y enviado como step_length
 Resultado obtenido: pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:14:43
+Fecha:              2026-12-16 13:17:22
 Captura:            FU-24_calibracion_del_largo_de_paso.png

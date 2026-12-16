@@ -1,0 +1,16 @@
+ID:                 FU-57
+Nombre:             Vano inválido en acabados
+Tipo:               Unitaria (frontend)
+Requisito:          RF-22 / EX-08
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: vanoInvalido
+Objetivo:           Verificar que la pantalla no llama al servidor si el vano o la altura no son
+                    números válidos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Ventana con alto vacío; luego altura '1'
+Resultado esperado: Mensaje de error y 0 peticiones
+Resultado obtenido: errores=(El alto del vano 1 debe ser un número mayor que 0, La altura debe estar
+                    entre 1,8 y 6 m), peticiones=0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:09
+Captura:            FU-57_vano_invalido_en_acabados.png

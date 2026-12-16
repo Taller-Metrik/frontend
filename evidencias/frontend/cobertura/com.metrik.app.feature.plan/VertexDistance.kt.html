@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VertexDistance.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.plan</a> &gt; <span class="el_source">VertexDistance.kt</span></div><h1>VertexDistance.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.plan
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.ui.components.m
+import com.metrik.app.ui.theme.MetrikColors
+import kotlin.math.min
+
+/** Colores de la tarjeta: cada uno se repite en el dibujo, en su fila de esquinas y en su resultado. */
+<span class="fc" id="L45">private val FromColor = MetrikColors.Petrol</span>
+<span class="fc" id="L46">private val OnFromColor = Color.White</span>
+<span class="fc" id="L47">private val ToColor = MetrikColors.Amber</span>
+<span class="fc" id="L48">private val OnToColor = Color(0xFF2B1D00)</span>
+<span class="fc" id="L49">private val StraightColor = MetrikColors.Amber</span>
+<span class="fc" id="L50">private val AxisColor = MetrikColors.Corner</span>
+<span class="fc" id="L51">private val AxisDash = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))</span>
+
+/**
+ * Distancia entre dos esquinas del plano (RF-07). Antes eran dos filas «A» y «B» de chips sin dibujo: no se veía qué
+ * esquina era cuál ni qué medía cada número, y se podía elegir la misma esquina dos veces (distancia 0).
+ *
+ * Ahora el dibujo muestra las dos esquinas con su color (Desde = petróleo, Hasta = ámbar), la línea recta y el camino
+ * por los ejes con el mismo trazo que su resultado; tocar una esquina del dibujo la elige como «Hasta». La esquina
+ * elegida en una fila no se puede elegir en la otra.
+ *
+ * Con [straighten] (planos interiores) el plano se endereza antes de medir y dibujar: «Por los ejes» sigue la
+ * dirección de las paredes y no la de los ejes del celular al empezar (que dependen de cómo se sostuvo).
+ */
+@Composable
+fun VertexDistanceCard(
+    measured: List&lt;Point&gt;,
+    from: Int,
+    to: Int,
+    onFrom: (Int) -&gt; Unit,
+    onTo: (Int) -&gt; Unit,
+<span class="nc bnc" id="L71" title="All 2 branches missed.">    modifier: Modifier = Modifier,</span>
+<span class="nc" id="L72">    straighten: Boolean = false,</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L74">    val vertices = distanceFrame(measured, straighten)</span>
+<span class="nc" id="L75">    val n = vertices.size</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">    if (n &lt; 2) return</span>
+<span class="nc" id="L77">    val f = from.coerceIn(0, n - 1)</span>
+<span class="nc" id="L78">    val t = to.coerceIn(0, n - 1)</span>
+<span class="nc" id="L79">    Card(modifier.fillMaxWidth().testTag(&quot;vertex_distance&quot;)) {</span>
+<span class="nc" id="L80">        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L81">            Text(&quot;Distancia entre vértices&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L82">            DistanceDrawing(vertices, f, t, onTo, Modifier.fillMaxWidth().height(220.dp))</span>
+<span class="nc" id="L83">            VertexRow(&quot;Desde&quot;, FromColor, OnFromColor, n, selected = f, other = t, onPick = onFrom, tag = &quot;from&quot;)</span>
+<span class="nc" id="L84">            VertexRow(&quot;Hasta&quot;, ToColor, OnToColor, n, selected = t, other = f, onPick = onTo, tag = &quot;to&quot;)</span>
+<span class="nc" id="L85">            ResultRow(</span>
+<span class="nc" id="L86">                { drawLine(StraightColor, Offset(0f, center.y), Offset(size.width, center.y), 8f, StrokeCap.Round) },</span>
+<span class="nc" id="L87">                &quot;Línea recta&quot;, Geometry.euclidean(vertices[f], vertices[t]).m(), &quot;dist_euclid&quot;,</span>
+            )
+<span class="nc" id="L89">            ResultRow(</span>
+<span class="nc" id="L90">                { drawLine(AxisColor, Offset(0f, center.y), Offset(size.width, center.y), 6f, pathEffect = AxisDash) },</span>
+<span class="nc" id="L91">                &quot;Por los ejes&quot;, Geometry.manhattan(vertices[f], vertices[t]).m(), &quot;dist_manhattan&quot;,</span>
+            )
+<span class="nc" id="L93">        }</span>
+<span class="nc" id="L94">    }</span>
+<span class="nc" id="L95">}</span>
+
+/**
+ * Coordenadas con que se miden y dibujan las distancias. En interiores se endereza el plano (muros a 0° y 90°, el
+ * mismo giro que el dibujo del plano) para que «Por los ejes» vaya pegado a las paredes. La línea recta no cambia.
+ */
+internal fun distanceFrame(vertices: List&lt;Point&gt;, straighten: Boolean): List&lt;Point&gt; =
+<span class="pc bpc" id="L102" title="1 of 4 branches missed.">    if (straighten) com.metrik.app.ui.components.uprightRotation(vertices)?.let { r -&gt; vertices.map(r) } ?: vertices</span>
+<span class="fc" id="L103">    else vertices</span>
+
+/** Proyección del plano al dibujo (norte hacia arriba): la misma para dibujar y para saber qué esquina se tocó. */
+<span class="nc" id="L106">private fun projection(vertices: List&lt;Point&gt;, w: Float, h: Float, pad: Float = 40f): (Point) -&gt; Offset {</span>
+<span class="nc bnc" id="L107" title="All 4 branches missed.">    val minX = vertices.minOf { it.x }</span>
+<span class="nc bnc" id="L108" title="All 4 branches missed.">    val minY = vertices.minOf { it.y }</span>
+<span class="nc bnc" id="L109" title="All 4 branches missed.">    val spanX = (vertices.maxOf { it.x } - minX).coerceAtLeast(0.5)</span>
+<span class="nc bnc" id="L110" title="All 4 branches missed.">    val spanY = (vertices.maxOf { it.y } - minY).coerceAtLeast(0.5)</span>
+<span class="nc" id="L111">    val k = min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY).toFloat()</span>
+<span class="nc" id="L112">    val ox = (w - spanX.toFloat() * k) / 2</span>
+<span class="nc" id="L113">    val oy = (h - spanY.toFloat() * k) / 2</span>
+<span class="nc" id="L114">    return { p -&gt; Offset(ox + ((p.x - minX) * k).toFloat(), h - oy - ((p.y - minY) * k).toFloat()) }</span>
+}
+
+@Composable
+<span class="nc" id="L118">private fun DistanceDrawing(vertices: List&lt;Point&gt;, from: Int, to: Int, onTo: (Int) -&gt; Unit, modifier: Modifier) {</span>
+<span class="nc" id="L119">    val measurer = rememberTextMeasurer()</span>
+<span class="nc" id="L120">    val outline = MaterialTheme.colorScheme.onSurfaceVariant</span>
+<span class="nc" id="L121">    val idle = MaterialTheme.colorScheme.surfaceVariant</span>
+<span class="nc" id="L122">    val idleText = MaterialTheme.colorScheme.onSurface</span>
+<span class="nc" id="L123">    Canvas(</span>
+<span class="nc bnc" id="L124" title="All 10 branches missed.">        modifier.testTag(&quot;vertex_distance_drawing&quot;).pointerInput(vertices, from, to) {</span>
+<span class="nc" id="L125">            detectTapGestures { tap -&gt;</span>
+<span class="nc" id="L126">                val map = projection(vertices, size.width.toFloat(), size.height.toFloat(), 28.dp.toPx())</span>
+<span class="nc" id="L127">                val (i, d) = vertices.indices.map { it to (map(vertices[it]) - tap).getDistance() }.minBy { it.second }</span>
+<span class="nc bnc" id="L128" title="All 4 branches missed.">                if (d &lt; 32.dp.toPx() &amp;&amp; i != from) onTo(i)</span>
+<span class="nc" id="L129">            }</span>
+<span class="nc" id="L130">        },</span>
+<span class="nc bnc" id="L131" title="All 10 branches missed.">    ) {</span>
+<span class="nc" id="L132">        val map = projection(vertices, size.width, size.height, 28.dp.toPx())</span>
+        // Terreno
+<span class="nc" id="L134">        val shape = Path().apply {</span>
+<span class="nc" id="L135">            moveTo(map(vertices[0]).x, map(vertices[0]).y)</span>
+<span class="nc" id="L136">            vertices.drop(1).forEach { lineTo(map(it).x, map(it).y) }</span>
+<span class="nc" id="L137">            close()</span>
+<span class="nc" id="L138">        }</span>
+<span class="nc" id="L139">        drawPath(shape, MetrikColors.Wall.copy(alpha = 0.08f))</span>
+<span class="nc" id="L140">        drawPath(shape, outline.copy(alpha = 0.6f), style = Stroke(3f))</span>
+        // Camino por los ejes (debajo) y línea recta (encima)
+<span class="nc" id="L142">        val (p0, p1, p2) = PlanViewModel.axisPath(vertices[from], vertices[to]).map(map)</span>
+<span class="nc" id="L143">        drawPath(</span>
+<span class="nc" id="L144">            Path().apply { moveTo(p0.x, p0.y); lineTo(p1.x, p1.y); lineTo(p2.x, p2.y) }, AxisColor,</span>
+<span class="nc" id="L145">            style = Stroke(6f, pathEffect = AxisDash, cap = StrokeCap.Round),</span>
+        )
+<span class="nc" id="L147">        drawLine(StraightColor, p0, p2, 8f, StrokeCap.Round)</span>
+        // Esquinas: las elegidas grandes y con el color de su fila
+<span class="nc" id="L149">        vertices.forEachIndexed { i, v -&gt;</span>
+<span class="nc" id="L150">            val c = map(v)</span>
+<span class="nc" id="L151">            val (fill, text, r) = when (i) {</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">                from -&gt; Triple(FromColor, OnFromColor, 16.dp.toPx())</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">                to -&gt; Triple(ToColor, OnToColor, 16.dp.toPx())</span>
+<span class="nc" id="L154">                else -&gt; Triple(idle, idleText, 12.dp.toPx())</span>
+            }
+<span class="nc" id="L156">            drawCircle(fill, r, c)</span>
+<span class="nc" id="L157">            drawCircle(outline.copy(alpha = 0.5f), r, c, style = Stroke(2f))</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">            label(measurer, &quot;V${i + 1}&quot;, c, text, if (i == from || i == to) 12 else 10)</span>
+<span class="nc" id="L159">        }</span>
+<span class="nc" id="L160">    }</span>
+<span class="nc" id="L161">}</span>
+
+private fun DrawScope.label(measurer: TextMeasurer, text: String, at: Offset, color: Color, size: Int) {
+<span class="nc" id="L164">    val t = measurer.measure(text, TextStyle(fontSize = size.sp, color = color, fontWeight = FontWeight.Bold))</span>
+<span class="nc" id="L165">    drawText(t, topLeft = Offset(at.x - t.size.width / 2, at.y - t.size.height / 2))</span>
+<span class="nc" id="L166">}</span>
+
+@Composable
+private fun VertexRow(
+    title: String, color: Color, onColor: Color, n: Int, selected: Int, other: Int, onPick: (Int) -&gt; Unit, tag: String,
+<span class="nc" id="L171">) {</span>
+<span class="nc" id="L172">    Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        Canvas(Modifier.size(12.dp)) { drawCircle(color) }</span>
+<span class="nc" id="L174">        Text(title, Modifier.width(60.dp).padding(start = 6.dp), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L175">        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc" id="L176">            (0 until n).forEach { i -&gt;</span>
+<span class="nc" id="L177">                FilterChip(</span>
+<span class="nc bnc" id="L178" title="All 4 branches missed.">                    selected = i == selected, onClick = { onPick(i) }, enabled = i != other, label = { Text(&quot;V${i + 1}&quot;) },</span>
+<span class="nc" id="L179">                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = color, selectedLabelColor = onColor),</span>
+<span class="nc" id="L180">                    modifier = Modifier.testTag(&quot;${tag}_$i&quot;),</span>
+                )
+<span class="nc" id="L182">            }</span>
+<span class="nc" id="L183">        }</span>
+<span class="nc" id="L184">    }</span>
+<span class="nc" id="L185">}</span>
+
+@Composable
+<span class="nc" id="L188">private fun ResultRow(swatch: DrawScope.() -&gt; Unit, label: String, value: String, tag: String) {</span>
+<span class="nc" id="L189">    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L190">        Canvas(Modifier.width(36.dp).height(12.dp), onDraw = swatch)</span>
+<span class="nc" id="L191">        Text(label, Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L192">        Text(value, Modifier.testTag(tag), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L193">    }</span>
+<span class="nc" id="L194">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

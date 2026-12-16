@@ -1,0 +1,17 @@
+ID:                 FU-124
+Nombre:             Resumen y escala que se entienden de un vistazo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06, RF-10
+Archivo:            com.metrik.app.feature.PlanSummaryTest :: resumenYEscala
+Objetivo:           Verificar el control de ángulos que se muestra como ✔ o aviso (en vez de
+                    comparar números a mano) y la equivalencia «1 cm = X m» que acompaña a cada
+                    escala.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 5×4 m; ángulos con 10° de más; escalas 1:20, 1:100 y 1:500
+Resultado esperado: Rectángulo ✔; ángulos con 10° de más ✘; 1 cm = 0.20 m, 1.00 m y 5.00 m
+Resultado obtenido: rectángulo=true, con 10° de más=false, escalas=[1 cm = 0.20 m, 1 cm = 1.00 m, 1
+                    cm = 5.00 m]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:12:17
+Captura:            FU-124_resumen_y_escala_que_se_entienden_de_un_vistazo.png

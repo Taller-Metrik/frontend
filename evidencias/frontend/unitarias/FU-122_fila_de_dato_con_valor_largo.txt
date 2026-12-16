@@ -1,0 +1,16 @@
+ID:                 FU-122
+Nombre:             Fila de dato con valor largo
+Tipo:               Unitaria (frontend)
+Requisito:          RNF (usabilidad)
+Archivo:            com.metrik.app.ui.components.CommonTest :: valorLargoDebajo
+Objetivo:           Verificar que una fila con un valor largo (p. ej. un muro con su medida en papel
+                    y su ángulo) pone el valor debajo de la etiqueta, para que la etiqueta no quede
+                    partida en «Mur / o 1».
+Precondiciones:     Ninguna.
+Datos de entrada:   «27.42 m · 274.2 mm en papel · ángulo 120°» y «S/ 240.00»
+Resultado esperado: El valor largo va debajo; el corto sigue a la derecha
+Resultado obtenido: largo debajo=true, corto debajo=false
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:11:36
+Captura:            FU-122_fila_de_dato_con_valor_largo.png

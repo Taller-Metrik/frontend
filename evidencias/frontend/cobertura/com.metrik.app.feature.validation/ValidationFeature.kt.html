@@ -162,64 +162,67 @@ object ReadingValidator {
 <span class="nc" id="L162">            ErrorBanner(s.error)</span>
 <span class="nc bnc" id="L163" title="All 2 branches missed.">            if (survey == null) return@Column</span>
 <span class="nc" id="L164">            androidx.compose.material3.Card(Modifier.fillMaxWidth().height(230.dp)) {</span>
-<span class="nc" id="L165">                com.metrik.app.ui.components.PlanDrawing(polygon = survey.vertices, numberWalls = true)</span>
-<span class="nc" id="L166">            }</span>
-<span class="nc" id="L167">            Text(</span>
-<span class="nc" id="L168">                &quot;El punto verde es la esquina donde empieza el Muro 1 (la pared donde empezaste a caminar). &quot; +</span>
+<span class="nc" id="L165">                com.metrik.app.ui.components.PlanDrawing(</span>
+<span class="nc" id="L166">                    polygon = survey.vertices, numberWalls = true,</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                    straighten = survey.mode == com.metrik.app.domain.SurveyMode.INTERIOR,</span>
+                )
+<span class="nc" id="L169">            }</span>
+<span class="nc" id="L170">            Text(</span>
+<span class="nc" id="L171">                &quot;El punto verde es la esquina donde empieza el Muro 1 (la pared donde empezaste a caminar). &quot; +</span>
                     &quot;Los muros siguen en el orden en que recorriste el ambiente.&quot;,
-<span class="nc" id="L170">                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+<span class="nc" id="L173">                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
             )
-<span class="nc" id="L172">            Geometry.wallLengths(survey.vertices).forEachIndexed { i, len -&gt;</span>
-<span class="nc bnc" id="L173" title="All 2 branches missed.">                val (a, b) = s.readings[i] ?: (&quot;&quot; to &quot;&quot;)</span>
-<span class="nc" id="L174">                val err = s.fieldErrors[&quot;w$i&quot;]</span>
-<span class="nc" id="L175">                Text(&quot;Muro ${i + 1} — app: ${len.m()}&quot;, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L176">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L177">                    ReadingField(a, &quot;Lectura 1 (m)&quot;, err, { vm.onReading(i, true, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_1&quot;))</span>
-<span class="nc" id="L178">                    ReadingField(b, &quot;Lectura 2 (m)&quot;, err, { vm.onReading(i, false, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_2&quot;))</span>
-<span class="nc" id="L179">                }</span>
-<span class="nc bnc" id="L180" title="All 2 branches missed.">                err?.let {</span>
-<span class="nc" id="L181">                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(&quot;reading_error_$i&quot;))</span>
+<span class="nc" id="L175">            Geometry.wallLengths(survey.vertices).forEachIndexed { i, len -&gt;</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                val (a, b) = s.readings[i] ?: (&quot;&quot; to &quot;&quot;)</span>
+<span class="nc" id="L177">                val err = s.fieldErrors[&quot;w$i&quot;]</span>
+<span class="nc" id="L178">                Text(&quot;Muro ${i + 1} — app: ${len.m()}&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L179">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L180">                    ReadingField(a, &quot;Lectura 1 (m)&quot;, err, { vm.onReading(i, true, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_1&quot;))</span>
+<span class="nc" id="L181">                    ReadingField(b, &quot;Lectura 2 (m)&quot;, err, { vm.onReading(i, false, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_2&quot;))</span>
 <span class="nc" id="L182">                }</span>
-<span class="nc" id="L183">            }</span>
-<span class="nc" id="L184">            ReadingField(s.realArea, &quot;Área real (m², opcional)&quot;, s.fieldErrors[&quot;area&quot;], vm::onRealArea, Modifier.fillMaxWidth().testTag(&quot;real_area&quot;))</span>
-<span class="nc" id="L185">            LoadingButton(&quot;Calcular margen de error&quot;, s.loading, vm::submit, Modifier.fillMaxWidth().testTag(&quot;validation_submit&quot;))</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">                err?.let {</span>
+<span class="nc" id="L184">                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(&quot;reading_error_$i&quot;))</span>
+<span class="nc" id="L185">                }</span>
+<span class="nc" id="L186">            }</span>
+<span class="nc" id="L187">            ReadingField(s.realArea, &quot;Área real (m², opcional)&quot;, s.fieldErrors[&quot;area&quot;], vm::onRealArea, Modifier.fillMaxWidth().testTag(&quot;real_area&quot;))</span>
+<span class="nc" id="L188">            LoadingButton(&quot;Calcular margen de error&quot;, s.loading, vm::submit, Modifier.fillMaxWidth().testTag(&quot;validation_submit&quot;))</span>
 
-<span class="nc bnc" id="L187" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
-<span class="nc" id="L188">                Spacer(Modifier.height(8.dp))</span>
-<span class="nc" id="L189">                Card(Modifier.fillMaxWidth().testTag(&quot;validation_report&quot;)) {</span>
-<span class="nc" id="L190">                    Column(Modifier.padding(12.dp)) {</span>
-<span class="nc" id="L191">                        Text(&quot;Margen de error&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L192">                        StatRow(&quot;MAE&quot;, r.maeM.m(3))</span>
-<span class="nc" id="L193">                        StatRow(&quot;RMSE&quot;, r.rmseM.m(3))</span>
-<span class="nc" id="L194">                        StatRow(&quot;Sesgo&quot;, r.biasM.m(3))</span>
-<span class="nc" id="L195">                        StatRow(&quot;Error relativo medio&quot;, r.meanRelErrorPct.pct())</span>
-<span class="nc bnc" id="L196" title="All 2 branches missed.">                        r.areaErrorPct?.let { StatRow(&quot;Error de área&quot;, it.pct()) }</span>
-<span class="nc" id="L197">                        Text(</span>
-<span class="nc bnc" id="L198" title="All 2 branches missed.">                            if (r.meetsTarget) &quot;Cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot; else &quot;No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
-<span class="nc bnc" id="L199" title="All 2 branches missed.">                            color = if (r.meetsTarget) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold,</span>
-<span class="nc" id="L200">                            modifier = Modifier.testTag(&quot;validation_verdict&quot;),</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
+<span class="nc" id="L191">                Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L192">                Card(Modifier.fillMaxWidth().testTag(&quot;validation_report&quot;)) {</span>
+<span class="nc" id="L193">                    Column(Modifier.padding(12.dp)) {</span>
+<span class="nc" id="L194">                        Text(&quot;Margen de error&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L195">                        StatRow(&quot;MAE&quot;, r.maeM.m(3))</span>
+<span class="nc" id="L196">                        StatRow(&quot;RMSE&quot;, r.rmseM.m(3))</span>
+<span class="nc" id="L197">                        StatRow(&quot;Sesgo&quot;, r.biasM.m(3))</span>
+<span class="nc" id="L198">                        StatRow(&quot;Error relativo medio&quot;, r.meanRelErrorPct.pct())</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                        r.areaErrorPct?.let { StatRow(&quot;Error de área&quot;, it.pct()) }</span>
+<span class="nc" id="L200">                        Text(</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">                            if (r.meetsTarget) &quot;Cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot; else &quot;No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">                            color = if (r.meetsTarget) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold,</span>
+<span class="nc" id="L203">                            modifier = Modifier.testTag(&quot;validation_verdict&quot;),</span>
                         )
-<span class="nc" id="L202">                        r.walls.forEach { w -&gt;</span>
-<span class="nc" id="L203">                            StatRow(&quot;Muro ${w.wallIndex + 1}&quot;, &quot;${w.measuredM.m()} vs ${w.realM.m()} (${String.format(Locale.US, &quot;%+.1f cm&quot;, w.errorM * 100)})&quot;)</span>
-<span class="nc" id="L204">                        }</span>
-<span class="nc" id="L205">                        s.warnings.forEach { Text(it, color = MetrikColors.Warn, style = MaterialTheme.typography.bodySmall) }</span>
-<span class="nc" id="L206">                    }</span>
-<span class="nc" id="L207">                }</span>
-<span class="nc bnc" id="L208" title="All 2 branches missed.">                if (onDashboard != null) {</span>
-<span class="nc" id="L209">                    androidx.compose.material3.Button(onClick = onDashboard, modifier = Modifier.fillMaxWidth().testTag(&quot;validation_dashboard&quot;)) {</span>
-<span class="nc" id="L210">                        Text(&quot;Ver dashboard de precisión&quot;)</span>
-<span class="nc" id="L211">                    }</span>
-<span class="nc" id="L212">                }</span>
-<span class="nc" id="L213">            }</span>
-<span class="nc" id="L214">        }</span>
-<span class="nc" id="L215">    }</span>
-<span class="nc" id="L216">}</span>
+<span class="nc" id="L205">                        r.walls.forEach { w -&gt;</span>
+<span class="nc" id="L206">                            StatRow(&quot;Muro ${w.wallIndex + 1}&quot;, &quot;${w.measuredM.m()} vs ${w.realM.m()} (${String.format(Locale.US, &quot;%+.1f cm&quot;, w.errorM * 100)})&quot;)</span>
+<span class="nc" id="L207">                        }</span>
+<span class="nc" id="L208">                        s.warnings.forEach { Text(it, color = MetrikColors.Warn, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc" id="L209">                    }</span>
+<span class="nc" id="L210">                }</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">                if (onDashboard != null) {</span>
+<span class="nc" id="L212">                    androidx.compose.material3.Button(onClick = onDashboard, modifier = Modifier.fillMaxWidth().testTag(&quot;validation_dashboard&quot;)) {</span>
+<span class="nc" id="L213">                        Text(&quot;Ver dashboard de precisión&quot;)</span>
+<span class="nc" id="L214">                    }</span>
+<span class="nc" id="L215">                }</span>
+<span class="nc" id="L216">            }</span>
+<span class="nc" id="L217">        }</span>
+<span class="nc" id="L218">    }</span>
+<span class="nc" id="L219">}</span>
 
 @Composable
-<span class="nc" id="L219">private fun ReadingField(value: String, label: String, error: String?, onChange: (String) -&gt; Unit, modifier: Modifier) {</span>
-<span class="nc" id="L220">    OutlinedTextField(</span>
-<span class="nc bnc" id="L221" title="All 2 branches missed.">        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, isError = error != null,</span>
-<span class="nc" id="L222">        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier,</span>
+<span class="nc" id="L222">private fun ReadingField(value: String, label: String, error: String?, onChange: (String) -&gt; Unit, modifier: Modifier) {</span>
+<span class="nc" id="L223">    OutlinedTextField(</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, isError = error != null,</span>
+<span class="nc" id="L225">        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier,</span>
     )
-<span class="nc" id="L224">}</span>
+<span class="nc" id="L227">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

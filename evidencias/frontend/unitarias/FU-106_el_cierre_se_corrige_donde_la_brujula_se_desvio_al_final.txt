@@ -19,5 +19,5 @@ Resultado obtenido: deriva 8°·(s/L)^2: cierre 5.24 m; inicio movido 2.22 → 1
                     semillas): |error de área| medio 34.3 → 28.8 m², error del final 1.16 → 0.76 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:11:14
+Fecha:              2026-12-16 13:07:56
 Captura:            FU-106_el_cierre_se_corrige_donde_la_brujula_se_desvio_al_final.png

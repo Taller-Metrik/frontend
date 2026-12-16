@@ -14,5 +14,5 @@ Resultado esperado: Con la hora del fix el error medio de la posición dibujada 
 Resultado obtenido: error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:20:59
+Fecha:              2026-12-16 13:29:53
 Captura:            FU-98_el_dibujo_sigue_la_caminata_aunque_el_gps_llegue_atrasado.png

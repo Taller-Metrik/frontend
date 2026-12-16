@@ -18,12 +18,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.metrik.app.MainActivity
 import com.metrik.app.MetrikApp
 import com.metrik.app.testing.DeviceEvidenceRule
+import com.metrik.app.testing.DxfGuardado
 import com.metrik.app.testing.Evidencia
 import com.metrik.app.testing.FakeBackend
 import com.metrik.app.testing.SimulatedOdometrySource
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockWebServer
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -123,13 +125,10 @@ class FlujoFuncionalTest {
         compose.onNodeWithTag("survey_name").performScrollTo().performTextInput("Aula 201")
         compose.onNodeWithTag("survey_save").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("plan_export_dxf")).fetchSemanticsNodes().isNotEmpty() }
+        DxfGuardado.limpiar("metrik_aula_201_1-")
         compose.onNodeWithTag("plan_export_dxf").performScrollTo().performClick()
-        try {
-            compose.waitUntil(15_000) { compose.onAllNodes(hasText("DXF guardado", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
-            // diagnóstico: textos visibles al fallar (p. ej. el error que muestra la pantalla)
-            throw AssertionError("No apareció 'DXF guardado'. Pantalla: " + compose.onRoot().printToString(40).take(1800), e)
-        }
+        // La app abre el selector «Abrir o enviar» al guardar: se comprueba el archivo y se cierra el selector.
+        assertTrue("El DXF no se guardó en Descargas/MetriK", DxfGuardado.esperarYCerrarSelector("metrik_aula_201_1-"))
         ev.obtenido = "plano de 4 muros guardado y sincronizado; DXF descargado " +
             "(${backend.requests.count { "export/dxf" in it }} descarga) y guardado en Descargas/MetriK"
         ev.capture()

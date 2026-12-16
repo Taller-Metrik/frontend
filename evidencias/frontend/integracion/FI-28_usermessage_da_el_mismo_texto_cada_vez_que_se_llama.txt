@@ -12,5 +12,5 @@ Resultado esperado: Las dos llamadas devuelven 'Altura fuera de rango'
 Resultado obtenido: 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Altura fuera de rango'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:09:01
+Fecha:              2026-12-16 13:04:42
 Captura:            FI-28_usermessage_da_el_mismo_texto_cada_vez_que_se_llama.png

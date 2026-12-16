@@ -1,0 +1,16 @@
+ID:                 FU-55
+Nombre:             Datos inválidos del cerco
+Tipo:               Unitaria (frontend)
+Requisito:          RF-27
+Archivo:            com.metrik.app.feature.FenceViewModelTest :: datosInvalidos
+Objetivo:           Verificar que la pantalla no llama al servidor si el ancho del portón o la
+                    altura no son números válidos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Portón con ancho 'x'; luego altura del muro vacía
+Resultado esperado: Mensaje de error y 0 peticiones al servidor
+Resultado obtenido: errores=(El ancho del portón 1 debe ser un número mayor que 0, La altura del
+                    muro debe estar entre 1 y 4 m), peticiones=0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:22:53
+Captura:            FU-55_datos_invalidos_del_cerco.png

@@ -1,0 +1,16 @@
+ID:                 FU-59
+Nombre:             Metrado del cerco desactualizado
+Tipo:               Unitaria (frontend)
+Requisito:          RF-27
+Archivo:            com.metrik.app.feature.FenceViewModelTest :: metradoDesactualizado
+Objetivo:           Verificar que al cambiar un parámetro del cerco se borra el metrado anterior,
+                    que ya no corresponde.
+Precondiciones:     Ninguna.
+Datos de entrada:   Metrado calculado; luego hilos '6' y, tras recalcular, ancho de portón '3'
+Resultado esperado: El resultado queda vacío después de cada cambio; los precios escritos se
+                    conservan
+Resultado obtenido: resultado tras hilos=null, tras portón=null, precios={posts_total=25}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:27
+Captura:            FU-59_metrado_del_cerco_desactualizado.png

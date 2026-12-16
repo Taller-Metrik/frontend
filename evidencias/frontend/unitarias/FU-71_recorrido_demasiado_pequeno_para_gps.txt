@@ -13,5 +13,5 @@ Resultado obtenido: fase=READY, polígono=0, error=Recorrido muy pequeño para G
                     ambiente» (cámara o pasos); el GPS es para terrenos grandes.
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:18:34
+Fecha:              2026-12-16 13:25:25
 Captura:            FU-71_recorrido_demasiado_pequeno_para_gps.png

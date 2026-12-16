@@ -12,5 +12,5 @@ Resultado obtenido: login=POST /api/v1/auth/login body='username=ana%40metrik.pe
                     segura-123', /me Authorization='Bearer tok123', usuario='Ana'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:06:57
+Fecha:              2026-12-16 13:00:42
 Captura:            FI-01_login_formulario_token_guardado_y_cabecera_authorization.png

@@ -1,0 +1,18 @@
+ID:                 FU-63
+Nombre:             Datos inválidos del plano de vivienda
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 / EX-08
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: datosInvalidos
+Objetivo:           Verificar que la pantalla no llama al servidor sin ambientes o con un espesor
+                    inválido, que quitar un ambiente borra sus uniones y que cambiar la selección
+                    borra la planta anterior.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sin ambientes; luego espesor 'x'; luego se quita la Cocina (que estaba unida)
+Resultado esperado: Dos mensajes de error y 0 peticiones; la unión con la Cocina se borra; la planta
+                    se borra al quitar un ambiente
+Resultado obtenido: errores=(Elige los ambientes de la vivienda, El espesor de la unión 1 debe ser
+                    un número, uniones borradas), sin peticiones=true, planta tras quitar=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:24:02
+Captura:            FU-63_datos_invalidos_del_plano_de_vivienda.png

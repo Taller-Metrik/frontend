@@ -1,0 +1,21 @@
+ID:                 FU-140
+Nombre:             Exportar el DXF sin suavizar y el comparativo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-12, OE3
+Archivo:            com.metrik.app.feature.DxfStageExportTest :: exportarPorEtapa
+Objetivo:           Verificar que los botones nuevos piden al servidor el trazo crudo y el DXF
+                    comparativo, y que cada archivo se guarda con su propio nombre para no pisar el
+                    plano suavizado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido interior 'Sala Ñandú' a escala 1:50; exportar suavizado, crudo y
+                    comparar
+Resultado esperado: Etapas pedidas [SMOOTHED, RAW, COMPARE]; archivos metrik_sala_nandu_1-50.dxf,
+                    _crudo.dxf y _comparar.dxf
+Resultado obtenido: etapas=[SMOOTHED, RAW, COMPARE], archivos=[metrik_sala_nandu_1-50.dxf,
+                    metrik_sala_nandu_1-50_crudo.dxf, metrik_sala_nandu_1-50_comparar.dxf],
+                    mensaje=DXF comparativo (suavizado + crudo) guardado en
+                    Descargas/MetriK/metrik_sala_nandu_1-50_comparar.dxf
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:15:37
+Captura:            FU-140_exportar_el_dxf_sin_suavizar_y_el_comparativo.png

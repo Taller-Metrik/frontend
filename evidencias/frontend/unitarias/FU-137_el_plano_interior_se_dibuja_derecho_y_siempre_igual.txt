@@ -1,0 +1,20 @@
+ID:                 FU-137
+Nombre:             El plano interior se dibuja derecho y siempre igual
+Tipo:               Unitaria (frontend)
+Requisito:          RF-04, RNF (usabilidad)
+Archivo:            com.metrik.app.ui.components.PlanFrameTest :: planoDerecho
+Objetivo:           Verificar que un ambiente interior se dibuja con los muros horizontales y
+                    verticales y con el lado más largo acostado, sin importar hacia dónde se empezó
+                    a caminar (ejes de ARCore o de los pasos).
+Precondiciones:     Ninguna.
+Datos de entrada:   Habitación de 3,72 × 0,91 m medida dos veces: girada 14° y girada 83°; ambiente
+                    en L girado 20°
+Resultado esperado: Muros a 0° o 90° (± 0,01°); ambas mediciones de la habitación dan el mismo ancho
+                    y alto en pantalla (3,72 × 0,91 m) y el centro de la figura queda en el centro
+                    del lienzo
+Resultado obtenido: medición girada 14°: 3.72 × 0.91 m; girada 83°: 3.72 × 0.91 m; desvío máximo de
+                    un muro: 0.0000°; centro=(500, 300)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:59
+Captura:            FU-137_el_plano_interior_se_dibuja_derecho_y_siempre_igual.png

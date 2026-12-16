@@ -1,0 +1,21 @@
+ID:                 FU-69
+Nombre:             Unir automáticamente por las puertas
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.DoorsTest :: unirAutomaticamente
+Objetivo:           Verificar que la app elige el pasillo como base y arma una unión por cada
+                    ambiente que empezó en una puerta marcada, enviando los puntos de las puertas
+                    (sin número de muro).
+Precondiciones:     Ninguna.
+Datos de entrada:   Pasillo con puertas «Sala» (2; 1,2) y «Cocina» (8; 1,2); Sala y Cocina empiezan
+                    en su puerta (2; 0) y (1,5; 0); un Baño sin puerta
+Resultado esperado: Selección [Pasillo, Sala, Cocina]; 2 uniones con a_point/b_point y sin
+                    a_wall/b_wall
+Resultado obtenido: selección=[Pasillo, Sala, Cocina], uniones=[FloorJoinDto(aSurvey=1, aWall=null,
+                    bSurvey=2, bWall=null, thicknessM=0.15, aPoint=[2.0, 1.2], bPoint=[2.0, 0.0]),
+                    FloorJoinDto(aSurvey=1, aWall=null, bSurvey=3, bWall=null, thicknessM=0.15,
+                    aPoint=[8.0, 1.2], bPoint=[1.5, 0.0])]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:25:00
+Captura:            FU-69_unir_automaticamente_por_las_puertas.png

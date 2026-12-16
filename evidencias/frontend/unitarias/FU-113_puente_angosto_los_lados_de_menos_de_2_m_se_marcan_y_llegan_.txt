@@ -19,5 +19,5 @@ Resultado obtenido: primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 
                     vértices, lados [19.68, 1.41, 19.68, 1.41]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:12:06
+Fecha:              2026-12-16 13:09:11
 Captura:            FU-113_puente_angosto_los_lados_de_menos_de_2_m_se_marcan_y_llegan_.png

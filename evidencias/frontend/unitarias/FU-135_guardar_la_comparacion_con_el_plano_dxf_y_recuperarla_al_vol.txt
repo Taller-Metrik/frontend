@@ -1,0 +1,18 @@
+ID:                 FU-135
+Nombre:             Guardar la comparación con el plano DXF y recuperarla al volver
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11, RF-13
+Archivo:            com.metrik.app.feature.DxfComparisonSaveTest :: guardarYRecuperar
+Objetivo:           Verificar que la comparación guardada (plano, esquina de partida y sentido)
+                    sigue ahí al salir y volver a abrir el plano, y que «Quitar plano» la borra.
+Precondiciones:     Ninguna.
+Datos de entrada:   Importar plano 10×5 m, elegir esquina 3 en sentido inverso, «Guardar
+                    comparación»; abrir de nuevo; quitar
+Resultado esperado: Antes de guardar: aviso al salir; al reabrir: mismo plano, esquina 3 inversa,
+                    «Guardada» y sin aviso; tras quitar: nada guardado
+Resultado obtenido: sin guardar: aviso=true; reabierto: archivo=lote.dxf, esquina=2, inverso=true,
+                    guardada=true, aviso=false; tras quitar: plano=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:41
+Captura:            FU-135_guardar_la_comparacion_con_el_plano_dxf_y_recuperarla_al_vol.png

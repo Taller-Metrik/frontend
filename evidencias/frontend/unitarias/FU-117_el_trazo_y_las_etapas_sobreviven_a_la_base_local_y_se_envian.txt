@@ -1,0 +1,17 @@
+ID:                 FU-117
+Nombre:             El trazo y las etapas sobreviven a la base local y se envían al servidor
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.data.SurveyMappingTest :: trazoYEtapasViajan
+Objetivo:           Verificar que el trazo de pantalla y las etapas del procesamiento se guardan en
+                    Room y viajan al backend en `points` y `stages` (antes el recorrido exterior
+                    enviaba `points` vacío).
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido exterior con 3 puntos de trazo y 2 etapas
+Resultado esperado: Ida y vuelta por la entidad sin pérdidas; el DTO lleva points (3) y stages con
+                    las 2 etapas
+Resultado obtenido: points=3, stages={esquinas_tocadas=2, poligonal=1}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:09:55
+Captura:            FU-117_el_trazo_y_las_etapas_sobreviven_a_la_base_local_y_se_envian.png

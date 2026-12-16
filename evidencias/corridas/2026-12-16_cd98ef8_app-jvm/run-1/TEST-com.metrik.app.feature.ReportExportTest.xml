@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.ReportExportTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:42.780Z" hostname="XINEFDEV" time="0.01">
+  <properties/>
+  <testcase name="tipoDeArchivo" classname="com.metrik.app.feature.ReportExportTest" time="0.002"/>
+  <testcase name="descargarInforme" classname="com.metrik.app.feature.ReportExportTest" time="0.008"/>
+  <system-out><![CDATA[[FU-52] Tipo de archivo al guardar en Descargas
+  Requisito : RF-12 / RF-28
+  Entrada   : informe.pdf, plano.dxf, diagnostico.csv
+  Esperado  : application/pdf, application/dxf y text/csv
+  Obtenido  : [application/pdf, application/dxf, text/csv]
+EVIDENCIA_JSON {"id":"FU-52","nombre":"Tipo de archivo al guardar en Descargas","requisito":"RF-12 / RF-28","objetivo":"Verificar que cada archivo se guarda con su tipo MIME según la extensión.","precondiciones":"","entrada":"informe.pdf, plano.dxf, diagnostico.csv","esperado":"application/pdf, application/dxf y text/csv","obtenido":"[application/pdf, application/dxf, text/csv]","estado":"APROBADO","clase":"com.metrik.app.feature.ReportExportTest","metodo":"tipoDeArchivo"}
+[FU-51] Descargar el informe técnico desde el plano
+  Requisito : RF-28 (CU-10)
+  Entrada   : Recorrido 'Aula Ñandú 2' solo en el celular; el servidor devuelve un PDF
+  Esperado  : Se sincroniza, se pide el informe del id remoto y se guarda metrik_informe_aula_nandu_2.pdf con los bytes recibidos
+  Obtenido  : pedido para id=[100], archivos=[metrik_informe_aula_nandu_2.pdf], mensaje=Informe técnico guardado en Descargas/MetriK/metrik_informe_aula_nandu_2.pdf, error=null
+EVIDENCIA_JSON {"id":"FU-51","nombre":"Descargar el informe técnico desde el plano","requisito":"RF-28 (CU-10)","objetivo":"Verificar que el botón sincroniza el recorrido si hace falta, pide el PDF al servidor y lo guarda.","precondiciones":"","entrada":"Recorrido 'Aula Ñandú 2' solo en el celular; el servidor devuelve un PDF","esperado":"Se sincroniza, se pide el informe del id remoto y se guarda metrik_informe_aula_nandu_2.pdf con los bytes recibidos","obtenido":"pedido para id=[100], archivos=[metrik_informe_aula_nandu_2.pdf], mensaje=Informe técnico guardado en Descargas/MetriK/metrik_informe_aula_nandu_2.pdf, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.ReportExportTest","metodo":"descargarInforme"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

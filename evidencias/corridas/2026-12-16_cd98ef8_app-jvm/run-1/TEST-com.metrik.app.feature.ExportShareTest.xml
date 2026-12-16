@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.ExportShareTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:32.332Z" hostname="XINEFDEV" time="9.578">
+  <properties/>
+  <testcase name="dxfComoDxf" classname="com.metrik.app.feature.ExportShareTest" time="7.918"/>
+  <system-out><![CDATA[[FU-129] El DXF se abre o envía como DXF y no como imagen
+  Requisito : RF-04, RF-12
+  Entrada   : Plano «metrik_sala_1-50.dxf» con su contenido DXF
+  Esperado  : Selector de apps con el archivo tal cual (mismos bytes), tipo application/dxf, permiso de lectura para la app elegida y la opción de abrirlo directamente
+  Obtenido  : selector=android.intent.action.CHOOSER, tipo=application/dxf, abrir=android.intent.action.VIEW application/dxf, uri=content://com.metrik.app.fileprovider/exports/metrik_sala_1-50.dxf, bytes iguales=true
+EVIDENCIA_JSON {"id":"FU-129","nombre":"El DXF se abre o envía como DXF y no como imagen","requisito":"RF-04, RF-12","objetivo":"Verificar que al exportar se abre el selector «Abrir o enviar» con el archivo declarado como DXF (application/dxf): Android trata la extensión .dxf como imagen y desde Descargas la abría con la galería.","precondiciones":"","entrada":"Plano «metrik_sala_1-50.dxf» con su contenido DXF","esperado":"Selector de apps con el archivo tal cual (mismos bytes), tipo application/dxf, permiso de lectura para la app elegida y la opción de abrirlo directamente","obtenido":"selector=android.intent.action.CHOOSER, tipo=application/dxf, abrir=android.intent.action.VIEW application/dxf, uri=content://com.metrik.app.fileprovider/exports/metrik_sala_1-50.dxf, bytes iguales=true","estado":"APROBADO","clase":"com.metrik.app.feature.ExportShareTest","metodo":"dxfComoDxf"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

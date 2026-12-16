@@ -1,0 +1,18 @@
+ID:                 FU-56
+Nombre:             Calcular el metrado de acabados desde la app
+Tipo:               Unitaria (frontend)
+Requisito:          RF-22 (CU-07)
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: calcularAcabados
+Objetivo:           Verificar que la pantalla sincroniza el ambiente y envía altura y vanos; el
+                    presupuesto es solo de materiales, así que no se envían precios de mano de obra.
+Precondiciones:     Ninguna.
+Datos de entrada:   Altura '2,60'; puerta 0,90×2,10 en el muro 1
+Resultado esperado: Petición con height_m=2.6, 1 vano tipo door y sin labor_prices; resultado
+                    mostrado
+Resultado obtenido: body=FinishesInDto(heightM=2.6, openings=[OpeningDto(wall=0, kind=door,
+                    widthM=0.9, heightM=2.1)], useCatalog=true, overheadPct=0.0, profitPct=0.0),
+                    error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:02
+Captura:            FU-56_calcular_el_metrado_de_acabados_desde_la_app.png

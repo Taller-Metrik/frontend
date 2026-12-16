@@ -1,0 +1,16 @@
+ID:                 FU-64
+Nombre:             Descargar el DXF de la vivienda
+Tipo:               Unitaria (frontend)
+Requisito:          RF-26 (CU-08)
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: descargarDxf
+Objetivo:           Verificar que el DXF se pide con los mismos ambientes y uniones y se guarda en
+                    Descargas.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala y Cocina unidas; botón «Descargar DXF»
+Resultado esperado: Una petición DXF al proyecto 7 y archivo metrik_vivienda_7.dxf guardado
+Resultado obtenido: peticiones DXF=1, archivo=metrik_vivienda_7.dxf, mensaje=DXF guardado en
+                    Descargas/MetriK/metrik_vivienda_7.dxf
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:24:10
+Captura:            FU-64_descargar_el_dxf_de_la_vivienda.png

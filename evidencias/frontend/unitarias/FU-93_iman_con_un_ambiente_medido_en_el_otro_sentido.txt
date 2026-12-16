@@ -1,0 +1,17 @@
+ID:                 FU-93
+Nombre:             Imán con un ambiente medido en el otro sentido
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseLayoutTest :: imanSentidoContrario
+Objetivo:           Verificar que el imán pega también un ambiente recorrido en sentido contrario
+                    (horario vs. antihorario): sus muros enfrentados van en el mismo sentido. En
+                    campo el pasadizo nunca se pegaba.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 4×3 (antihoraria); pasadizo 2×3 con los vértices en sentido horario,
+                    soltado a 0,3 m del muro derecho de la sala
+Resultado esperado: Se pega al muro derecho de la sala, paralelo, a 0,15 m
+Resultado obtenido: pegado=true, muro de la sala=2, borde izquierdo del pasadizo=4.150
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:29:14
+Captura:            FU-93_iman_con_un_ambiente_medido_en_el_otro_sentido.png

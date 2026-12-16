@@ -14,5 +14,5 @@ Resultado esperado: El primer punto del trazo queda en (0; 0) en todo momento y 
 Resultado obtenido: movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:20:17
+Fecha:              2026-12-16 13:28:10
 Captura:            FU-85_la_partida_queda_fija_mientras_se_recorre.png

@@ -11,5 +11,5 @@ Resultado esperado: ≈ 0° (no 180°) y ≈ 180°
 Resultado obtenido: norte=-0.0°, sur=-180.0°
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:19:27
+Fecha:              2026-12-16 13:27:15
 Captura:            FU-77_rumbo_promedio_del_paso_media_circular.png

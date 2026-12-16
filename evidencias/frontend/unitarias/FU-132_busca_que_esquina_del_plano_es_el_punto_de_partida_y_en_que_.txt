@@ -1,0 +1,19 @@
+ID:                 FU-132
+Nombre:             Busca qué esquina del plano es el punto de partida y en qué sentido se caminó
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11
+Archivo:            com.metrik.app.feature.DxfPlanTest :: puntoDePartidaYSentido
+Objetivo:           Verificar que, si el recorrido empezó en otra esquina o en sentido contrario al
+                    dibujo, se encuentra la esquina de partida del plano y el sentido, y también se
+                    puede elegir a mano.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano 10 × 5 m dibujado antihorario desde (0,0); recorrido que empieza en la
+                    esquina (10, 5) y va horario
+Resultado esperado: Esquina de partida automática = 3 (índice 2), sentido invertido, error 0;
+                    elegida a mano la 1 → error > 0
+Resultado obtenido: auto: inicio=2, invertido=true, errores=[0.0, 0.0, 0.0, 0.0]; a mano inicio 0:
+                    MAE=7.4535599249993
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:19
+Captura:            FU-132_busca_que_esquina_del_plano_es_el_punto_de_partida_y_en_que_.png

@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FenceFeature.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.fence</a> &gt; <span class="el_source">FenceFeature.kt</span></div><h1>FenceFeature.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.fence
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.data.remote.FenceInDto
+import com.metrik.app.data.remote.FenceOutDto
+import com.metrik.app.data.remote.GateDto
+import com.metrik.app.data.remote.TakeoffItemDto
+import com.metrik.app.data.remote.missingLabels
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.FenceRepository
+import com.metrik.app.data.repository.SurveyRepository
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.ui.components.ContractorSwitch
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.StatRow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/** Portón tal como lo escribe el usuario: lado (0 = del vértice 1 al 2) y ancho en texto. */
+<span class="fc" id="L53">data class GateInput(val side: Int = 0, val width: String = &quot;4&quot;)</span>
+
+<span class="fc" id="L55">data class FenceUiState(</span>
+<span class="fc" id="L56">    val survey: LocalSurvey? = null,</span>
+<span class="fc" id="L57">    val kind: String = &quot;wire&quot;,</span>
+<span class="fc" id="L58">    val gates: List&lt;GateInput&gt; = emptyList(),</span>
+<span class="fc" id="L59">    val strands: String = &quot;4&quot;,</span>
+<span class="fc" id="L60">    val postSpacing: String = &quot;3&quot;,</span>
+<span class="fc" id="L61">    val wallHeight: String = &quot;2.40&quot;,</span>
+<span class="pc" id="L62">    val columnSpacing: String = &quot;3&quot;,</span>
+    /** Precio escrito por el usuario para cada partida presupuestable. */
+<span class="fc" id="L64">    val prices: Map&lt;String, String&gt; = emptyMap(),</span>
+    /** Qué comprar: auto (el servidor decide según el margen del GPS), nominal (la medida) o max (máximo del rango). */
+<span class="fc" id="L66">    val purchaseBasis: String = &quot;auto&quot;,</span>
+    /** true = se contrata la obra: el presupuesto suma gastos generales y utilidad. */
+<span class="fc" id="L68">    val contractor: Boolean = false,</span>
+<span class="fc" id="L69">    val result: FenceOutDto? = null,</span>
+<span class="pc" id="L70">    val busy: Boolean = false,</span>
+<span class="fc" id="L71">    val error: String? = null,</span>
+<span class="fc" id="L72">) {</span>
+<span class="nc bnc" id="L73" title="All 4 branches missed.">    val sides: Int get() = survey?.vertices?.size ?: 0</span>
+}
+
+/** Cerco perimétrico (CU-09): metrado con rango de compra y presupuesto, calculados en el servidor. */
+<span class="fc" id="L77">class FenceViewModel(</span>
+<span class="fc" id="L78">    private val localId: Long,</span>
+<span class="fc" id="L79">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L80">    private val fences: FenceRepository,</span>
+) : ViewModel() {
+<span class="fc" id="L82">    private val _state = MutableStateFlow(FenceUiState())</span>
+<span class="fc" id="L83">    val state: StateFlow&lt;FenceUiState&gt; = _state</span>
+
+<span class="fc" id="L85">    init {</span>
+<span class="fc" id="L86">        viewModelScope.launch {</span>
+<span class="fc" id="L87">            val s = surveys.getLocal(localId)</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            _state.update { if (s == null) it.copy(error = &quot;Recorrido no encontrado&quot;) else it.copy(survey = s) }</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">    }</span>
+
+    // Cualquier cambio de los datos borra el metrado anterior: ya no corresponde (los precios escritos se conservan)
+<span class="fc" id="L93">    private fun edit(change: (FenceUiState) -&gt; FenceUiState) = _state.update { change(it).copy(result = null) }</span>
+
+<span class="fc" id="L95">    fun setKind(kind: String) = edit { it.copy(kind = kind) }</span>
+<span class="fc" id="L96">    fun setStrands(v: String) = edit { it.copy(strands = v) }</span>
+<span class="fc" id="L97">    fun setPostSpacing(v: String) = edit { it.copy(postSpacing = v) }</span>
+<span class="fc" id="L98">    fun setWallHeight(v: String) = edit { it.copy(wallHeight = v) }</span>
+<span class="nc" id="L99">    fun setColumnSpacing(v: String) = edit { it.copy(columnSpacing = v) }</span>
+<span class="fc" id="L100">    fun addGate() = edit { it.copy(gates = it.gates + GateInput()) }</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">    fun removeGate(i: Int) = edit { it.copy(gates = it.gates.filterIndexed { k, _ -&gt; k != i }) }</span>
+    fun updateGate(i: Int, side: Int, width: String) =
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        edit { it.copy(gates = it.gates.mapIndexed { k, g -&gt; if (k == i) GateInput(side, width) else g }) }</span>
+<span class="fc" id="L104">    fun setPrice(key: String, text: String) = _state.update { it.copy(prices = it.prices + (key to text)) }</span>
+<span class="fc" id="L105">    fun setPurchaseBasis(basis: String) = edit { it.copy(purchaseBasis = basis) }</span>
+<span class="fc" id="L106">    fun setContractor(on: Boolean) = edit { it.copy(contractor = on) }</span>
+
+    /** Metrado sin presupuesto. */
+<span class="fc" id="L109">    fun calculate() = run(withPrices = false)</span>
+
+    /** Metrado con presupuesto: solo se envían precios válidos de partidas presupuestables. */
+<span class="fc" id="L112">    fun calculateBudget() = run(withPrices = true)</span>
+
+    private fun run(withPrices: Boolean) {
+<span class="fc" id="L115">        val s = _state.value</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        val body = runCatching { request(s, withPrices) }.getOrElse { t -&gt;</span>
+<span class="fc" id="L117">            _state.update { it.copy(error = t.message) }</span>
+<span class="fc" id="L118">            return</span>
+        }
+<span class="fc" id="L120">        _state.update { it.copy(busy = true, error = null) }</span>
+<span class="fc" id="L121">        viewModelScope.launch {</span>
+<span class="pc" id="L122">            runCatching {</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                val survey = s.survey ?: error(&quot;Recorrido no cargado&quot;)</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                val synced = if (survey.synced) survey else surveys.sync(survey.id)</span>
+<span class="fc" id="L125">                _state.update { it.copy(survey = synced) }</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                fences.calculate(requireNotNull(synced.remoteId), body)</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            }.onSuccess { out -&gt; _state.update { it.copy(result = out) } }</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = t.userMessage()) } }</span>
+<span class="fc" id="L129">            _state.update { it.copy(busy = false) }</span>
+<span class="fc" id="L130">        }</span>
+<span class="fc" id="L131">    }</span>
+
+    private fun request(s: FenceUiState, withPrices: Boolean): FenceInDto {
+<span class="fc" id="L134">        val gates = s.gates.mapIndexed { i, g -&gt;</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            val w = number(g.width) ?: error(&quot;El ancho del portón ${i + 1} debe ser un número mayor que 0&quot;)</span>
+<span class="pc bpc" id="L136" title="2 of 4 branches missed.">            require(w &gt; 0) { &quot;El ancho del portón ${i + 1} debe ser mayor que 0&quot; }</span>
+<span class="fc" id="L137">            GateDto(g.side, w)</span>
+        }
+<span class="fc bfc" id="L139" title="All 6 branches covered.">        val priceable = s.result?.items?.filter { it.priceable }?.map { it.key }?.toSet().orEmpty()</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        val prices = if (withPrices) {</span>
+<span class="fc" id="L141">            s.prices.filterKeys { it in priceable }</span>
+<span class="pc bpc" id="L142" title="2 of 8 branches missed.">                .mapNotNull { (k, v) -&gt; number(v)?.takeIf { it &gt;= 0 }?.let { k to it } }</span>
+<span class="fc" id="L143">                .toMap()</span>
+        } else {
+<span class="fc" id="L145">            null</span>
+        }
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        val overhead = if (s.contractor) CONTRACTOR_OVERHEAD_PCT else 0.0</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        val profit = if (s.contractor) CONTRACTOR_PROFIT_PCT else 0.0</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        return if (s.kind == &quot;wire&quot;) {</span>
+<span class="fc" id="L150">            FenceInDto(</span>
+<span class="fc" id="L151">                kind = &quot;wire&quot;, gates = gates, prices = prices,</span>
+<span class="fc" id="L152">                overheadPct = overhead, profitPct = profit, purchaseBasis = s.purchaseBasis,</span>
+<span class="pc bpc" id="L153" title="5 of 10 branches missed.">                strands = s.strands.trim().toIntOrNull()?.takeIf { it in 1..10 } ?: error(&quot;Los hilos deben ser de 1 a 10&quot;),</span>
+<span class="pc bpc" id="L154" title="5 of 10 branches missed.">                postSpacingM = number(s.postSpacing)?.takeIf { it in 1.5..5.0 }</span>
+<span class="nc" id="L155">                    ?: error(&quot;La separación de postes debe estar entre 1,5 y 5 m&quot;),</span>
+            )
+        } else {
+<span class="nc" id="L158">            FenceInDto(</span>
+<span class="nc" id="L159">                kind = &quot;brick&quot;, gates = gates, prices = prices,</span>
+<span class="pc" id="L160">                overheadPct = overhead, profitPct = profit, purchaseBasis = s.purchaseBasis,</span>
+<span class="pc bpc" id="L161" title="8 of 10 branches missed.">                wallHeightM = number(s.wallHeight)?.takeIf { it in 1.0..4.0 } ?: error(&quot;La altura del muro debe estar entre 1 y 4 m&quot;),</span>
+<span class="nc bnc" id="L162" title="All 10 branches missed.">                columnSpacingM = number(s.columnSpacing)?.takeIf { it in 2.0..4.5 }</span>
+<span class="nc" id="L163">                    ?: error(&quot;La separación de columnas debe estar entre 2 y 4,5 m&quot;),</span>
+            )
+        }
+    }
+
+    private companion object {
+        /** Acepta coma o punto decimal (&quot;2,40&quot; o &quot;2.40&quot;). */
+<span class="pc bpc" id="L170" title="2 of 6 branches missed.">        fun number(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }</span>
+    }
+}
+
+/** Gastos generales y utilidad cuando se contrata la obra (los mismos del backend por defecto). */
+const val CONTRACTOR_OVERHEAD_PCT = 10.0
+const val CONTRACTOR_PROFIT_PCT = 5.0
+
+/** Opciones de «¿Qué comprar?» (clave del backend → texto). */
+<span class="nc" id="L179">val PURCHASE_BASES = listOf(</span>
+<span class="nc" id="L180">    &quot;auto&quot; to &quot;Automático&quot;,</span>
+<span class="nc" id="L181">    &quot;nominal&quot; to &quot;La medida&quot;,</span>
+<span class="nc" id="L182">    &quot;max&quot; to &quot;Máximo del rango&quot;,</span>
+)
+
+private fun Double.qty(unit: String): String =
+<span class="nc bnc" id="L186" title="All 4 branches missed.">    if (unit == &quot;und&quot; || unit == &quot;rollo&quot;) String.format(Locale.US, &quot;%.0f %s&quot;, this, unit)</span>
+<span class="nc" id="L187">    else String.format(Locale.US, &quot;%.2f %s&quot;, this, unit)</span>
+
+<span class="nc" id="L189">private fun Double.soles(): String = String.format(Locale.US, &quot;S/ %,.2f&quot;, this)</span>
+
+@Composable
+<span class="nc" id="L192">fun FenceScreen(vm: FenceViewModel, onBack: () -&gt; Unit) {</span>
+<span class="nc" id="L193">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L194">    Scaffold(topBar = { MetrikTopBar(&quot;Cerco perimétrico&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L195">        Column(</span>
+<span class="nc" id="L196">            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),</span>
+<span class="nc" id="L197">            verticalArrangement = Arrangement.spacedBy(8.dp),</span>
+        ) {
+<span class="nc bnc" id="L199" title="All 2 branches missed.">            if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L200">            ErrorBanner(s.error)</span>
+<span class="nc" id="L201">            Text(&quot;Tipo de cerco&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L202">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L203">                FilterChip(s.kind == &quot;wire&quot;, { vm.setKind(&quot;wire&quot;) }, { Text(&quot;Postes y alambre de púas&quot;) }, Modifier.testTag(&quot;fence_wire&quot;))</span>
+<span class="nc" id="L204">                FilterChip(s.kind == &quot;brick&quot;, { vm.setKind(&quot;brick&quot;) }, { Text(&quot;Muro de ladrillo&quot;) }, Modifier.testTag(&quot;fence_brick&quot;))</span>
+<span class="nc" id="L205">            }</span>
+<span class="nc" id="L206">            val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">            if (s.kind == &quot;wire&quot;) {</span>
+<span class="nc" id="L208">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L209">                    OutlinedTextField(s.postSpacing, vm::setPostSpacing, Modifier.weight(1f),</span>
+<span class="nc" id="L210">                        label = { Text(&quot;Postes cada (m)&quot;) }, singleLine = true, keyboardOptions = decimal)</span>
+<span class="nc" id="L211">                    OutlinedTextField(s.strands, vm::setStrands, Modifier.weight(1f), label = { Text(&quot;Hilos&quot;) }, singleLine = true,</span>
+<span class="nc" id="L212">                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))</span>
+<span class="nc" id="L213">                }</span>
+<span class="nc" id="L214">            } else {</span>
+<span class="nc" id="L215">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L216">                    OutlinedTextField(s.wallHeight, vm::setWallHeight, Modifier.weight(1f),</span>
+<span class="nc" id="L217">                        label = { Text(&quot;Altura (m)&quot;) }, singleLine = true, keyboardOptions = decimal)</span>
+<span class="nc" id="L218">                    OutlinedTextField(s.columnSpacing, vm::setColumnSpacing, Modifier.weight(1f),</span>
+<span class="nc" id="L219">                        label = { Text(&quot;Columnas cada (m)&quot;) }, singleLine = true, keyboardOptions = decimal)</span>
+<span class="nc" id="L220">                }</span>
+<span class="nc" id="L221">                Text(&quot;Altura medida desde el terreno natural hasta lo alto de la viga solera.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+            }
+
+<span class="nc" id="L224">            Text(&quot;Portones&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L225">            s.gates.forEachIndexed { i, g -&gt; GateCard(i, g, s.sides, vm) }</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">            OutlinedButton(onClick = vm::addGate, enabled = s.sides &gt;= 3, modifier = Modifier.testTag(&quot;fence_add_gate&quot;)) {</span>
+<span class="nc" id="L227">                Text(&quot;Agregar portón&quot;)</span>
+<span class="nc" id="L228">            }</span>
+<span class="nc" id="L229">            Text(&quot;El lado 1 va del vértice 1 al 2 del plano, el lado 2 del 2 al 3, y así.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+
+<span class="nc" id="L231">            Text(&quot;¿Qué comprar?&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L232">            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L233">                PURCHASE_BASES.forEach { (key, label) -&gt;</span>
+<span class="nc" id="L234">                    FilterChip(s.purchaseBasis == key, { vm.setPurchaseBasis(key) }, { Text(label) }, Modifier.testTag(&quot;fence_basis_$key&quot;))</span>
+<span class="nc" id="L235">                }</span>
+<span class="nc" id="L236">            }</span>
+<span class="nc" id="L237">            Text(</span>
+<span class="nc" id="L238">                when (s.purchaseBasis) {</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">                    &quot;nominal&quot; -&gt; &quot;Lo que dio la medición, redondeado hacia arriba.&quot;</span>
+<span class="nc bnc" id="L240" title="All 2 branches missed.">                    &quot;max&quot; -&gt; &quot;Lo más que podría medir el terreno según el margen del GPS: no te falta, pero puede sobrar.&quot;</span>
+<span class="nc" id="L241">                    else -&gt; &quot;El máximo del rango, salvo que el margen del GPS sea muy grande (más del 20 %): entonces la medida.&quot;</span>
+                },
+<span class="nc" id="L243">                style = MaterialTheme.typography.bodySmall,</span>
+            )
+<span class="nc" id="L245">            ContractorSwitch(s.contractor, vm::setContractor)</span>
+
+<span class="nc" id="L247">            Button(</span>
+<span class="nc bnc" id="L248" title="All 4 branches missed.">                onClick = vm::calculate, enabled = !s.busy &amp;&amp; s.survey != null,</span>
+<span class="nc" id="L249">                modifier = Modifier.fillMaxWidth().testTag(&quot;fence_calculate&quot;),</span>
+<span class="nc" id="L250">            ) { Text(&quot;Calcular metrado&quot;) }</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            s.result?.let { r -&gt; FenceResult(r, s, vm) }</span>
+<span class="nc" id="L252">        }</span>
+<span class="nc" id="L253">    }</span>
+<span class="nc" id="L254">}</span>
+
+@Composable
+<span class="nc" id="L257">private fun GateCard(i: Int, g: GateInput, sides: Int, vm: FenceViewModel) {</span>
+<span class="nc" id="L258">    Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L259">        Column(Modifier.padding(8.dp)) {</span>
+<span class="nc" id="L260">            Text(&quot;Lado del portón ${i + 1}&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L261">            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {</span>
+<span class="nc bnc" id="L262" title="All 4 branches missed.">                repeat(sides) { side -&gt; FilterChip(g.side == side, { vm.updateGate(i, side, g.width) }, { Text(&quot;${side + 1}&quot;) }) }</span>
+<span class="nc" id="L263">            }</span>
+<span class="nc" id="L264">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L265">                OutlinedTextField(</span>
+<span class="nc" id="L266">                    g.width, { vm.updateGate(i, g.side, it) }, Modifier.weight(1f), label = { Text(&quot;Ancho (m)&quot;) },</span>
+<span class="nc" id="L267">                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),</span>
+                )
+<span class="nc" id="L269">                TextButton(onClick = { vm.removeGate(i) }) { Text(&quot;Quitar&quot;) }</span>
+<span class="nc" id="L270">            }</span>
+<span class="nc" id="L271">        }</span>
+<span class="nc" id="L272">    }</span>
+<span class="nc" id="L273">}</span>
+
+@Composable
+<span class="nc" id="L276">private fun FenceResult(r: FenceOutDto, s: FenceUiState, vm: FenceViewModel) {</span>
+<span class="nc" id="L277">    HorizontalDivider()</span>
+<span class="nc" id="L278">    StatRow(</span>
+<span class="nc" id="L279">        &quot;Perímetro&quot;,</span>
+<span class="nc bnc" id="L280" title="All 4 branches missed.">        r.perimeterU95M?.let { String.format(Locale.US, &quot;%.2f ± %.2f m&quot;, r.perimeterM, it) }</span>
+<span class="nc" id="L281">            ?: String.format(Locale.US, &quot;%.2f m&quot;, r.perimeterM),</span>
+    )
+<span class="nc" id="L283">    StatRow(&quot;Longitud a cercar (sin portones)&quot;, String.format(Locale.US, &quot;%.2f m&quot;, r.netLengthM))</span>
+<span class="nc" id="L284">    Text(&quot;Metrado&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L285">    r.items.forEach { item -&gt; ItemRow(item, s, vm) }</span>
+<span class="nc" id="L286">    r.notes.forEach { Text(&quot;• $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc" id="L287">    Text(&quot;Supuestos&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L288">    r.assumptions.forEach { Text(&quot;• $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc bnc" id="L289" title="All 2 branches missed.">    r.budget?.let { b -&gt;</span>
+<span class="nc" id="L290">        HorizontalDivider()</span>
+<span class="nc" id="L291">        Text(&quot;Presupuesto&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L292">        b.lines.forEach { StatRow(&quot;${it.description} (${it.quantity.qty(it.unit)} × ${it.unitPrice.soles()})&quot;, it.subtotal.soles()) }</span>
+<span class="nc" id="L293">        StatRow(&quot;Costo directo&quot;, b.directCost.soles())</span>
+<span class="nc bnc" id="L294" title="All 2 branches missed.">        if (b.overheadPct &gt; 0) StatRow(&quot;Gastos generales (${b.overheadPct.toInt()} %)&quot;, b.overhead.soles())</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (b.profitPct &gt; 0) StatRow(&quot;Utilidad (${b.profitPct.toInt()} %)&quot;, b.profit.soles())</span>
+<span class="nc bnc" id="L296" title="All 4 branches missed.">        if (b.overheadPct &gt; 0 || b.profitPct &gt; 0) StatRow(&quot;Subtotal&quot;, b.subtotal.soles())</span>
+<span class="nc" id="L297">        StatRow(&quot;IGV (${b.igvPct.toInt()} %)&quot;, b.igv.soles())</span>
+<span class="nc" id="L298">        StatRow(&quot;Total&quot;, b.total.soles(), Modifier.testTag(&quot;fence_total&quot;))</span>
+<span class="nc bnc" id="L299" title="All 4 branches missed.">        if (b.missingPrices.isNotEmpty()) {</span>
+<span class="nc" id="L300">            Text(&quot;Sin precio (no incluidas): ${b.missingLabels(r.items).joinToString()}&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L301">        }</span>
+<span class="nc" id="L302">    }</span>
+<span class="nc" id="L303">}</span>
+
+@Composable
+<span class="nc" id="L306">private fun ItemRow(item: TakeoffItemDto, s: FenceUiState, vm: FenceViewModel) {</span>
+<span class="nc" id="L307">    Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L308">        Column(Modifier.padding(8.dp)) {</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">            Text(item.description + if (item.priceable) &quot;&quot; else &quot; (sin precio)&quot;, style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L310">            Text(</span>
+<span class="nc" id="L311">                &quot;${item.quantity.qty(item.unit)} · rango ${item.min.qty(item.unit)} – ${item.max.qty(item.unit)} · &quot; +</span>
+<span class="nc" id="L312">                    &quot;comprar ${item.purchase.qty(item.unit)}&quot;,</span>
+<span class="nc" id="L313">                style = MaterialTheme.typography.bodySmall,</span>
+            )
+<span class="nc" id="L315">        }</span>
+<span class="nc" id="L316">    }</span>
+<span class="nc" id="L317">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

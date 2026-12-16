@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsQuietoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:32.038Z" hostname="XINEFDEV" time="0.013">
+  <properties/>
+  <testcase name="quietoAPie" classname="com.metrik.app.gps.GpsQuietoTest" time="0.008"/>
+  <testcase name="quietoSoloGps" classname="com.metrik.app.gps.GpsQuietoTest" time="0.005"/>
+  <testcase name="pasosEnRacha" classname="com.metrik.app.gps.GpsQuietoTest" time="0.0"/>
+  <system-out><![CDATA[[FU-66] Quieto a pie: ni pasos falsos ni paseo del GPS
+  Requisito : RF-07 / RF-08
+  Entrada   : 3 picos aislados con lecturas GPS que saltan 6 m (Doppler 0 m/s); luego 5 pasos al norte; lectura GPS con Doppler 0,1 m/s y otra con 1,3 m/s
+  Esperado  : Quieto: 1 punto y 0 correcciones; caminando: 6 puntos; solo la lectura con 1,3 m/s corrige
+  Obtenido  : quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos=6; correcciones tras 0,1 m/s=0, tras 1,3 m/s=1
+EVIDENCIA_JSON {"id":"FU-66","nombre":"Quieto a pie: ni pasos falsos ni paseo del GPS","requisito":"RF-07 / RF-08","objetivo":"Verificar que, quieto con el celular en la mano, el recorrido no avanza aunque haya picos del acelerómetro y el GPS salte varios metros; y que caminando sí avanza y el GPS corrige solo en movimiento.","precondiciones":"","entrada":"3 picos aislados con lecturas GPS que saltan 6 m (Doppler 0 m/s); luego 5 pasos al norte; lectura GPS con Doppler 0,1 m/s y otra con 1,3 m/s","esperado":"Quieto: 1 punto y 0 correcciones; caminando: 6 puntos; solo la lectura con 1,3 m/s corrige","obtenido":"quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos=6; correcciones tras 0,1 m/s=0, tras 1,3 m/s=1","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"quietoAPie"}
+[FU-67] Quieto con GPS solo: el Doppler frena el paseo
+  Requisito : RF-08
+  Entrada   : Partida en el origen; 3 lecturas a 8 m (precisión 3 m) con 0,1 m/s; luego una a 20 m con 1,4 m/s
+  Esperado  : Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 puntos en total)
+  Obtenido  : puntos quieto=1, tras moverse=2
+EVIDENCIA_JSON {"id":"FU-67","nombre":"Quieto con GPS solo: el Doppler frena el paseo","requisito":"RF-08","objetivo":"Verificar que, sin pasos (sin brújula, o en bici, moto o carro), las lecturas con velocidad Doppler casi nula no agregan puntos aunque salten más que su precisión.","precondiciones":"","entrada":"Partida en el origen; 3 lecturas a 8 m (precisión 3 m) con 0,1 m/s; luego una a 20 m con 1,4 m/s","esperado":"Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 puntos en total)","obtenido":"puntos quieto=1, tras moverse=2","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"quietoSoloGps"}
+[FU-65] Pasos solo en racha de caminata
+  Requisito : RF-07
+  Entrada   : Picos aislados cada 2 s; luego 5 pasos cada 0,5 s
+  Esperado  : 0 pasos por los picos aislados; los 5 pasos de la caminata (los 3 primeros al confirmarse la racha)
+  Obtenido  : aislados=0, caminata por paso=[0, 0, 3, 1, 1]
+EVIDENCIA_JSON {"id":"FU-65","nombre":"Pasos solo en racha de caminata","requisito":"RF-07","objetivo":"Verificar que un movimiento aislado del celular (mirar la pantalla, girar la muñeca) no cuenta como paso y que una caminata real no pierde sus primeros pasos.","precondiciones":"","entrada":"Picos aislados cada 2 s; luego 5 pasos cada 0,5 s","esperado":"0 pasos por los picos aislados; los 5 pasos de la caminata (los 3 primeros al confirmarse la racha)","obtenido":"aislados=0, caminata por paso=[0, 0, 3, 1, 1]","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"pasosEnRacha"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

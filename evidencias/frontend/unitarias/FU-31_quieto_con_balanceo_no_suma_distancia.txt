@@ -12,5 +12,5 @@ Resultado esperado: 0 m quieto; 3 m (± 10 cm) al caminar
 Resultado obtenido: quieto=0.0 m, caminando=3.087776144478019 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:15:32
+Fecha:              2026-12-16 13:18:28
 Captura:            FU-31_quieto_con_balanceo_no_suma_distancia.png

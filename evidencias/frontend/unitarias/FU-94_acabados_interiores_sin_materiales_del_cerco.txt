@@ -1,0 +1,18 @@
+ID:                 FU-94
+Nombre:             Acabados interiores sin materiales del cerco
+Tipo:               Unitaria (frontend)
+Requisito:          RF-23 (CU-07)
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: soloInsumosDeAcabados
+Objetivo:           Verificar que la pantalla de acabados (medición interior) solo lista los precios
+                    de los insumos de acabados, no los del cerco perimétrico (madera, alambre de
+                    púas, grapas, piedra, ladrillo, fierro), que son de la medición exterior con
+                    GPS.
+Precondiciones:     Ninguna.
+Datos de entrada:   Catálogo de la tienda con cemento, porcelanato, pintura, madera pino, alambre de
+                    púas, grapas, piedra chancada, arena gruesa, ladrillo King Kong y fierro 3/8"
+Resultado esperado: Se listan cemento, porcelanato y pintura; ninguno del cerco
+Resultado obtenido: listados=[cement_bag, porcelain_box, paint_gallon]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:29:22
+Captura:            FU-94_acabados_interiores_sin_materiales_del_cerco.png

@@ -12,5 +12,5 @@ Resultado esperado: Esquina a menos de 0,8 m del punto real, al menos los 3 salt
 Resultado obtenido: error=0.52 m, σ=1.52 m, descartadas=4
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:17:08
+Fecha:              2026-12-16 13:20:52
 Captura:            FU-44_fijacion_de_una_esquina_con_descarte_de_saltos.png

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsCorridorTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:31.811Z" hostname="XINEFDEV" time="0.011">
+  <properties/>
+  <testcase name="sinCorredorNoCambia" classname="com.metrik.app.gps.GpsCorridorTest" time="0.007"/>
+  <testcase name="vueltaPorElPuenteSinZigzag" classname="com.metrik.app.gps.GpsCorridorTest" time="0.004"/>
+  <system-out><![CDATA[[FU-109] Sin ida y vuelta por el mismo lugar, la figura no cambia
+  Requisito : RF-19
+  Entrada   : Rectángulo 40 × 25 m, L, figura cóncava (U), puente 50 × 4 m de FU-99 (verdad y 10 ajustes con GPS corrido)
+  Esperado  : Mismos vértices, sin cambios
+  Obtenido  : figuras cambiadas: 0 de 14
+EVIDENCIA_JSON {"id":"FU-109","nombre":"Sin ida y vuelta por el mismo lugar, la figura no cambia","requisito":"RF-19","objetivo":"Verificar que la regularización del corredor solo actúa cuando hay ida y vuelta por el mismo lugar: en figuras comunes y en el puente de FU-99 devuelve exactamente los mismos vértices.","precondiciones":"","entrada":"Rectángulo 40 × 25 m, L, figura cóncava (U), puente 50 × 4 m de FU-99 (verdad y 10 ajustes con GPS corrido)","esperado":"Mismos vértices, sin cambios","obtenido":"figuras cambiadas: 0 de 14","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCorridorTest","metodo":"sinCorredorNoCambia"}
+[FU-108] La vuelta por el mismo puente queda paralela a la ida, sin zigzag
+  Requisito : RF-19, RF-21, EX-06
+  Entrada   : Puente 35 × 3 m de ida y vuelta + rectángulo 33 × 25 m con escalón de 4,62 m; vuelta medida en zigzag (4 esquinas amontonadas cerca de la partida, una sobre la ida)
+  Esperado  : Vuelta sin lados < 5 m, figura simple, área más cercana a la verdad; partida, unión y rectángulo intactos (< 5 cm)
+  Obtenido  : vértices 13 → 10; lados de la vuelta antes [32.04, 12.24, 8.15, 6.66, 2.95] → después [30.93, 5.00]; simple false → true; área verdad 854.7, antes 866.6, después 852.8 m²
+EVIDENCIA_JSON {"id":"FU-108","nombre":"La vuelta por el mismo puente queda paralela a la ida, sin zigzag","requisito":"RF-19, RF-21, EX-06","objetivo":"Verificar que, si se va y se vuelve por el mismo lugar angosto, la vuelta queda como una franja limpia paralela a la ida (sin lados cortitos espurios ni cruzarla) y que el resto de la figura no cambia.","precondiciones":"","entrada":"Puente 35 × 3 m de ida y vuelta + rectángulo 33 × 25 m con escalón de 4,62 m; vuelta medida en zigzag (4 esquinas amontonadas cerca de la partida, una sobre la ida)","esperado":"Vuelta sin lados < 5 m, figura simple, área más cercana a la verdad; partida, unión y rectángulo intactos (< 5 cm)","obtenido":"vértices 13 → 10; lados de la vuelta antes [32.04, 12.24, 8.15, 6.66, 2.95] → después [30.93, 5.00]; simple false → true; área verdad 854.7, antes 866.6, después 852.8 m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCorridorTest","metodo":"vueltaPorElPuenteSinZigzag"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

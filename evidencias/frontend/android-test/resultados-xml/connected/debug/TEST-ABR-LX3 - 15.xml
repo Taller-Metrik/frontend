@@ -1,40 +1,40 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="12" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-16T16:38:23" hostname="localhost">
-  <testsuite name="com.metrik.app.blackbox.BlackBoxTest" tests="5" failures="0" errors="0" skipped="0" time="23.179" timestamp="2026-12-16T16:38:23" hostname="localhost">
+<testsuites tests="12" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-16T18:43:18" hostname="localhost">
+  <testsuite name="com.metrik.app.blackbox.BlackBoxTest" tests="5" failures="0" errors="0" skipped="0" time="23.020" timestamp="2026-12-16T18:43:18" hostname="localhost">
     <properties>
       <property name="device" value="AQFS6R5225001988" />
     </properties>
-    <testcase name="loginParticiones" classname="com.metrik.app.blackbox.BlackBoxTest" time="5.985" />
-    <testcase name="planEscala" classname="com.metrik.app.blackbox.BlackBoxTest" time="2.905" />
-    <testcase name="lecturasWincha" classname="com.metrik.app.blackbox.BlackBoxTest" time="8.756" />
-    <testcase name="registroLimites" classname="com.metrik.app.blackbox.BlackBoxTest" time="3.702" />
-    <testcase name="modoAjustes" classname="com.metrik.app.blackbox.BlackBoxTest" time="1.831" />
+    <testcase name="loginParticiones" classname="com.metrik.app.blackbox.BlackBoxTest" time="6.251" />
+    <testcase name="planEscala" classname="com.metrik.app.blackbox.BlackBoxTest" time="2.818" />
+    <testcase name="lecturasWincha" classname="com.metrik.app.blackbox.BlackBoxTest" time="8.690" />
+    <testcase name="registroLimites" classname="com.metrik.app.blackbox.BlackBoxTest" time="3.473" />
+    <testcase name="modoAjustes" classname="com.metrik.app.blackbox.BlackBoxTest" time="1.788" />
   </testsuite>
-  <testsuite name="com.metrik.app.data.RoomIntegrationTest" tests="2" failures="0" errors="0" skipped="0" time="0.478" timestamp="2026-12-16T16:38:23" hostname="localhost">
+  <testsuite name="com.metrik.app.data.RoomIntegrationTest" tests="2" failures="0" errors="0" skipped="0" time="0.415" timestamp="2026-12-16T18:43:18" hostname="localhost">
     <properties>
       <property name="device" value="AQFS6R5225001988" />
     </properties>
-    <testcase name="sincronizarPendientes" classname="com.metrik.app.data.RoomIntegrationTest" time="0.424" />
-    <testcase name="guardarYLeer" classname="com.metrik.app.data.RoomIntegrationTest" time="0.054" />
+    <testcase name="sincronizarPendientes" classname="com.metrik.app.data.RoomIntegrationTest" time="0.355" />
+    <testcase name="guardarYLeer" classname="com.metrik.app.data.RoomIntegrationTest" time="0.060" />
   </testsuite>
-  <testsuite name="com.metrik.app.e2e.FlujoE2ETest" tests="1" failures="0" errors="0" skipped="0" time="42.267" timestamp="2026-12-16T16:38:23" hostname="localhost">
+  <testsuite name="com.metrik.app.e2e.FlujoE2ETest" tests="1" failures="0" errors="0" skipped="0" time="46.355" timestamp="2026-12-16T18:43:18" hostname="localhost">
     <properties>
       <property name="device" value="AQFS6R5225001988" />
     </properties>
-    <testcase name="flujoCompletoContraBackendReal" classname="com.metrik.app.e2e.FlujoE2ETest" time="42.267" />
+    <testcase name="flujoCompletoContraBackendReal" classname="com.metrik.app.e2e.FlujoE2ETest" time="46.355" />
   </testsuite>
-  <testsuite name="com.metrik.app.functional.FlujoFuncionalTest" tests="3" failures="0" errors="0" skipped="0" time="60.033" timestamp="2026-12-16T16:38:23" hostname="localhost">
+  <testsuite name="com.metrik.app.functional.FlujoFuncionalTest" tests="3" failures="0" errors="0" skipped="0" time="63.245" timestamp="2026-12-16T18:43:18" hostname="localhost">
     <properties>
       <property name="device" value="AQFS6R5225001988" />
     </properties>
-    <testcase name="mlYValidacion" classname="com.metrik.app.functional.FlujoFuncionalTest" time="29.200" />
-    <testcase name="loginYProyecto" classname="com.metrik.app.functional.FlujoFuncionalTest" time="5.294" />
-    <testcase name="medirYExportar" classname="com.metrik.app.functional.FlujoFuncionalTest" time="25.539" />
+    <testcase name="mlYValidacion" classname="com.metrik.app.functional.FlujoFuncionalTest" time="29.335" />
+    <testcase name="loginYProyecto" classname="com.metrik.app.functional.FlujoFuncionalTest" time="5.439" />
+    <testcase name="medirYExportar" classname="com.metrik.app.functional.FlujoFuncionalTest" time="28.471" />
   </testsuite>
-  <testsuite name="com.metrik.app.smoke.HumoCelularTest" tests="1" failures="0" errors="0" skipped="0" time="1.251" timestamp="2026-12-16T16:38:23" hostname="localhost">
+  <testsuite name="com.metrik.app.smoke.HumoCelularTest" tests="1" failures="0" errors="0" skipped="0" time="1.181" timestamp="2026-12-16T18:43:18" hostname="localhost">
     <properties>
       <property name="device" value="AQFS6R5225001988" />
     </properties>
-    <testcase name="arranca" classname="com.metrik.app.smoke.HumoCelularTest" time="1.251" />
+    <testcase name="arranca" classname="com.metrik.app.smoke.HumoCelularTest" time="1.181" />
   </testsuite>
 </testsuites>

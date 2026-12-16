@@ -1,0 +1,15 @@
+ID:                 FU-121
+Nombre:             Gastos de contratista en acabados solo si se contrata
+Tipo:               Unitaria (frontend)
+Requisito:          RF-24 (CU-07)
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: gastosDeContratista
+Objetivo:           Verificar que el presupuesto de materiales no lleva gastos generales ni utilidad
+                    salvo que se contrate la obra.
+Precondiciones:     Ninguna.
+Datos de entrada:   Calcular con los valores por defecto; luego «Contrato a alguien»
+Resultado esperado: 1.ª petición: GG 0 %, utilidad 0 %; 2.ª: 10 % y 5 %
+Resultado obtenido: 1.ª=(0.0, 0.0), 2.ª=(10.0, 5.0)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:11:16
+Captura:            FU-121_gastos_de_contratista_en_acabados_solo_si_se_contrata.png

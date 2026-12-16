@@ -11,5 +11,5 @@ Resultado esperado: 20 pasos (± 1)
 Resultado obtenido: 20 pasos
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:13:25
+Fecha:              2026-12-16 13:13:45
 Captura:            FU-13_detector_de_pasos_del_acelerometro.png

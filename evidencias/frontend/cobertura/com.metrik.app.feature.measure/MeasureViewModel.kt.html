@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MeasureViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.measure</a> &gt; <span class="el_source">MeasureViewModel.kt</span></div><h1>MeasureViewModel.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.measure
 
+import com.metrik.app.domain.DoorMark
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metrik.app.core.geometry.Geometry
@@ -23,173 +24,212 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-<span class="fc" id="L26">enum class MeasurePhase { IDLE, MEASURING, FINISHED }</span>
+<span class="fc" id="L27">enum class MeasurePhase { IDLE, MEASURING, FINISHED }</span>
 
-<span class="fc" id="L28">data class MeasureUiState(</span>
-<span class="fc" id="L29">    val phase: MeasurePhase = MeasurePhase.IDLE,</span>
-<span class="fc" id="L30">    val sourceKind: String = &quot;&quot;,</span>
-<span class="fc" id="L31">    val message: String? = null,</span>
-<span class="pc" id="L32">    val track: List&lt;Point&gt; = emptyList(),</span>
-<span class="fc" id="L33">    val current: Point? = null,</span>
-<span class="fc" id="L34">    val corners: List&lt;Point&gt; = emptyList(),</span>
-<span class="fc" id="L35">    val walls: List&lt;Wall&gt; = emptyList(),</span>
-<span class="pc" id="L36">    val segmentM: Double = 0.0,</span>
-<span class="fc" id="L37">    val totalM: Double = 0.0,</span>
-<span class="pc" id="L38">    val trackingLossS: Double = 0.0,</span>
-<span class="pc" id="L39">    val distanceToStartM: Double? = null,</span>
-<span class="pc" id="L40">    val nearStart: Boolean = false,</span>
-<span class="fc" id="L41">    val polygon: List&lt;Point&gt; = emptyList(),</span>
-<span class="fc" id="L42">    val analysis: PolygonAnalysis? = null,</span>
-<span class="pc" id="L43">    val closed: Boolean = true,</span>
-<span class="pc" id="L44">    val closureErrorM: Double = 0.0,</span>
-<span class="fc" id="L45">    val scaleDenominator: Int = 50,</span>
-<span class="fc" id="L46">    val savedLocalId: Long? = null,</span>
-<span class="fc" id="L47">    val error: String? = null,</span>
-<span class="fc" id="L48">)</span>
+<span class="fc" id="L29">data class MeasureUiState(</span>
+<span class="fc" id="L30">    val phase: MeasurePhase = MeasurePhase.IDLE,</span>
+<span class="fc" id="L31">    val sourceKind: String = &quot;&quot;,</span>
+<span class="fc" id="L32">    val message: String? = null,</span>
+<span class="pc" id="L33">    val track: List&lt;Point&gt; = emptyList(),</span>
+<span class="fc" id="L34">    val current: Point? = null,</span>
+<span class="fc" id="L35">    val corners: List&lt;Point&gt; = emptyList(),</span>
+<span class="fc" id="L36">    val walls: List&lt;Wall&gt; = emptyList(),</span>
+<span class="pc" id="L37">    val segmentM: Double = 0.0,</span>
+<span class="fc" id="L38">    val totalM: Double = 0.0,</span>
+<span class="pc" id="L39">    val trackingLossS: Double = 0.0,</span>
+<span class="pc" id="L40">    val distanceToStartM: Double? = null,</span>
+<span class="pc" id="L41">    val nearStart: Boolean = false,</span>
+<span class="fc" id="L42">    val polygon: List&lt;Point&gt; = emptyList(),</span>
+<span class="fc" id="L43">    val analysis: PolygonAnalysis? = null,</span>
+<span class="pc" id="L44">    val closed: Boolean = true,</span>
+<span class="pc" id="L45">    val closureErrorM: Double = 0.0,</span>
+<span class="fc" id="L46">    val scaleDenominator: Int = 50,</span>
+<span class="fc" id="L47">    val savedLocalId: Long? = null,</span>
+<span class="fc" id="L48">    val error: String? = null,</span>
+    /** Puertas marcadas en este recorrido («Puerta aquí»). */
+<span class="fc" id="L50">    val doors: List&lt;DoorMark&gt; = emptyList(),</span>
+    /** Puerta del proyecto en la que empieza este ambiente (para unirlo solo). */
+<span class="fc" id="L52">    val startDoor: String? = null,</span>
+    /** Puertas ya marcadas en otros ambientes del proyecto. */
+<span class="fc" id="L54">    val availableDoors: List&lt;String&gt; = emptyList(),</span>
+<span class="fc" id="L55">)</span>
 
 /**
  * Recorrido interior (CU-01): el odómetro acumula la distancia, el giroscopio mide los giros
  * en cada esquina y al finalizar se suaviza el trazo y se calcula el plano (RF-01 a RF-06).
  */
-<span class="fc" id="L54">class MeasureViewModel(</span>
-<span class="fc" id="L55">    private val projectId: Int,</span>
-<span class="fc" id="L56">    private val surveys: SurveyRepository,</span>
-<span class="fc" id="L57">    private val nanoClock: () -&gt; Long = System::nanoTime,</span>
-<span class="fc" id="L58">) : ViewModel() {</span>
-<span class="fc" id="L59">    private val _state = MutableStateFlow(MeasureUiState())</span>
-<span class="fc" id="L60">    val state: StateFlow&lt;MeasureUiState&gt; = _state</span>
+<span class="fc" id="L61">class MeasureViewModel(</span>
+<span class="fc" id="L62">    private val projectId: Int,</span>
+<span class="fc" id="L63">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L64">    private val nanoClock: () -&gt; Long = System::nanoTime,</span>
+<span class="fc" id="L65">) : ViewModel() {</span>
+<span class="fc" id="L66">    private val _state = MutableStateFlow(MeasureUiState())</span>
+<span class="fc" id="L67">    val state: StateFlow&lt;MeasureUiState&gt; = _state</span>
 
     // Con detección de quietud: el balanceo del cuerpo estando quieto ya no suma distancia
-<span class="fc" id="L63">    private val odometer = OdometerAccumulator.walking()</span>
-<span class="fc" id="L64">    private val turns = TurnTracker()</span>
-<span class="fc" id="L65">    private var jobs = listOf&lt;Job&gt;()</span>
+<span class="fc" id="L70">    private val odometer = OdometerAccumulator.walking()</span>
+<span class="fc" id="L71">    private val turns = TurnTracker()</span>
+<span class="fc" id="L72">    private var jobs = listOf&lt;Job&gt;()</span>
     private var startedNs = 0L
     private var captured: LocalSurvey? = null
 
-<span class="fc" id="L69">    fun start(source: OdometrySource, heading: Flow&lt;Double&gt;? = null) {</span>
-<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (_state.value.phase == MeasurePhase.MEASURING) return</span>
-<span class="fc" id="L71">        reset()</span>
-<span class="fc" id="L72">        startedNs = nanoClock()</span>
-<span class="fc" id="L73">        _state.update { it.copy(phase = MeasurePhase.MEASURING, sourceKind = source.kind) }</span>
-<span class="fc" id="L74">        val sampling = viewModelScope.launch {</span>
-<span class="fc" id="L75">            var n = 0</span>
-<span class="fc" id="L76">            var lost = 0</span>
-<span class="fc" id="L77">            source.samples.collect { sample -&gt;</span>
-<span class="fc" id="L78">                val added = odometer.onSample(sample)</span>
+<span class="fc" id="L76">    init {</span>
+<span class="fc" id="L77">        viewModelScope.launch {</span>
+<span class="fc" id="L78">            surveys.observeLocal(projectId).collect { list -&gt;</span>
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">                val names = list.flatMap { it.capture?.doors.orEmpty() }.map { it.name }.distinct()</span>
+<span class="fc" id="L80">                _state.update { it.copy(availableDoors = names) }</span>
+<span class="fc" id="L81">            }</span>
+<span class="nc" id="L82">        }</span>
+<span class="fc" id="L83">    }</span>
+
+    /** Antes de iniciar: el ambiente empieza en esta puerta (null = en una esquina cualquiera). */
+    fun setStartDoor(name: String?) {
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (_state.value.phase != MeasurePhase.IDLE) return</span>
+<span class="fc" id="L88">        _state.update { it.copy(startDoor = name) }</span>
+<span class="fc" id="L89">    }</span>
+
+    /** «Puerta aquí»: guarda la posición actual como la puerta que lleva al ambiente [name]. */
+    fun markDoor(name: String) {
+<span class="fc" id="L93">        val s = _state.value</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (s.phase != MeasurePhase.MEASURING) return</span>
+<span class="fc" id="L95">        val clean = name.trim()</span>
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">        if (clean.isEmpty()) { _state.update { it.copy(error = &quot;Ponle a la puerta el nombre del ambiente al que lleva&quot;) }; return }</span>
+<span class="pc bpc" id="L97" title="2 of 4 branches missed.">        if (s.doors.any { it.name.equals(clean, ignoreCase = true) } || s.availableDoors.any { it.equals(clean, ignoreCase = true) }) {</span>
+<span class="nc" id="L98">            _state.update { it.copy(error = &quot;Ya hay una puerta «$clean» en el proyecto&quot;) }</span>
+<span class="nc" id="L99">            return</span>
+        }
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        val p = odometer.track.lastOrNull() ?: run { _state.update { it.copy(error = &quot;Todavía no hay posición&quot;) }; return }</span>
+<span class="fc" id="L102">        _state.update { it.copy(doors = it.doors + DoorMark(clean, p.x, p.y), error = null) }</span>
+<span class="fc" id="L103">    }</span>
+
+<span class="fc" id="L105">    fun start(source: OdometrySource, heading: Flow&lt;Double&gt;? = null) {</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (_state.value.phase == MeasurePhase.MEASURING) return</span>
+<span class="fc" id="L107">        val startDoor = _state.value.startDoor</span>
+<span class="fc" id="L108">        reset()</span>
+<span class="fc" id="L109">        startedNs = nanoClock()</span>
+<span class="fc" id="L110">        _state.update { it.copy(phase = MeasurePhase.MEASURING, sourceKind = source.kind, startDoor = startDoor) }</span>
+<span class="fc" id="L111">        val sampling = viewModelScope.launch {</span>
+<span class="fc" id="L112">            var n = 0</span>
+<span class="fc" id="L113">            var lost = 0</span>
+<span class="fc" id="L114">            source.samples.collect { sample -&gt;</span>
+<span class="fc" id="L115">                val added = odometer.onSample(sample)</span>
                 // Sin seguimiento llegan ~60 muestras/s: solo se publica si cambia el mensaje (o cada 15),
                 // para no copiar el trazo completo en cada frame.
                 // Si cambia el mensaje (p. ej. se recuperó el seguimiento estando quieto) se publica igual,
                 // para no dejar un aviso viejo en pantalla.
-<span class="pc bpc" id="L83" title="1 of 2 branches missed.">                val messageChanged = sample.message != _state.value.message</span>
-<span class="pc bpc" id="L84" title="3 of 4 branches missed.">                val publishLost = sample.position == null &amp;&amp; ++lost % 15 == 0</span>
-<span class="pc bpc" id="L85" title="2 of 8 branches missed.">                if (messageChanged || publishLost || added &amp;&amp; (++n % 3 == 0)) publish(sample.message, odometer.corrected(sample.position))</span>
-<span class="fc" id="L86">            }</span>
-<span class="nc" id="L87">        }</span>
-<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        val headingJob = heading?.let { flow -&gt; viewModelScope.launch { flow.collect { turns.onHeading(it) } } }</span>
-<span class="fc" id="L89">        jobs = listOfNotNull(sampling, headingJob)</span>
-<span class="fc" id="L90">    }</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                val messageChanged = sample.message != _state.value.message</span>
+<span class="pc bpc" id="L121" title="3 of 4 branches missed.">                val publishLost = sample.position == null &amp;&amp; ++lost % 15 == 0</span>
+<span class="pc bpc" id="L122" title="2 of 8 branches missed.">                if (messageChanged || publishLost || added &amp;&amp; (++n % 3 == 0)) publish(sample.message, odometer.corrected(sample.position))</span>
+<span class="fc" id="L123">            }</span>
+<span class="nc" id="L124">        }</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        val headingJob = heading?.let { flow -&gt; viewModelScope.launch { flow.collect { turns.onHeading(it) } } }</span>
+<span class="fc" id="L126">        jobs = listOfNotNull(sampling, headingJob)</span>
+<span class="fc" id="L127">    }</span>
 
-<span class="fc" id="L92">    private fun publish(message: String?, current: Point?) = _state.update {</span>
-<span class="fc" id="L93">        it.copy(</span>
-<span class="fc" id="L94">            message = message,</span>
-<span class="fc" id="L95">            track = odometer.track.toList(),</span>
-<span class="fc bfc" id="L96" title="All 2 branches covered.">            current = current ?: it.current,</span>
-<span class="fc" id="L97">            segmentM = odometer.segmentM,</span>
-<span class="fc" id="L98">            totalM = odometer.totalM,</span>
-<span class="fc" id="L99">            trackingLossS = odometer.trackingLossS,</span>
-<span class="fc bfc" id="L100" title="All 2 branches covered.">            distanceToStartM = startDistance(current ?: it.current),</span>
-<span class="fc bfc" id="L101" title="All 6 branches covered.">            nearStart = (startDistance(current ?: it.current) ?: Double.MAX_VALUE) &lt;= Smoothing.closureTolerance(odometer.totalM) &amp;&amp;</span>
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                odometer.totalM &gt;= 4.0,</span>
-<span class="fc" id="L103">        )</span>
-<span class="fc" id="L104">    }</span>
+<span class="fc" id="L129">    private fun publish(message: String?, current: Point?) = _state.update {</span>
+<span class="fc" id="L130">        it.copy(</span>
+<span class="fc" id="L131">            message = message,</span>
+<span class="fc" id="L132">            track = odometer.track.toList(),</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            current = current ?: it.current,</span>
+<span class="fc" id="L134">            segmentM = odometer.segmentM,</span>
+<span class="fc" id="L135">            totalM = odometer.totalM,</span>
+<span class="fc" id="L136">            trackingLossS = odometer.trackingLossS,</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            distanceToStartM = startDistance(current ?: it.current),</span>
+<span class="fc bfc" id="L138" title="All 6 branches covered.">            nearStart = (startDistance(current ?: it.current) ?: Double.MAX_VALUE) &lt;= Smoothing.closureTolerance(odometer.totalM) &amp;&amp;</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">                odometer.totalM &gt;= 4.0,</span>
+<span class="fc" id="L140">        )</span>
+<span class="fc" id="L141">    }</span>
 
     /** Distancia al punto de inicio (solo después de 4 m, para no avisar al empezar). */
     private fun startDistance(p: Point?): Double? {
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        val start = odometer.track.firstOrNull() ?: return null</span>
-<span class="fc bfc" id="L109" title="All 4 branches covered.">        return if (p == null || odometer.totalM &lt; 4.0) null else com.metrik.app.core.geometry.Geometry.euclidean(start, p)</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        val start = odometer.track.firstOrNull() ?: return null</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        return if (p == null || odometer.totalM &lt; 4.0) null else com.metrik.app.core.geometry.Geometry.euclidean(start, p)</span>
     }
 
     /** Marca la esquina: cierra el muro actual y registra el giro del giroscopio (RF-02, RF-03). */
     fun markCorner() {
-<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (_state.value.phase != MeasurePhase.MEASURING) return</span>
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        val position = odometer.track.lastOrNull() ?: run {</span>
-<span class="nc bnc" id="L116" title="All 2 branches missed.">            _state.update { it.copy(error = &quot;Todavía no hay posición. ${it.message ?: &quot;Mueve el celular despacio para que la cámara reconozca el ambiente&quot;}&quot;) }</span>
-<span class="pc" id="L117">            return</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (_state.value.phase != MeasurePhase.MEASURING) return</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        val position = odometer.track.lastOrNull() ?: run {</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">            _state.update { it.copy(error = &quot;Todavía no hay posición. ${it.message ?: &quot;Mueve el celular despacio para que la cámara reconozca el ambiente&quot;}&quot;) }</span>
+<span class="pc" id="L154">            return</span>
         }
-<span class="fc" id="L119">        val length = odometer.closeSegment()</span>
-<span class="fc" id="L120">        val turn = turns.corner()</span>
-<span class="fc" id="L121">        _state.update {</span>
-<span class="fc" id="L122">            it.copy(</span>
-<span class="fc" id="L123">                corners = it.corners + position,</span>
-<span class="pc bpc" id="L124" title="2 of 4 branches missed.">                walls = it.walls + Wall(length, turn?.first, turn?.second),</span>
-<span class="fc" id="L125">                segmentM = 0.0,</span>
-<span class="fc" id="L126">                error = null,</span>
-<span class="fc" id="L127">            )</span>
+<span class="fc" id="L156">        val length = odometer.closeSegment()</span>
+<span class="fc" id="L157">        val turn = turns.corner()</span>
+<span class="fc" id="L158">        _state.update {</span>
+<span class="fc" id="L159">            it.copy(</span>
+<span class="fc" id="L160">                corners = it.corners + position,</span>
+<span class="pc bpc" id="L161" title="2 of 4 branches missed.">                walls = it.walls + Wall(length, turn?.first, turn?.second),</span>
+<span class="fc" id="L162">                segmentM = 0.0,</span>
+<span class="fc" id="L163">                error = null,</span>
+<span class="fc" id="L164">            )</span>
         }
-<span class="fc" id="L129">    }</span>
+<span class="fc" id="L166">    }</span>
 
     /** Termina el recorrido: suaviza, analiza y propone la escala (RF-04, RF-05, RF-06, RF-10). */
     fun finish() {
-<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (_state.value.phase != MeasurePhase.MEASURING) return</span>
-<span class="fc" id="L134">        jobs.forEach { it.cancel() }</span>
-<span class="fc" id="L135">        val durationS = (nanoClock() - startedNs) / 1e9</span>
-<span class="fc" id="L136">        publish(null, null)</span>
-<span class="fc" id="L137">        val track = odometer.track.toList()</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (_state.value.phase != MeasurePhase.MEASURING) return</span>
+<span class="fc" id="L171">        jobs.forEach { it.cancel() }</span>
+<span class="fc" id="L172">        val durationS = (nanoClock() - startedNs) / 1e9</span>
+<span class="fc" id="L173">        publish(null, null)</span>
+<span class="fc" id="L174">        val track = odometer.track.toList()</span>
         // El recorrido empieza en una esquina: el punto inicial también es esquina
-<span class="fc" id="L139">        val corners = listOfNotNull(track.firstOrNull()) + _state.value.corners</span>
+<span class="fc" id="L176">        val corners = listOfNotNull(track.firstOrNull()) + _state.value.corners</span>
         // Por pasos el trazo es disperso (un punto por paso): se usan las esquinas marcadas,
         // que con mediciones reales dieron el mejor resultado (docs/05 §8). ARCore usa el trazo.
-<span class="pc bpc" id="L142" title="1 of 4 branches missed.">        val useCorners = _state.value.sourceKind == &quot;steps&quot; &amp;&amp; corners.size &gt;= 4</span>
-<span class="fc" id="L143">        val result = runCatching {</span>
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">            if (useCorners) Smoothing.smoothTrack(emptyList(), corners = corners) else Smoothing.smoothTrack(track)</span>
-<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        }.recoverCatching { if (corners.size &gt;= 4) Smoothing.smoothTrack(emptyList(), corners = corners) else throw it }</span>
-<span class="fc bfc" id="L146" title="All 2 branches covered.">        result.onSuccess { r -&gt;</span>
-<span class="fc" id="L147">            val analysis = Geometry.analyze(r.vertices)</span>
-<span class="fc" id="L148">            val scale = Scale.suggestFor(analysis.vertices)</span>
-<span class="fc" id="L149">            captured = LocalSurvey(</span>
-<span class="fc" id="L150">                projectId = projectId,</span>
-<span class="fc" id="L151">                name = &quot;&quot;,</span>
-<span class="fc" id="L152">                mode = SurveyMode.INTERIOR,</span>
-<span class="fc" id="L153">                points = track,</span>
-<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                corners = if (useCorners) corners else null,</span>
-<span class="fc" id="L155">                capture = CaptureInfo(_state.value.sourceKind, odometer.trackingLossS, durationS),</span>
-<span class="fc" id="L156">                vertices = analysis.vertices,</span>
-<span class="fc" id="L157">                areaM2 = analysis.areaM2,</span>
-<span class="fc" id="L158">                perimeterM = analysis.perimeterM,</span>
-<span class="fc" id="L159">                scaleDenominator = scale,</span>
-<span class="fc" id="L160">                closed = r.closed,</span>
+<span class="pc bpc" id="L179" title="1 of 4 branches missed.">        val useCorners = _state.value.sourceKind == &quot;steps&quot; &amp;&amp; corners.size &gt;= 4</span>
+<span class="fc" id="L180">        val result = runCatching {</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            if (useCorners) Smoothing.smoothTrack(emptyList(), corners = corners) else Smoothing.smoothTrack(track)</span>
+<span class="pc bpc" id="L182" title="1 of 4 branches missed.">        }.recoverCatching { if (corners.size &gt;= 4) Smoothing.smoothTrack(emptyList(), corners = corners) else throw it }</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        result.onSuccess { r -&gt;</span>
+<span class="fc" id="L184">            val analysis = Geometry.analyze(r.vertices)</span>
+<span class="fc" id="L185">            val scale = Scale.suggestFor(analysis.vertices)</span>
+<span class="fc" id="L186">            captured = LocalSurvey(</span>
+<span class="fc" id="L187">                projectId = projectId,</span>
+<span class="fc" id="L188">                name = &quot;&quot;,</span>
+<span class="fc" id="L189">                mode = SurveyMode.INTERIOR,</span>
+<span class="fc" id="L190">                points = track,</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">                corners = if (useCorners) corners else null,</span>
+<span class="fc" id="L192">                capture = CaptureInfo(</span>
+<span class="fc" id="L193">                    _state.value.sourceKind, odometer.trackingLossS, durationS,</span>
+<span class="fc" id="L194">                    doors = _state.value.doors, startDoor = _state.value.startDoor,</span>
+                ),
+<span class="fc" id="L196">                vertices = analysis.vertices,</span>
+<span class="fc" id="L197">                areaM2 = analysis.areaM2,</span>
+<span class="fc" id="L198">                perimeterM = analysis.perimeterM,</span>
+<span class="fc" id="L199">                scaleDenominator = scale,</span>
+<span class="fc" id="L200">                closed = r.closed,</span>
             )
-<span class="fc" id="L162">            _state.update {</span>
-<span class="fc" id="L163">                it.copy(</span>
-<span class="fc" id="L164">                    phase = MeasurePhase.FINISHED, polygon = analysis.vertices, analysis = analysis,</span>
-<span class="fc" id="L165">                    closed = r.closed, closureErrorM = r.closureErrorM, scaleDenominator = scale, message = null,</span>
-<span class="pc bpc" id="L166" title="1 of 2 branches missed.">                    error = if (!analysis.isSimple) &quot;El plano se cruza consigo mismo: repite el tramo (EX-06)&quot; else null,</span>
-<span class="fc" id="L167">                )</span>
+<span class="fc" id="L202">            _state.update {</span>
+<span class="fc" id="L203">                it.copy(</span>
+<span class="fc" id="L204">                    phase = MeasurePhase.FINISHED, polygon = analysis.vertices, analysis = analysis,</span>
+<span class="fc" id="L205">                    closed = r.closed, closureErrorM = r.closureErrorM, scaleDenominator = scale, message = null,</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">                    error = if (!analysis.isSimple) &quot;El plano se cruza consigo mismo: repite el tramo (EX-06)&quot; else null,</span>
+<span class="fc" id="L207">                )</span>
             }
-<span class="fc bfc" id="L169" title="All 2 branches covered.">        }.onFailure { t -&gt;</span>
-<span class="pc bpc" id="L170" title="3 of 6 branches missed.">            val msg = (t as? GeometryException)?.message ?: &quot;No se pudo calcular el plano&quot;</span>
-<span class="fc" id="L171">            _state.update { it.copy(phase = MeasurePhase.FINISHED, error = &quot;$msg. Recorre al menos 3 paredes.&quot;) }</span>
-<span class="fc" id="L172">        }</span>
-<span class="fc" id="L173">    }</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        }.onFailure { t -&gt;</span>
+<span class="pc bpc" id="L210" title="3 of 6 branches missed.">            val msg = (t as? GeometryException)?.message ?: &quot;No se pudo calcular el plano&quot;</span>
+<span class="fc" id="L211">            _state.update { it.copy(phase = MeasurePhase.FINISHED, error = &quot;$msg. Recorre al menos 3 paredes.&quot;) }</span>
+<span class="fc" id="L212">        }</span>
+<span class="fc" id="L213">    }</span>
 
     fun save(name: String) {
-<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        val survey = captured ?: return</span>
-<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        if (name.isBlank()) { _state.update { it.copy(error = &quot;Ponle un nombre al ambiente&quot;) }; return }</span>
-<span class="fc" id="L178">        viewModelScope.launch {</span>
-<span class="fc" id="L179">            val id = surveys.saveLocal(survey.copy(name = name.trim()))</span>
-<span class="fc" id="L180">            _state.update { it.copy(savedLocalId = id, error = null) }</span>
-<span class="fc" id="L181">        }</span>
-<span class="fc" id="L182">    }</span>
+<span class="pc bpc" id="L216" title="1 of 2 branches missed.">        val survey = captured ?: return</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (name.isBlank()) { _state.update { it.copy(error = &quot;Ponle un nombre al ambiente&quot;) }; return }</span>
+<span class="fc" id="L218">        viewModelScope.launch {</span>
+<span class="fc" id="L219">            val id = surveys.saveLocal(survey.copy(name = name.trim()))</span>
+<span class="fc" id="L220">            _state.update { it.copy(savedLocalId = id, error = null) }</span>
+<span class="fc" id="L221">        }</span>
+<span class="fc" id="L222">    }</span>
 
     fun reset() {
-<span class="pc" id="L185">        jobs.forEach { it.cancel() }</span>
-<span class="fc" id="L186">        jobs = emptyList()</span>
-<span class="fc" id="L187">        odometer.reset()</span>
-<span class="fc" id="L188">        turns.reset()</span>
-<span class="fc" id="L189">        captured = null</span>
-<span class="fc" id="L190">        _state.value = MeasureUiState()</span>
-<span class="fc" id="L191">    }</span>
+<span class="pc" id="L225">        jobs.forEach { it.cancel() }</span>
+<span class="fc" id="L226">        jobs = emptyList()</span>
+<span class="fc" id="L227">        odometer.reset()</span>
+<span class="fc" id="L228">        turns.reset()</span>
+<span class="fc" id="L229">        captured = null</span>
+<span class="fc" id="L230">        _state.value = MeasureUiState(availableDoors = _state.value.availableDoors)</span>
+<span class="fc" id="L231">    }</span>
 
-<span class="nc" id="L193">    override fun onCleared() { jobs.forEach { it.cancel() } }</span>
+<span class="nc" id="L233">    override fun onCleared() { jobs.forEach { it.cancel() } }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

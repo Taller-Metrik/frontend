@@ -1,0 +1,19 @@
+ID:                 FU-138
+Nombre:             El mismo ambiente no sale de cabeza según la esquina de partida
+Tipo:               Unitaria (frontend)
+Requisito:          RF-04, RNF (usabilidad)
+Archivo:            com.metrik.app.ui.components.PlanFrameTest :: mismoAmbienteNoSaleDeCabeza
+Objetivo:           Verificar que un ambiente en L medido empezando en esquinas distintas (que dejan
+                    el recorrido girado 180° o 90°) se dibuja igual: la parte con más área arriba.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala en L de 3,81 × 2,09 m (la de «sala prueba 1» y «sala prueba 2»), girada
+                    10°, 190°, 100° y 280°, empezando en distintas esquinas
+Resultado esperado: Las cuatro mediciones dan la misma figura en pantalla (mismas coordenadas ± 1
+                    mm) con la franja ancha arriba
+Resultado obtenido: figura con 10°: [0.000,1.230, 0.000,2.090, 2.640,0.000, 2.640,1.230,
+                    3.810,0.000, 3.810,2.090]; distintas entre sí: 0; vértices en la mitad de
+                    arriba: 4 de 6
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:15:09
+Captura:            FU-138_el_mismo_ambiente_no_sale_de_cabeza_segun_la_esquina_de_part.png

@@ -1,0 +1,16 @@
+ID:                 FI-14
+Nombre:             Unión por puerta en el JSON del plano de vivienda
+Tipo:               Integración (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: unionPorPuerta
+Objetivo:           Verificar que una unión por puerta envía a_point y b_point y no envía los
+                    números de muro.
+Precondiciones:     Ninguna.
+Datos de entrada:   Unión Pasillo (41) ↔ Sala (42) con puertas (2; 1,2) y (2; 0)
+Resultado esperado: JSON con a_point [2.0,1.2] y b_point [2.0,0.0], sin a_wall ni b_wall
+Resultado obtenido: {"rooms":[41,42],"joins":[{"a_survey":41,"b_survey":42,"thickness_m":0.15,"a_poi
+                    nt":[2.0,1.2],"b_point":[2.0,0.0]}],"scale_denominator":100}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:02:43
+Captura:            FI-14_union_por_puerta_en_el_json_del_plano_de_vivienda.png

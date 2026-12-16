@@ -1,0 +1,14 @@
+ID:                 FI-11
+Nombre:             Descarga del informe técnico en PDF
+Tipo:               Integración (frontend)
+Requisito:          RF-28 (CU-10)
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: informeTecnicoPdf
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /surveys/55/report.pdf simulado
+Resultado esperado: Ruta /api/v1/surveys/55/report.pdf y bytes del PDF recibidos completos
+Resultado obtenido: /api/v1/surveys/55/report.pdf → 24 bytes
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:02:06
+Captura:            FI-11_descarga_del_informe_tecnico_en_pdf.png

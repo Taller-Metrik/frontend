@@ -1,0 +1,16 @@
+ID:                 FU-133
+Nombre:             Plano y recorrido con distinto número de esquinas
+Tipo:               Unitaria (frontend)
+Requisito:          RF-13
+Archivo:            com.metrik.app.feature.DxfPlanTest :: distintoNumeroDeEsquinas
+Objetivo:           Verificar que, si no coinciden las esquinas, igual se comparan área y perímetro
+                    y se dibujan anclados.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano 10 × 5 m (4 esquinas); recorrido de 5 esquinas (una a mitad del muro
+                    inferior)
+Resultado esperado: Sin errores por esquina; error de área 0 %; H1 en (0, 0)
+Resultado obtenido: errores=[], área=0.0 %, H1=Point(x=0.0, y=0.0)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:26
+Captura:            FU-133_plano_y_recorrido_con_distinto_numero_de_esquinas.png

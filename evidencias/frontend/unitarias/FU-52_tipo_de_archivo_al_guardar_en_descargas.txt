@@ -1,0 +1,14 @@
+ID:                 FU-52
+Nombre:             Tipo de archivo al guardar en Descargas
+Tipo:               Unitaria (frontend)
+Requisito:          RF-12 / RF-28
+Archivo:            com.metrik.app.feature.ReportExportTest :: tipoDeArchivo
+Objetivo:           Verificar que cada archivo se guarda con su tipo MIME según la extensión.
+Precondiciones:     Ninguna.
+Datos de entrada:   informe.pdf, plano.dxf, diagnostico.csv
+Resultado esperado: application/pdf, application/dxf y text/csv
+Resultado obtenido: [application/pdf, application/dxf, text/csv]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:22:24
+Captura:            FU-52_tipo_de_archivo_al_guardar_en_descargas.png

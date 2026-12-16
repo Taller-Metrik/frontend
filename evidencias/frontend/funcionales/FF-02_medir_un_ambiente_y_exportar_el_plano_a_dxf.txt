@@ -14,5 +14,5 @@ Resultado obtenido: plano de 4 muros guardado y sincronizado; DXF descargado (1 
                     en Descargas/MetriK
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FF-02_medir_un_ambiente_y_exportar_el_plano_a_dxf.png

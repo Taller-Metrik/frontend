@@ -14,5 +14,5 @@ Resultado esperado: Antes (promedio de las 15 primeras): error de la partida > 4
 Resultado obtenido: antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:20:34
+Fecha:              2026-12-16 13:29:30
 Captura:            FU-95_la_partida_no_se_corre_con_el_arranque_del_gps.png

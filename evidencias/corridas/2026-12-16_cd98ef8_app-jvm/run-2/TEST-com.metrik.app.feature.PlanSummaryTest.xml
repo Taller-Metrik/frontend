@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.PlanSummaryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:31.155Z" hostname="XINEFDEV" time="0.009">
+  <properties/>
+  <testcase name="resumenYEscala" classname="com.metrik.app.feature.PlanSummaryTest" time="0.009"/>
+  <system-out><![CDATA[[FU-124] Resumen y escala que se entienden de un vistazo
+  Requisito : RF-06, RF-10
+  Entrada   : Rectángulo 5×4 m; ángulos con 10° de más; escalas 1:20, 1:100 y 1:500
+  Esperado  : Rectángulo ✔; ángulos con 10° de más ✘; 1 cm = 0.20 m, 1.00 m y 5.00 m
+  Obtenido  : rectángulo=true, con 10° de más=false, escalas=[1 cm = 0.20 m, 1 cm = 1.00 m, 1 cm = 5.00 m]
+EVIDENCIA_JSON {"id":"FU-124","nombre":"Resumen y escala que se entienden de un vistazo","requisito":"RF-06, RF-10","objetivo":"Verificar el control de ángulos que se muestra como ✔ o aviso (en vez de comparar números a mano) y la equivalencia «1 cm = X m» que acompaña a cada escala.","precondiciones":"","entrada":"Rectángulo 5×4 m; ángulos con 10° de más; escalas 1:20, 1:100 y 1:500","esperado":"Rectángulo ✔; ángulos con 10° de más ✘; 1 cm = 0.20 m, 1.00 m y 5.00 m","obtenido":"rectángulo=true, con 10° de más=false, escalas=[1 cm = 0.20 m, 1 cm = 1.00 m, 1 cm = 5.00 m]","estado":"APROBADO","clase":"com.metrik.app.feature.PlanSummaryTest","metodo":"resumenYEscala"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

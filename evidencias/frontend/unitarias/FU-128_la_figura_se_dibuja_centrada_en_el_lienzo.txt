@@ -1,0 +1,17 @@
+ID:                 FU-128
+Nombre:             La figura se dibuja centrada en el lienzo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-04, RNF (usabilidad)
+Archivo:            com.metrik.app.ui.components.PlanFrameTest :: figuraCentrada
+Objetivo:           Verificar que el plano, una línea recta o el primer punto se dibujan en el
+                    centro del lienzo y no pegados a un costado, y que con el plano listo el trazo
+                    crudo (que deriva) no lo descentra.
+Precondiciones:     Ninguna.
+Datos de entrada:   Lienzo 1000×600 px: ambiente en L con trazo crudo desviado 8 m a la derecha; un
+                    solo punto (inicio de la medición); una pared recta de 4 m
+Resultado esperado: El centro de la figura cae en el centro del lienzo (500, 300) en los tres casos
+Resultado obtenido: plano=(500.0, 300.0), punto=(500.0, 300.0), pared=(500.0, 300.0)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:13:06
+Captura:            FU-128_la_figura_se_dibuja_centrada_en_el_lienzo.png

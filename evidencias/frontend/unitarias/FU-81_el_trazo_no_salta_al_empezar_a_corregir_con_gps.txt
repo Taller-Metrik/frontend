@@ -16,5 +16,5 @@ Resultado obtenido: salto máx=1.05 m, punto 6 máx=0.16 m, error final máx=0.0
                     máx=8.0 %
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:19:44
+Fecha:              2026-12-16 13:27:39
 Captura:            FU-81_el_trazo_no_salta_al_empezar_a_corregir_con_gps.png

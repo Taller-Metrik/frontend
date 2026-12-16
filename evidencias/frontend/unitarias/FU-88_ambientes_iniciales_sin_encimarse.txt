@@ -1,0 +1,15 @@
+ID:                 FU-88
+Nombre:             Ambientes iniciales sin encimarse
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseLayoutTest :: posicionesIniciales
+Objetivo:           Verificar que, al elegir los ambientes, el panel los muestra uno al lado del
+                    otro sin superponerse.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 4×3, pasadizo 1×4 y cocina 2×3 (cada uno con su propio origen en 0;0)
+Resultado esperado: Ningún par de ambientes se toca (separados ≥ 0,5 m)
+Resultado obtenido: separaciones=[1.00, 1.00] m, áreas=[12.0, 4.0, 6.0]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:28:34
+Captura:            FU-88_ambientes_iniciales_sin_encimarse.png

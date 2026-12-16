@@ -1,0 +1,15 @@
+ID:                 FU-119
+Nombre:             Plano importado con su propio modo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11 (CU-05)
+Archivo:            com.metrik.app.feature.ModosYReferenciasTest :: planoImportado
+Objetivo:           Verificar que la app conoce el modo «imported» del backend y no lo describe como
+                    interior ni como GPS.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido con modo de API «imported»
+Resultado esperado: Modo IMPORTED y algoritmos de plano importado (sin odómetro ni GPS)
+Resultado obtenido: modo=imported, algoritmos=[Plano importado, Área y perímetro, Margen de error]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:10:18
+Captura:            FU-119_plano_importado_con_su_propio_modo.png

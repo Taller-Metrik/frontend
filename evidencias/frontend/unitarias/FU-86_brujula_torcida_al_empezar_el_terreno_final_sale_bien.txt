@@ -14,5 +14,5 @@ Resultado esperado: 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, fi
 Resultado obtenido: errores=[0.0, 0.6, 1.3, 1.0], área=5929.2, cerrada=true, error=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:20:26
+Fecha:              2026-12-16 13:28:18
 Captura:            FU-86_brujula_torcida_al_empezar_el_terreno_final_sale_bien.png

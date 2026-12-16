@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.ScaledMapTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:31.183Z" hostname="XINEFDEV" time="0.005">
+  <properties/>
+  <testcase name="linderosYEquivalencia" classname="com.metrik.app.feature.ScaledMapTest" time="0.004"/>
+  <system-out><![CDATA[[FU-125] Linderos y escala del plano de referencia en datos
+  Requisito : RF-10
+  Entrada   : Terreno 10 × 5 m (H1 a H4); escala 1:500
+  Esperado  : H1→H2 10 m = 2,0 cm; H2→H3 5 m = 1,0 cm; H4→H1 cierra en H1; 1 cm = 5.00 m
+  Obtenido  : linderos=[Lindero(from=0, to=1, lengthM=10.0, paperCm=2.0), Lindero(from=1, to=2, lengthM=5.0, paperCm=1.0), Lindero(from=2, to=3, lengthM=10.0, paperCm=2.0), Lindero(from=3, to=0, lengthM=5.0, paperCm=1.0)], equivalencia=1 cm = 5.00 m
+EVIDENCIA_JSON {"id":"FU-125","nombre":"Linderos y escala del plano de referencia en datos","requisito":"RF-10","objetivo":"Verificar la lista de linderos que se dibuja y se lista (de qué hito a qué hito, largo real y en el plano) y la equivalencia de la escala que acompaña a los chips.","precondiciones":"","entrada":"Terreno 10 × 5 m (H1 a H4); escala 1:500","esperado":"H1→H2 10 m = 2,0 cm; H2→H3 5 m = 1,0 cm; H4→H1 cierra en H1; 1 cm = 5.00 m","obtenido":"linderos=[Lindero(from=0, to=1, lengthM=10.0, paperCm=2.0), Lindero(from=1, to=2, lengthM=5.0, paperCm=1.0), Lindero(from=2, to=3, lengthM=10.0, paperCm=2.0), Lindero(from=3, to=0, lengthM=5.0, paperCm=1.0)], equivalencia=1 cm = 5.00 m","estado":"APROBADO","clase":"com.metrik.app.feature.ScaledMapTest","metodo":"linderosYEquivalencia"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

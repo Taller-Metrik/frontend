@@ -1,0 +1,19 @@
+ID:                 FU-116
+Nombre:             Se guarda el trazo de pantalla y cada etapa antes del suavizado
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08 / RF-18
+Archivo:            com.metrik.app.feature.GpsCornersViewModelTest :: guardaTrazoYEtapas
+Objetivo:           Verificar que, además del plano final, se guarda el trazo tal como se vio al
+                    caminar (antes de limpiar esquinas, ajustar la poligonal y regularizar el
+                    corredor) y el resultado de cada etapa, para medir en cuál nace el error.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 100×60 m a pie con 3 esquinas tocadas; finalizar y guardar
+Resultado esperado: points = trazo mostrado al finalizar (mismo largo, en metros respecto de la
+                    primera lectura enviada); etapas trazo_asentado, esquinas_tocadas (3 + partida),
+                    esquinas_limpias, poligonal (= plano final) y trazo_ajustado
+Resultado obtenido: trazo mostrado=455, guardado=455, etapas={trazo_asentado=455,
+                    esquinas_tocadas=4, esquinas_limpias=4, poligonal=4, trazo_ajustado=455}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:09:44
+Captura:            FU-116_se_guarda_el_trazo_de_pantalla_y_cada_etapa_antes_del_suaviz.png

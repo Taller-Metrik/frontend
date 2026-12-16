@@ -12,5 +12,5 @@ Resultado obtenido: errores=(Correo no válido, Ingresa tu contraseña),
                     llamadas=[login:ana@metrik.pe], success=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:13:45
+Fecha:              2026-12-16 13:16:04
 Captura:            FU-16_validacion_del_formulario_de_login.png

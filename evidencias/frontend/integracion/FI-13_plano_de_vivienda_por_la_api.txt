@@ -1,0 +1,19 @@
+ID:                 FI-13
+Nombre:             Plano de vivienda por la API
+Tipo:               Integración (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: planoVivienda
+Objetivo:           Verificar el JSON del plano de vivienda y la lectura de los ambientes ubicados y
+                    las advertencias.
+Precondiciones:     Ninguna.
+Datos de entrada:   POST /projects/7/floor-plan con 2 ambientes y una unión; respuesta simulada
+Resultado esperado: JSON con rooms, joins[a_survey, a_wall, b_survey, b_wall, thickness_m];
+                    respuesta con vértices, área total y advertencia
+Resultado obtenido: POST /api/v1/projects/7/floor-plan {"rooms":[41,42],"joins":[{"a_survey":41,"a_w
+                    all":1,"b_survey":42,"b_wall":3,"thickness_m":0.15}],"scale_denominator":100} →
+                    ambientes=1, advertencias=[El ambiente «Cocina» está sin unir: no se incluye en
+                    la planta.]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:02:31
+Captura:            FI-13_plano_de_vivienda_por_la_api.png

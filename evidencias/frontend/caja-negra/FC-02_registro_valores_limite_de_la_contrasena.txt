@@ -10,5 +10,5 @@ Resultado esperado: 7 → 'Mínimo 8 caracteres' sin registrar; 8 → registro a
 Resultado obtenido: 7 caracteres → error, llamadas=0; 8 caracteres → registrado=true
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FC-02_registro_valores_limite_de_la_contrasena.png

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.ui.components.PlanFrameTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:53:00.315Z" hostname="XINEFDEV" time="0.008">
+  <properties/>
+  <testcase name="figuraCentrada" classname="com.metrik.app.ui.components.PlanFrameTest" time="0.005"/>
+  <testcase name="mismoAmbienteNoSaleDeCabeza" classname="com.metrik.app.ui.components.PlanFrameTest" time="0.002"/>
+  <testcase name="planoDerecho" classname="com.metrik.app.ui.components.PlanFrameTest" time="0.001"/>
+  <system-out><![CDATA[[FU-128] La figura se dibuja centrada en el lienzo
+  Requisito : RF-04, RNF (usabilidad)
+  Entrada   : Lienzo 1000×600 px: ambiente en L con trazo crudo desviado 8 m a la derecha; un solo punto (inicio de la medición); una pared recta de 4 m
+  Esperado  : El centro de la figura cae en el centro del lienzo (500, 300) en los tres casos
+  Obtenido  : plano=(500.0, 300.0), punto=(500.0, 300.0), pared=(500.0, 300.0)
+EVIDENCIA_JSON {"id":"FU-128","nombre":"La figura se dibuja centrada en el lienzo","requisito":"RF-04, RNF (usabilidad)","objetivo":"Verificar que el plano, una línea recta o el primer punto se dibujan en el centro del lienzo y no pegados a un costado, y que con el plano listo el trazo crudo (que deriva) no lo descentra.","precondiciones":"","entrada":"Lienzo 1000×600 px: ambiente en L con trazo crudo desviado 8 m a la derecha; un solo punto (inicio de la medición); una pared recta de 4 m","esperado":"El centro de la figura cae en el centro del lienzo (500, 300) en los tres casos","obtenido":"plano=(500.0, 300.0), punto=(500.0, 300.0), pared=(500.0, 300.0)","estado":"APROBADO","clase":"com.metrik.app.ui.components.PlanFrameTest","metodo":"figuraCentrada"}
+[FU-138] El mismo ambiente no sale de cabeza según la esquina de partida
+  Requisito : RF-04, RNF (usabilidad)
+  Entrada   : Sala en L de 3,81 × 2,09 m (la de «sala prueba 1» y «sala prueba 2»), girada 10°, 190°, 100° y 280°, empezando en distintas esquinas
+  Esperado  : Las cuatro mediciones dan la misma figura en pantalla (mismas coordenadas ± 1 mm) con la franja ancha arriba
+  Obtenido  : figura con 10°: [0.000,1.230, 0.000,2.090, 2.640,0.000, 2.640,1.230, 3.810,0.000, 3.810,2.090]; distintas entre sí: 0; vértices en la mitad de arriba: 4 de 6
+EVIDENCIA_JSON {"id":"FU-138","nombre":"El mismo ambiente no sale de cabeza según la esquina de partida","requisito":"RF-04, RNF (usabilidad)","objetivo":"Verificar que un ambiente en L medido empezando en esquinas distintas (que dejan el recorrido girado 180° o 90°) se dibuja igual: la parte con más área arriba.","precondiciones":"","entrada":"Sala en L de 3,81 × 2,09 m (la de «sala prueba 1» y «sala prueba 2»), girada 10°, 190°, 100° y 280°, empezando en distintas esquinas","esperado":"Las cuatro mediciones dan la misma figura en pantalla (mismas coordenadas ± 1 mm) con la franja ancha arriba","obtenido":"figura con 10°: [0.000,1.230, 0.000,2.090, 2.640,0.000, 2.640,1.230, 3.810,0.000, 3.810,2.090]; distintas entre sí: 0; vértices en la mitad de arriba: 4 de 6","estado":"APROBADO","clase":"com.metrik.app.ui.components.PlanFrameTest","metodo":"mismoAmbienteNoSaleDeCabeza"}
+[FU-137] El plano interior se dibuja derecho y siempre igual
+  Requisito : RF-04, RNF (usabilidad)
+  Entrada   : Habitación de 3,72 × 0,91 m medida dos veces: girada 14° y girada 83°; ambiente en L girado 20°
+  Esperado  : Muros a 0° o 90° (± 0,01°); ambas mediciones de la habitación dan el mismo ancho y alto en pantalla (3,72 × 0,91 m) y el centro de la figura queda en el centro del lienzo
+  Obtenido  : medición girada 14°: 3.72 × 0.91 m; girada 83°: 3.72 × 0.91 m; desvío máximo de un muro: 0.0000°; centro=(500, 300)
+EVIDENCIA_JSON {"id":"FU-137","nombre":"El plano interior se dibuja derecho y siempre igual","requisito":"RF-04, RNF (usabilidad)","objetivo":"Verificar que un ambiente interior se dibuja con los muros horizontales y verticales y con el lado más largo acostado, sin importar hacia dónde se empezó a caminar (ejes de ARCore o de los pasos).","precondiciones":"","entrada":"Habitación de 3,72 × 0,91 m medida dos veces: girada 14° y girada 83°; ambiente en L girado 20°","esperado":"Muros a 0° o 90° (± 0,01°); ambas mediciones de la habitación dan el mismo ancho y alto en pantalla (3,72 × 0,91 m) y el centro de la figura queda en el centro del lienzo","obtenido":"medición girada 14°: 3.72 × 0.91 m; girada 83°: 3.72 × 0.91 m; desvío máximo de un muro: 0.0000°; centro=(500, 300)","estado":"APROBADO","clase":"com.metrik.app.ui.components.PlanFrameTest","metodo":"planoDerecho"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

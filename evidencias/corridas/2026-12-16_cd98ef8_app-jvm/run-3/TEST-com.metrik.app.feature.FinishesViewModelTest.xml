@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.FinishesViewModelTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:52:32.446Z" hostname="XINEFDEV" time="0.07">
+  <properties/>
+  <testcase name="presupuestoDesactualizado" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.025"/>
+  <testcase name="calcularAcabados" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.016"/>
+  <testcase name="soloInsumosDeAcabados" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.004"/>
+  <testcase name="vanoInvalido" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.005"/>
+  <testcase name="gastosDeContratista" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.01"/>
+  <testcase name="precioPropio" classname="com.metrik.app.feature.FinishesViewModelTest" time="0.01"/>
+  <system-out><![CDATA[[FU-60] Presupuesto de acabados desactualizado
+  Requisito : RF-22 / RF-23
+  Entrada   : Metrado calculado; luego altura '2,70'; recalculado; luego precio propio del cemento '28'
+  Esperado  : El resultado queda vacío después de cada cambio
+  Obtenido  : resultado tras altura=null, tras precio=null
+EVIDENCIA_JSON {"id":"FU-60","nombre":"Presupuesto de acabados desactualizado","requisito":"RF-22 / RF-23","objetivo":"Verificar que el metrado y el presupuesto anteriores se borran al cambiar la altura, la mano de obra o un precio del catálogo, porque ya no corresponden.","precondiciones":"","entrada":"Metrado calculado; luego altura '2,70'; recalculado; luego precio propio del cemento '28'","esperado":"El resultado queda vacío después de cada cambio","obtenido":"resultado tras altura=null, tras precio=null","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"presupuestoDesactualizado"}
+[FU-56] Calcular el metrado de acabados desde la app
+  Requisito : RF-22 (CU-07)
+  Entrada   : Altura '2,60'; puerta 0,90×2,10 en el muro 1
+  Esperado  : Petición con height_m=2.6, 1 vano tipo door y sin labor_prices; resultado mostrado
+  Obtenido  : body=FinishesInDto(heightM=2.6, openings=[OpeningDto(wall=0, kind=door, widthM=0.9, heightM=2.1)], useCatalog=true, overheadPct=0.0, profitPct=0.0), error=null
+EVIDENCIA_JSON {"id":"FU-56","nombre":"Calcular el metrado de acabados desde la app","requisito":"RF-22 (CU-07)","objetivo":"Verificar que la pantalla sincroniza el ambiente y envía altura y vanos; el presupuesto es solo de materiales, así que no se envían precios de mano de obra.","precondiciones":"","entrada":"Altura '2,60'; puerta 0,90×2,10 en el muro 1","esperado":"Petición con height_m=2.6, 1 vano tipo door y sin labor_prices; resultado mostrado","obtenido":"body=FinishesInDto(heightM=2.6, openings=[OpeningDto(wall=0, kind=door, widthM=0.9, heightM=2.1)], useCatalog=true, overheadPct=0.0, profitPct=0.0), error=null","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"calcularAcabados"}
+[FU-94] Acabados interiores sin materiales del cerco
+  Requisito : RF-23 (CU-07)
+  Entrada   : Catálogo de la tienda con cemento, porcelanato, pintura, madera pino, alambre de púas, grapas, piedra chancada, arena gruesa, ladrillo King Kong y fierro 3/8"
+  Esperado  : Se listan cemento, porcelanato y pintura; ninguno del cerco
+  Obtenido  : listados=[cement_bag, porcelain_box, paint_gallon]
+EVIDENCIA_JSON {"id":"FU-94","nombre":"Acabados interiores sin materiales del cerco","requisito":"RF-23 (CU-07)","objetivo":"Verificar que la pantalla de acabados (medición interior) solo lista los precios de los insumos de acabados, no los del cerco perimétrico (madera, alambre de púas, grapas, piedra, ladrillo, fierro), que son de la medición exterior con GPS.","precondiciones":"","entrada":"Catálogo de la tienda con cemento, porcelanato, pintura, madera pino, alambre de púas, grapas, piedra chancada, arena gruesa, ladrillo King Kong y fierro 3/8\"","esperado":"Se listan cemento, porcelanato y pintura; ninguno del cerco","obtenido":"listados=[cement_bag, porcelain_box, paint_gallon]","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"soloInsumosDeAcabados"}
+[FU-57] Vano inválido en acabados
+  Requisito : RF-22 / EX-08
+  Entrada   : Ventana con alto vacío; luego altura '1'
+  Esperado  : Mensaje de error y 0 peticiones
+  Obtenido  : errores=(El alto del vano 1 debe ser un número mayor que 0, La altura debe estar entre 1,8 y 6 m), peticiones=0
+EVIDENCIA_JSON {"id":"FU-57","nombre":"Vano inválido en acabados","requisito":"RF-22 / EX-08","objetivo":"Verificar que la pantalla no llama al servidor si el vano o la altura no son números válidos.","precondiciones":"","entrada":"Ventana con alto vacío; luego altura '1'","esperado":"Mensaje de error y 0 peticiones","obtenido":"errores=(El alto del vano 1 debe ser un número mayor que 0, La altura debe estar entre 1,8 y 6 m), peticiones=0","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"vanoInvalido"}
+[FU-121] Gastos de contratista en acabados solo si se contrata
+  Requisito : RF-24 (CU-07)
+  Entrada   : Calcular con los valores por defecto; luego «Contrato a alguien»
+  Esperado  : 1.ª petición: GG 0 %, utilidad 0 %; 2.ª: 10 % y 5 %
+  Obtenido  : 1.ª=(0.0, 0.0), 2.ª=(10.0, 5.0)
+EVIDENCIA_JSON {"id":"FU-121","nombre":"Gastos de contratista en acabados solo si se contrata","requisito":"RF-24 (CU-07)","objetivo":"Verificar que el presupuesto de materiales no lleva gastos generales ni utilidad salvo que se contrate la obra.","precondiciones":"","entrada":"Calcular con los valores por defecto; luego «Contrato a alguien»","esperado":"1.ª petición: GG 0 %, utilidad 0 %; 2.ª: 10 % y 5 %","obtenido":"1.ª=(0.0, 0.0), 2.ª=(10.0, 5.0)","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"gastosDeContratista"}
+[FU-58] Precio propio de un material
+  Requisito : RF-23
+  Entrada   : Catálogo con cemento a S/ 30,90 (Promart); precio propio '28,50'; luego 'Usar precio de tienda'
+  Esperado  : Cemento 28,50 (propio) y luego 30,90 (tienda)
+  Obtenido  : propio=28.5 (user), tienda=30.9 (store)
+EVIDENCIA_JSON {"id":"FU-58","nombre":"Precio propio de un material","requisito":"RF-23","objetivo":"Verificar que el usuario reemplaza el precio de la tienda por el suyo y puede volver al de la tienda.","precondiciones":"","entrada":"Catálogo con cemento a S/ 30,90 (Promart); precio propio '28,50'; luego 'Usar precio de tienda'","esperado":"Cemento 28,50 (propio) y luego 30,90 (tienda)","obtenido":"propio=28.5 (user), tienda=30.9 (store)","estado":"APROBADO","clase":"com.metrik.app.feature.FinishesViewModelTest","metodo":"precioPropio"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

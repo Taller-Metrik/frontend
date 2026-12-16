@@ -1,0 +1,18 @@
+ID:                 FU-90
+Nombre:             Enderezar un ambiente medido en diagonal
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseLayoutTest :: enderezar
+Objetivo:           Verificar que un ambiente medido en diagonal (el recorrido no empieza alineado
+                    al norte) aparece en el panel enderezado: todos sus muros horizontales o
+                    verticales, para que con giros de 90° calce con los demás.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 4×1,8 m girada 52° y un ambiente en L girado −20°
+Resultado esperado: Tras enderezar, cada muro forma 0° o 90° con los ejes (± 0,01°); el área no
+                    cambia
+Resultado obtenido: desvío máx. sala=0.000°, en L=0.000°, girada a mano=22.9° → enderezada=0.000°,
+                    área sala=7.20
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:28:50
+Captura:            FU-90_enderezar_un_ambiente_medido_en_diagonal.png

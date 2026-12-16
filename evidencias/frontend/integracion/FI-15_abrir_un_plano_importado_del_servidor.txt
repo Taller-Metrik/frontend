@@ -1,0 +1,15 @@
+ID:                 FI-15
+Nombre:             Abrir un plano importado del servidor
+Tipo:               Integración (frontend)
+Requisito:          RF-11 (CU-05), RF-17
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: descargaPlanoImportado
+Objetivo:           Verificar que un recorrido «imported» del servidor se guarda en el celular como
+                    plano importado, no como interior.
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /surveys/21 con mode = imported
+Resultado esperado: La copia local tiene modo imported y sus 4 vértices
+Resultado obtenido: modo=imported, vértices=4
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:02:55
+Captura:            FI-15_abrir_un_plano_importado_del_servidor.png

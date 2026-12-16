@@ -1,0 +1,20 @@
+ID:                 FU-62
+Nombre:             Unir ambientes del proyecto desde la app
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: unirAmbientes
+Objetivo:           Verificar que la pantalla lista solo los ambientes interiores, sincroniza los
+                    que faltan y envía los ids remotos con las uniones; luego muestra la planta.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala (sincronizada, id 41), Cocina (solo en el celular) y un terreno GPS; unión
+                    Sala muro 2 ↔ Cocina muro 4, espesor '0,15'
+Resultado esperado: Lista con 2 ambientes; petición rooms=[41, 100], join (41, 1, 100, 3, 0.15);
+                    planta y advertencia mostradas
+Resultado obtenido: listados=[Sala, Cocina], body=FloorPlanInDto(rooms=[41, 100],
+                    joins=[FloorJoinDto(aSurvey=41, aWall=1, bSurvey=100, bWall=3, thicknessM=0.15,
+                    aPoint=null, bPoint=null)], scaleDenominator=100), advertencias=[Muros unidos de
+                    largo distinto], error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:52
+Captura:            FU-62_unir_ambientes_del_proyecto_desde_la_app.png
