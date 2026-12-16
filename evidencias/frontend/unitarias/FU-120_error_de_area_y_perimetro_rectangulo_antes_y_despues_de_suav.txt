@@ -1,0 +1,15 @@
+ID:                 FU-120
+Nombre:             Error de área y perímetro: rectángulo (antes y después de suavizar)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.PoligonosValidacionTest :: rectangulo
+Objetivo:           Medir el error contra el valor exacto antes y después del suavizado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 5×4 m
+Resultado esperado: Se registra el error; la geometría exacta coincide con la fórmula
+Resultado obtenido: Rectángulo 5×4 (exacto 20.000 m², 18.000 m) · |error| medio área: antes 0.115% →
+                    después 0.077% · perímetro: antes 38.943% → después 0.039% · suavizado OK 10/10
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:08
+Captura:            FU-120_error_de_area_y_perimetro_rectangulo_antes_y_despues_de_suav.png

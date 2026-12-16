@@ -1,0 +1,15 @@
+ID:                 FU-15
+Nombre:             Área de un terreno con lecturas GPS
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.sensors.SensorsTest :: gpsArea
+Objetivo:           Verificar el área en el celular a partir de un recorrido GPS de 100×60 m,
+                    descartando lecturas imprecisas.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido cada 2 m (precisión 4 m) + 5 lecturas con precisión 30 m
+Resultado esperado: Área 6000 m² ± 3 %
+Resultado obtenido: área=5899.4 m², perímetro=318.0 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:03
+Captura:            FU-15_area_de_un_terreno_con_lecturas_gps.png

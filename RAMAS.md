@@ -19,9 +19,9 @@ fusiona a `develop` con `--no-ff` (igual que el backend).
 | 5 | `feature/app-sensores-odometro` | `sensors/Odometry.kt`, `sensors/SensorSources.kt`, `sensors/ArCamera.kt`, `sensors/FloorAim.kt`, `sensors/ArDiagnostics.kt`, permiso `HIGH_SAMPLING_RATE_SENSORS` en `AndroidManifest.xml` | FU-10 a FU-13, FU-27 a FU-37 |
 | 6 | `feature/app-recorrido-esbozo` | `ui/components/PlanDrawing.kt`, `feature/measure/*`, ruta de medición | FU-18, FU-19 |
 | 7 | `feature/app-modo-gps` | `gps/Gps.kt`, `feature/gps/GpsFeature.kt`, ruta GPS | FU-14, FU-15, FU-20 |
-| 8 | `feature/app-plano-exportacion` | `data/repository/PlanRepositories.kt` (plano/ML), `feature/plan/*`, ruta del plano | FU-21, FI-05, FC-05, FE-02 |
-| 9 | `feature/app-validacion` | `ValidationRepository`, `feature/validation/ValidationFeature.kt`, ruta de validación | FU-22, FI-06, FC-03, FE-03 |
-| 10 | `feature/app-evidencias-pruebas` | `scripts/generar_evidencias_android.py`, `androidTest/testing/FakeBackend.kt`, `androidTest/e2e/EndToEndTest.kt` (FE-01), `evidencias/frontend/` | FE-01 + evidencias de todas |
+| 8 | `feature/app-plano-exportacion` | `data/repository/PlanRepositories.kt` (plano/ML), `feature/plan/*`, ruta del plano | FU-21, FI-05, FC-05, FF-02 |
+| 9 | `feature/app-validacion` | `ValidationRepository`, `feature/validation/ValidationFeature.kt`, ruta de validación | FU-22, FI-06, FC-03, FF-03 |
+| 10 | `feature/app-evidencias-pruebas` | `scripts/generar_evidencias_android.py`, `androidTest/testing/FakeBackend.kt`, `androidTest/functional/FlujoFuncionalTest.kt` (FF-01), `evidencias/frontend/` | FF-01 + evidencias de todas |
 
 ## Comandos (cuando llegue la cuenta del front)
 

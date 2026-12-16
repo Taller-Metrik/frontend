@@ -1,0 +1,18 @@
+ID:                 FU-84
+Nombre:             Una lectura GPS vieja al empezar no entra al recorrido
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.feature.GpsArranqueViewModelTest :: lecturaViejaDescartada
+Objetivo:           Verificar que una lectura con hora anterior a la partida (ubicación guardada o
+                    atrasada) se descarta y no mueve el comienzo del recorrido.
+Precondiciones:     Ninguna.
+Datos de entrada:   En bicicleta (solo GPS): precisión con lecturas en t = 0..2 s; al grabar llega
+                    una lectura de t = 1,5 s a 40 m y luego una nueva de t = 3 s a 8 m
+Resultado esperado: La lectura vieja se descarta (descartadas = 1) y el recorrido queda con la
+                    partida y la lectura nueva
+Resultado obtenido: lecturas en el recorrido=2, descartadas=1, último
+                    punto=Point(x=7.999999999874721, y=0.0)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:48
+Captura:            FU-84_una_lectura_gps_vieja_al_empezar_no_entra_al_recorrido.png

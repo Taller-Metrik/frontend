@@ -1,0 +1,14 @@
+ID:                 FU-45
+Nombre:             Incertidumbre del área de un cuadrado
+Tipo:               Unitaria (frontend)
+Requisito:          RF-21
+Archivo:            com.metrik.app.gps.GpsPrecisionTest :: incertidumbreCuadrado
+Objetivo:           Verificar σ_A² = ¼ Σ σᵢ² dᵢ² en el celular con el caso cerrado σ_A = √2·σ·L.
+Precondiciones:     Ninguna.
+Datos de entrada:   Cuadrado de 100 m de lado, σ = 1 m por vértice, k = 2
+Resultado esperado: U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,66 m
+Resultado obtenido: U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:20
+Captura:            FU-45_incertidumbre_del_area_de_un_cuadrado.png

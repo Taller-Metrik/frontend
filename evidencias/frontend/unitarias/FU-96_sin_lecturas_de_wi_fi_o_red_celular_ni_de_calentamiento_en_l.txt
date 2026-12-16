@@ -1,0 +1,18 @@
+ID:                 FU-96
+Nombre:             Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-20
+Archivo:            com.metrik.app.gps.GpsArranqueGateTest :: calentamientoYSinSatelites
+Objetivo:           Verificar que las lecturas de los primeros 5 s y las que no traen datos de
+                    satélites (Wi-Fi o red celular) no cuentan para la partida, salvo que se agote
+                    el tope de 60 s.
+Precondiciones:     Ninguna.
+Datos de entrada:   A) lecturas buenas en t = 0..4 s; B) lecturas sin satélites en t = 5..30 s; C)
+                    las mismas hasta t = 61 s
+Resultado esperado: A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) al llegar a 60 s
+                    cuentan y queda «sin estabilizar»
+Resultado obtenido: A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:27:17
+Captura:            FU-96_sin_lecturas_de_wi_fi_o_red_celular_ni_de_calentamiento_en_l.png

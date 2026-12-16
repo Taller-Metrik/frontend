@@ -1,0 +1,15 @@
+ID:                 FI-26
+Nombre:             Calibración: se envía el tipo y los parámetros
+Tipo:               Integración (frontend)
+Requisito:          RF-05
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: calibracion
+Objetivo:           Verificar el cuerpo de POST /calibrations.
+Precondiciones:     Ninguna.
+Datos de entrada:   save('step_length', {longitud_paso_m: 0.72})
+Resultado esperado: POST /calibrations con kind 'step_length' y params con longitud_paso_m 0.72
+Resultado obtenido: POST /api/v1/calibrations
+                    {"kind":"step_length","params":{"longitud_paso_m":0.72}}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:44
+Captura:            FI-26_calibracion_se_envia_el_tipo_y_los_parametros.png

@@ -1,0 +1,15 @@
+ID:                 FU-36
+Nombre:             Piso estimado en superficies sin textura
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: pisoEstimado
+Objetivo:           Verificar que sin plano ni puntos se puede estimar el piso por la altura del
+                    celular y que los datos reales lo reemplazan.
+Precondiciones:     Ninguna.
+Datos de entrada:   Celular en y=0, sin datos → estimar; luego 100 puntos reales en y=−1,45
+Resultado esperado: Estimado −1,30 m (origen 'estimado'); luego −1,45 m (origen 'puntos')
+Resultado obtenido: estimado=-1.3 (estimado), real=-1.455 (puntos)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:21
+Captura:            FU-36_piso_estimado_en_superficies_sin_textura.png

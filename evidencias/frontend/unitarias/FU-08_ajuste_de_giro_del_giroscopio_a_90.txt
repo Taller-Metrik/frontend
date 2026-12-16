@@ -1,0 +1,14 @@
+ID:                 FU-08
+Nombre:             Ajuste de giro del giroscopio a 90°
+Tipo:               Unitaria (frontend)
+Requisito:          RF-02
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: ajusteGiro
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   87°, 93.5°, -88°, 178°, 60° con tolerancia 15°
+Resultado esperado: 90°, 90°, -90°, 180°, 60°
+Resultado obtenido: [90.0, 90.0, -90.0, 180.0, 60.0]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:17:19
+Captura:            FU-08_ajuste_de_giro_del_giroscopio_a_90.png

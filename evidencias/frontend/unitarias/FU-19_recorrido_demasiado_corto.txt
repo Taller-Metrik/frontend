@@ -1,0 +1,15 @@
+ID:                 FU-19
+Nombre:             Recorrido demasiado corto
+Tipo:               Unitaria (frontend)
+Requisito:          EX-05
+Archivo:            com.metrik.app.feature.ViewModelsTest :: recorridoCorto
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Finalizar sin haber recorrido
+Resultado esperado: Fase FINISHED con mensaje de error y sin plano
+Resultado obtenido: error='El recorrido necesita al menos 3 puntos distintos. Recorre al menos 3
+                    paredes.', polígono=0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:31
+Captura:            FU-19_recorrido_demasiado_corto.png

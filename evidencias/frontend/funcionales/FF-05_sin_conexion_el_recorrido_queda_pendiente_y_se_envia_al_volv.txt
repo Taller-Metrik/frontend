@@ -1,0 +1,19 @@
+ID:                 FF-05
+Nombre:             Sin conexión: el recorrido queda pendiente y se envía al volver la red
+Tipo:               Funcional (frontend)
+Requisito:          RF-17
+Archivo:            com.metrik.app.functional.FlujoUsuarioTest :: sinConexionYReintento
+Objetivo:           Verificar el trabajo sin conexión: guardar localmente, fallar al sincronizar sin
+                    red con mensaje claro y sincronizar después.
+Precondiciones:     Ninguna.
+Datos de entrada:   saveLocal; sync con el servidor caído; servidor nuevo en la misma URL;
+                    syncPending()
+Resultado esperado: 1 pendiente tras el fallo con mensaje 'Sin conexión…'; syncPending envía 1; 0
+                    pendientes y remoteId asignado
+Resultado obtenido: fallo='Sin conexión con el servidor. Revisa tu conexión a internet y que el
+                    backend esté encendido'; pendientes sin red=1; reenviados=1; pendientes ahora=0;
+                    remoteId=55
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:23
+Captura:            FF-05_sin_conexion_el_recorrido_queda_pendiente_y_se_envia_al_volv.png

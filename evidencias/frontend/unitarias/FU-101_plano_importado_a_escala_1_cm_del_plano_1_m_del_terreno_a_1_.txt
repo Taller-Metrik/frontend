@@ -1,0 +1,19 @@
+ID:                 FU-101
+Nombre:             Plano importado a escala: 1 cm del plano = 1 m del terreno a 1:100
+Tipo:               Unitaria (frontend)
+Requisito:          RF-10
+Archivo:            com.metrik.app.feature.ScaledMapTest :: escalaDelPlano
+Objetivo:           Verificar que un plano escaneado a escala se lleva a metros con su escala y
+                    hoja, que cada lindero se convierte a centímetros del plano y que los hitos
+                    medidos caen en el píxel correcto de la imagen.
+Precondiciones:     Ninguna.
+Datos de entrada:   Hoja A4 (29,7 cm) escaneada a 2970 px; escalas 1:100 y 1:500; lindero de 12,73
+                    m; hito 10 m al este y 5 m al norte del centro, sin giro y con giro de 90°
+Resultado esperado: 1:100 → 0,01 m/px y 12,73 cm; 1:500 → 0,05 m/px y 2,55 cm; hito en (2500, 500)
+                    px; con 90° en (1000, 0) px
+Resultado obtenido: 1:100 → 0.010 m/px, 12.73 cm; 1:500 → 0.050 m/px, 2.55 cm; hito (2500, 500) px;
+                    girado (1000, 0) px
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:18:06
+Captura:            FU-101_plano_importado_a_escala_1_cm_del_plano_1_m_del_terreno_a_1_.png

@@ -1,0 +1,15 @@
+ID:                 FI-03
+Nombre:             Crear y listar proyectos
+Tipo:               Integración (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: proyectos
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   POST /projects (descripción en blanco) y GET /projects simulados
+Resultado esperado: JSON {"name":"Pabellón A"} (nombre recortado, descripción vacía omitida) y lista
+                    deserializada
+Resultado obtenido: body={"name":"Pabellón A"}, creado=#7, lista=[Pabellón A]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:26
+Captura:            FI-03_crear_y_listar_proyectos.png

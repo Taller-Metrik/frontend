@@ -1,0 +1,15 @@
+ID:                 FU-13
+Nombre:             Detector de pasos del acelerómetro
+Tipo:               Unitaria (frontend)
+Requisito:          EX-03
+Archivo:            com.metrik.app.sensors.SensorsTest :: detectorDePasos
+Objetivo:           Verificar el conteo de pasos con una señal de caminata simulada de 2 pasos/s
+                    durante 10 s.
+Precondiciones:     Ninguna.
+Datos de entrada:   Señal 9.81 + 3·sen(2π·2t) m/s² muestreada a 50 Hz + vibración de 0.2 m/s²
+Resultado esperado: 20 pasos (± 1)
+Resultado obtenido: 20 pasos
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:51
+Captura:            FU-13_detector_de_pasos_del_acelerometro.png

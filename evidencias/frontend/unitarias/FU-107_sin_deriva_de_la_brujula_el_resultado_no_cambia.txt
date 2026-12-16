@@ -1,0 +1,17 @@
+ID:                 FU-107
+Nombre:             Sin deriva de la brújula el resultado no cambia
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-19
+Archivo:            com.metrik.app.gps.GpsCierreRepartoTest :: sinDerivaNoCambia
+Objetivo:           Verificar que estimar la deriva del rumbo no altera una medición sin deriva
+                    (rectángulo o terreno comunes): los vértices quedan donde quedaban antes.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 30 × 20 m por pasos: brújula desviada 5° fija, paso 0,95 del supuesto
+                    y ruido de rumbo de 3° por paso (sin deriva), solo pasos y con GPS (σ 2 m,
+                    anclas en 2 esquinas); 10 semillas
+Resultado esperado: Diferencia máxima con el ajuste anterior < 5 cm por vértice
+Resultado obtenido: diferencia máx. por vértice: solo pasos 0.000 m, con GPS 0.000 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:01
+Captura:            FU-107_sin_deriva_de_la_brujula_el_resultado_no_cambia.png

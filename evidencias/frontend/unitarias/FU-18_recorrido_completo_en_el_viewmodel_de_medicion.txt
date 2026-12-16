@@ -1,0 +1,18 @@
+ID:                 FU-18
+Nombre:             Recorrido completo en el ViewModel de medición
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01 a RF-06
+Archivo:            com.metrik.app.feature.ViewModelsTest :: medicionDemo
+Objetivo:           Verificar iniciar → esquinas → finalizar → guardar con el odómetro de
+                    demostración (aula 5×4 m).
+Precondiciones:     Ninguna.
+Datos de entrada:   SimulatedOdometrySource (solo pruebas) acelerada, esquina en cada vértice,
+                    nombre 'Aula demo'
+Resultado esperado: Plano de 4 muros, área 20 m² ± 2 %, guardado con capture.odometry=steps (fuente
+                    simulada de prueba)
+Resultado obtenido: fase=FINISHED, muros=4, área=19.600 m², escala=1:20, guardado='Aula demo'
+                    odómetro=steps
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:25
+Captura:            FU-18_recorrido_completo_en_el_viewmodel_de_medicion.png

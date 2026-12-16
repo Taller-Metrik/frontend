@@ -1,0 +1,16 @@
+ID:                 FL-02
+Nombre:             Carga: 500 inicios de sesión simultáneos (login + /me)
+Tipo:               Carga (frontend)
+Requisito:          RNF-01
+Archivo:            com.metrik.app.load.CargaApiTest :: iniciosDeSesion
+Objetivo:           Medir fallas y tiempo del flujo de inicio de sesión repetido muchas veces a la
+                    vez.
+Precondiciones:     Ninguna.
+Datos de entrada:   500 × login (POST /auth/login + GET /auth/me), 50 en paralelo, una sesión por
+                    cliente
+Resultado esperado: 0 fallas y 1 000 peticiones recibidas; se registra tiempo y rendimiento
+Resultado obtenido: 500 inicios de sesión, 0 fallaron, 1000 peticiones, 808 ms (618 inicios/s)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:16:15
+Captura:            FL-02_carga_500_inicios_de_sesion_simultaneos_login_me.png

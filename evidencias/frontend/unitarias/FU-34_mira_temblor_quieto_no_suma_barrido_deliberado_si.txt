@@ -1,0 +1,17 @@
+ID:                 FU-34
+Nombre:             Mira: temblor quieto no suma, barrido deliberado sí
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: miraQuietaYBarrido
+Objetivo:           Verificar que, con la persona quieta, el temblor de la mira (±5 cm) no suma y
+                    que llevar la mira 1 m a lo largo de la pared sí suma, como una rueda empujada.
+Precondiciones:     Ninguna.
+Datos de entrada:   Celular fijo; 5 s de mira temblando ±5 cm; la mira avanza 1 m en 2 s; luego
+                    camina 1 m más
+Resultado esperado: 0 m con temblor; ~0,9 m tras el barrido (de a 30 cm); 2,0 m (± 6 cm) al final
+Resultado obtenido: temblor=0.0 m, barrido=0.904138126514911 m, total tras
+                    caminar=2.0041381265149107 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:08
+Captura:            FU-34_mira_temblor_quieto_no_suma_barrido_deliberado_si.png

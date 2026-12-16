@@ -1,0 +1,14 @@
+ID:                 FB-02
+Nombre:             closureTolerance: piso (base), tramo proporcional y techo de 3 m
+Tipo:               Caja blanca (frontend)
+Requisito:          RF-03
+Archivo:            com.metrik.app.whitebox.CajaBlancaGeometriaTest :: closureTolerance
+Objetivo:           Cubrir las tres ramas de minOf(maxOf(base, 5 % del camino), maxOf(base, 3)).
+Precondiciones:     Ninguna.
+Datos de entrada:   Caminos de 10 m, 40 m, 100 m y base 5 m
+Resultado esperado: 1.0 (piso), 2.0 (5 % de 40), 3.0 (techo) y base 5 m domina → 5.0
+Resultado obtenido: 10 m→1.0, 40 m→2.0, 100 m→3.0, 100 m con base 5→5.0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:12:11
+Captura:            FB-02_closuretolerance_piso_base_tramo_proporcional_y_techo_de_3_m.png

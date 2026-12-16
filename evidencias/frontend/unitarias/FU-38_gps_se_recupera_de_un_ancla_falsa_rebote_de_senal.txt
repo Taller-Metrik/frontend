@@ -1,0 +1,17 @@
+ID:                 FU-38
+Nombre:             GPS: se recupera de un ancla falsa (rebote de señal)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.sensors.SensorsTest :: gpsAnclaFalsa
+Objetivo:           Verificar que si la primera lectura aceptada era un rebote, las lecturas buenas
+                    siguientes no quedan bloqueadas como 'salto imposible'.
+Precondiciones:     Ninguna.
+Datos de entrada:   Ancla falsa a 40 m; luego 8 lecturas reales cada 1 s caminando 1,3 m/s desde el
+                    origen (precisión 4 m)
+Resultado esperado: Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3; después solo al
+                    avanzar ≥ 4 m (la precisión)
+Resultado obtenido: primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:33
+Captura:            FU-38_gps_se_recupera_de_un_ancla_falsa_rebote_de_senal.png

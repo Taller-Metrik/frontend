@@ -1,0 +1,17 @@
+ID:                 FU-114
+Nombre:             Deshacer la última esquina
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18
+Archivo:            com.metrik.app.feature.GpsCornerTapTest :: deshacerUltimaEsquina
+Objetivo:           Una esquina marcada por error se quita con «Deshacer» sin empezar de nuevo
+                    (antes no había forma).
+Precondiciones:     Ninguna.
+Datos de entrada:   Esquina 1 en (20, 0), esquina 2 por error en (20, 10), Deshacer, y «Esquina»
+                    otra vez
+Resultado esperado: Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguiente vuelve a marcar
+                    la esquina 2
+Resultado obtenido: antes 2; tras deshacer 1 (1 puntos); de nuevo 2
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:50
+Captura:            FU-114_deshacer_la_ultima_esquina.png

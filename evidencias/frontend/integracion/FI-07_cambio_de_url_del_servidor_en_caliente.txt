@@ -1,0 +1,15 @@
+ID:                 FI-07
+Nombre:             Cambio de URL del servidor en caliente
+Tipo:               Integración (frontend)
+Requisito:          RNF-09
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: cambioDeUrl
+Objetivo:           Verificar que al cambiar la URL en Ajustes las siguientes llamadas van al nuevo
+                    servidor sin reiniciar.
+Precondiciones:     Ninguna.
+Datos de entrada:   Dos servidores simulados; cambiar la URL entre llamadas
+Resultado esperado: Cada llamada llega al servidor configurado en ese momento
+Resultado obtenido: servidor 1: 1 petición(es), servidor 2: 1 petición(es)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:55
+Captura:            FI-07_cambio_de_url_del_servidor_en_caliente.png

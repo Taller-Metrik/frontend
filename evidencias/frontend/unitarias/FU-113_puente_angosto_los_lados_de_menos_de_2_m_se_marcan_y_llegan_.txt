@@ -1,0 +1,23 @@
+ID:                 FU-113
+Nombre:             Puente angosto: los lados de menos de 2 m se marcan y llegan al plano
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18, RF-19
+Archivo:            com.metrik.app.feature.GpsCornerTapTest :: ladosCortosDelPuente
+Objetivo:           El puente del profesor tiene lados de menos de 2 m: antes el toque se descartaba
+                    («Esquina ignorada: estás a menos de 2 m») o se perdía sin aviso porque los 2
+                    primeros pasos tras detenerse en la esquina quedaban retenidos. Ahora tocar
+                    «Esquina» aplica esos pasos, pide confirmar el lado corto y la esquina
+                    confirmada no la borra la limpieza del final.
+Precondiciones:     Ninguna.
+Datos de entrada:   Franja de 20 × 1,4 m a pie, deteniéndose 4 s en cada esquina: esquina 1, 2 pasos
+                    (1,4 m) y dos toques, 20 m y dos toques junto a la partida (a 1,4 m), vuelta a
+                    la partida y Finalizar
+Resultado esperado: Primer toque del lado corto: aviso «Lado corto», sin sumar; el segundo suma. 3
+                    esquinas y plano de 4 vértices con dos lados cortos de 1,4 m ± 0,5 m
+Resultado obtenido: primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una
+                    esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 2; esquinas: 3; plano: 4
+                    vértices, lados [19.68, 1.41, 19.68, 1.41]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:44
+Captura:            FU-113_puente_angosto_los_lados_de_menos_de_2_m_se_marcan_y_llegan_.png

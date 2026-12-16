@@ -1,0 +1,15 @@
+ID:                 FU-29
+Nombre:             Calibración de ARCore antes de medir
+Tipo:               Unitaria (frontend)
+Requisito:          EX-02
+Archivo:            com.metrik.app.sensors.SensorsTest :: compuertaDeCalibracion
+Objetivo:           Verificar que la pose solo se usa tras 1,5 s de seguimiento continuo y que una
+                    pérdida reinicia la espera.
+Precondiciones:     Ninguna.
+Datos de entrada:   Seguimiento en 0, 1.0 y 1.6 s; pérdida en 2 s; seguimiento en 2.5 y 4.1 s
+Resultado esperado: false, false, true, false, false, true
+Resultado obtenido: [false, false, true, false, false, true]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:35
+Captura:            FU-29_calibracion_de_arcore_antes_de_medir.png

@@ -1,0 +1,20 @@
+ID:                 FF-04
+Nombre:             Flujo completo: registro → proyecto → recorrido → DXF → wincha
+Tipo:               Funcional (frontend)
+Requisito:          CU-01 a CU-05
+Archivo:            com.metrik.app.functional.FlujoUsuarioTest :: flujoPrincipal
+Objetivo:           Recorrer el flujo principal de un usuario nuevo y verificar el orden de las
+                    llamadas y que, tras iniciar sesión, todas llevan el token.
+Precondiciones:     Ninguna.
+Datos de entrada:   Usuario nuevo registra cuenta, crea proyecto, guarda y sincroniza un recorrido,
+                    descarga el DXF y envía lecturas de wincha
+Resultado esperado: 8 llamadas en orden; solo las posteriores al login llevan 'Bearer'; recorrido
+                    sincronizado (0 pendientes)
+Resultado obtenido: rutas=[POST /auth/register, POST /auth/login, GET /auth/me, POST /projects, POST
+                    /projects/3/surveys, GET /surveys/55/export/dxf, PUT /surveys/55/references];
+                    con token=[false, false, true, true, true, true, true]; pendientes=0; DXF=6
+                    bytes; cumple wincha=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:14
+Captura:            FF-04_flujo_completo_registro_proyecto_recorrido_dxf_wincha.png

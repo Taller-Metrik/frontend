@@ -1,0 +1,18 @@
+ID:                 FU-98
+Nombre:             El dibujo sigue la caminata aunque el GPS llegue atrasado
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07, RF-08
+Archivo:            com.metrik.app.gps.GpsArranqueGateTest :: dibujoConGpsAtrasado
+Objetivo:           Verificar que cada lectura GPS se compara con donde estaban los pasos cuando se
+                    tomó (no con el último paso) y que el giro y la escala se corrigen sin saltos
+                    desde la primera lectura.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m);
+                    GPS σ 1,5 m cada 2 pasos con 1 s de atraso; 10 semillas
+Resultado esperado: Con la hora del fix el error medio de la posición dibujada es menor que sin
+                    ella; salto por lectura < 1,5 m
+Resultado obtenido: error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:27:31
+Captura:            FU-98_el_dibujo_sigue_la_caminata_aunque_el_gps_llegue_atrasado.png

@@ -1,0 +1,18 @@
+ID:                 FU-85
+Nombre:             La partida queda fija mientras se recorre
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08 / RF-19
+Archivo:            com.metrik.app.gps.GpsInicioTest :: partidaFija
+Objetivo:           Verificar que el punto de partida (medido quieto al inicio) no se mueve cuando
+                    el GPS corrige el giro y la escala de los pasos: así, al volver a la partida, la
+                    figura cierra en ella.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 40 × 30 m con brújula desviada 15° y paso real 0,77 m; GPS con un
+                    sesgo de 4 m al este; 5 semillas
+Resultado esperado: El primer punto del trazo queda en (0; 0) en todo momento y al volver a la
+                    partida el trazo termina a < 5 m de ella
+Resultado obtenido: movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:55
+Captura:            FU-85_la_partida_queda_fija_mientras_se_recorre.png

@@ -1,0 +1,14 @@
+ID:                 FU-01
+Nombre:             Área por Shoelace en la app (rectángulo y L)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: areaShoelace
+Objetivo:           Verificar que el cálculo offline de la app coincide con el del backend.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 5×4 m y ambiente en L de 24 m²
+Resultado esperado: 20.0 m² y 24.0 m²
+Resultado obtenido: rectángulo=20.0 m², L=24.0 m²
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:16:21
+Captura:            FU-01_area_por_shoelace_en_la_app_rectangulo_y_l.png

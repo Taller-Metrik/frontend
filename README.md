@@ -182,8 +182,11 @@ app/src/main/java/com/metrik/app/
 | Unitarias (FU) | `src/test` | `.\gradlew.bat :app:testDebugUnitTest` |
 | Integración (FI) | `src/test` (API simulada con MockWebServer) y `src/androidTest` (Room) | igual / en el celular |
 | Caja negra (FC) | `src/androidTest/.../blackbox` | en el celular |
-| End-to-End (FE) | `src/androidTest/.../e2e` | en el celular |
-| Capturas de diseño | `src/test/.../screenshots` (Robolectric + Roborazzi) | con las unitarias |
+| Funcional (FF) | `src/androidTest/.../functional` y `tests/functional` | en el celular y en la JVM |
+| Humo (FH) | `tests/smoke` y `src/androidTest/.../smoke` | en la JVM y en el celular |
+| Carga (FL) | `tests/load` | `scripts/correr_pruebas.sh -g carga` |
+| Caja blanca (FB) | `tests/whitebox` | `scripts/correr_pruebas.sh -g caja-blanca` |
+| (no es un tipo de prueba) capturas de diseño | `src/test/.../screenshots` (Robolectric + Roborazzi) | con las unitarias; salen como «Sin clasificar» en el visor |
 
 <!-- AUTO-GENERATED: anotaciones @Evidencia en src/test y src/androidTest -->
 Pruebas del odómetro y la cámara (`SensorsTest.kt`):
@@ -211,8 +214,8 @@ Pruebas del odómetro y la cámara (`SensorsTest.kt`):
 | FU-41 | GPS a pie: pasos + brújula corregidos con GPS |
 | FU-42 | GPS a pie en el ViewModel: quieto no avanza, caminando dibuja cada paso (`ViewModelsTest.kt`) |
 
-En total: FU-01 a FU-42 (unitarias), FI-01 a FI-10 (integración), FC-01 a FC-05 (caja negra) y
-FE-01 a FE-03 (end-to-end).
+Esta tabla es solo una muestra. La lista completa y vigente (FU, FI, FB, FL, FC, FF, FH, con archivo, comando y estado) está en
+[`docs/PRUEBAS.md`](docs/PRUEBAS.md); la caja negra, en [`docs/CAJA_NEGRA.md`](docs/CAJA_NEGRA.md).
 <!-- /AUTO-GENERATED -->
 
 Evidencias (captura + descripción por prueba):
@@ -222,7 +225,8 @@ Evidencias (captura + descripción por prueba):
 ../backend/.venv/Scripts/python scripts/generar_evidencias_android.py              # con celular por USB
 ```
 
-Resultado en [`../evidencias/frontend/`](../evidencias/frontend/README.md).
+El script escribe en `../evidencias/frontend/` (fuera del repo); la copia entregada está en [`evidencias/frontend/`](evidencias/frontend/README.md).
+Corridas con N repeticiones (`scripts/correr_pruebas.sh`): [`evidencias/corridas/`](evidencias/corridas/2026-12-16_e972739_app-jvm/resumen.md).
 
 ## Solución de problemas (ARCore)
 

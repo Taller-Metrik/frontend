@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.GpsCornerTapTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:08:25.537Z" hostname="XINEFDEV" time="0.132">
+  <properties/>
+  <testcase name="deshacerUltimaEsquina" classname="com.metrik.app.feature.GpsCornerTapTest" time="0.035"/>
+  <testcase name="finalEnLaPartida" classname="com.metrik.app.feature.GpsCornerTapTest" time="0.059"/>
+  <testcase name="decisionPura" classname="com.metrik.app.feature.GpsCornerTapTest" time="0.001"/>
+  <testcase name="ladosCortosDelPuente" classname="com.metrik.app.feature.GpsCornerTapTest" time="0.037"/>
+  <system-out><![CDATA[[FU-114] Deshacer la última esquina
+  Requisito : RF-18
+  Entrada   : Esquina 1 en (20, 0), esquina 2 por error en (20, 10), Deshacer, y «Esquina» otra vez
+  Esperado  : Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguiente vuelve a marcar la esquina 2
+  Obtenido  : antes 2; tras deshacer 1 (1 puntos); de nuevo 2
+EVIDENCIA_JSON {"id":"FU-114","nombre":"Deshacer la última esquina","requisito":"RF-18","objetivo":"Una esquina marcada por error se quita con «Deshacer» sin empezar de nuevo (antes no había forma).","precondiciones":"","entrada":"Esquina 1 en (20, 0), esquina 2 por error en (20, 10), Deshacer, y «Esquina» otra vez","esperado":"Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguiente vuelve a marcar la esquina 2","obtenido":"antes 2; tras deshacer 1 (1 puntos); de nuevo 2","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"deshacerUltimaEsquina"}
+[FU-111] Al volver a la partida, «Esquina» pide Finalizar y un doble toque no suma esquinas
+  Requisito : RF-18, RF-19
+  Entrada   : Rectángulo 40 × 25 m a pie: esquina 1, toque a 1,4 m de ella, esquinas 2 y 3, vuelta a la partida y «Esquina» dos veces allí (la segunda en el mismo lugar)
+  Esperado  : Toque a 1,4 m: sin sumar, aviso «Lado corto»; en la partida: 3 esquinas y aviso «Estás en la partida: toca Finalizar»; el segundo toque en el mismo lugar sí marca (4)
+  Obtenido  : tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); en la partida: 3 esquinas («Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 4
+EVIDENCIA_JSON {"id":"FU-111","nombre":"Al volver a la partida, «Esquina» pide Finalizar y un doble toque no suma esquinas","requisito":"RF-18, RF-19","objetivo":"Prevenir el final en zigzag del video del puente (esquinas 8, 9 y 10 a pocos metros entre sí y de la partida): tocar «Esquina» ya en la partida no marca una esquina sino que pide Finalizar, y un toque a menos de 2 m de la última esquina no suma sin confirmar (aviso «Lado corto»). Tocar de nuevo en el mismo lugar confirma una esquina real.","precondiciones":"","entrada":"Rectángulo 40 × 25 m a pie: esquina 1, toque a 1,4 m de ella, esquinas 2 y 3, vuelta a la partida y «Esquina» dos veces allí (la segunda en el mismo lugar)","esperado":"Toque a 1,4 m: sin sumar, aviso «Lado corto»; en la partida: 3 esquinas y aviso «Estás en la partida: toca Finalizar»; el segundo toque en el mismo lugar sí marca (4)","obtenido":"tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); en la partida: 3 esquinas («Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 4","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"finalEnLaPartida"}
+[FU-113] Puente angosto: los lados de menos de 2 m se marcan y llegan al plano
+  Requisito : RF-18, RF-19
+  Entrada   : Franja de 20 × 1,4 m a pie, deteniéndose 4 s en cada esquina: esquina 1, 2 pasos (1,4 m) y dos toques, 20 m y dos toques junto a la partida (a 1,4 m), vuelta a la partida y Finalizar
+  Esperado  : Primer toque del lado corto: aviso «Lado corto», sin sumar; el segundo suma. 3 esquinas y plano de 4 vértices con dos lados cortos de 1,4 m ± 0,5 m
+  Obtenido  : primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 2; esquinas: 3; plano: 4 vértices, lados [19.68, 1.41, 19.68, 1.41]
+EVIDENCIA_JSON {"id":"FU-113","nombre":"Puente angosto: los lados de menos de 2 m se marcan y llegan al plano","requisito":"RF-18, RF-19","objetivo":"El puente del profesor tiene lados de menos de 2 m: antes el toque se descartaba («Esquina ignorada: estás a menos de 2 m») o se perdía sin aviso porque los 2 primeros pasos tras detenerse en la esquina quedaban retenidos. Ahora tocar «Esquina» aplica esos pasos, pide confirmar el lado corto y la esquina confirmada no la borra la limpieza del final.","precondiciones":"","entrada":"Franja de 20 × 1,4 m a pie, deteniéndose 4 s en cada esquina: esquina 1, 2 pasos (1,4 m) y dos toques, 20 m y dos toques junto a la partida (a 1,4 m), vuelta a la partida y Finalizar","esperado":"Primer toque del lado corto: aviso «Lado corto», sin sumar; el segundo suma. 3 esquinas y plano de 4 vértices con dos lados cortos de 1,4 m ± 0,5 m","obtenido":"primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 2; esquinas: 3; plano: 4 vértices, lados [19.68, 1.41, 19.68, 1.41]","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"ladosCortosDelPuente"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

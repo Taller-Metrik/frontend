@@ -1,0 +1,15 @@
+ID:                 FU-30
+Nombre:             Avisos sin parpadeo
+Tipo:               Unitaria (frontend)
+Requisito:          EX-02
+Archivo:            com.metrik.app.sensors.SensorsTest :: avisosSinParpadeo
+Objetivo:           Verificar que un aviso de ARCore solo se muestra si se mantiene 0,7 s y que los
+                    cambios de un frame se ignoran.
+Precondiciones:     Ninguna.
+Datos de entrada:   "A" un frame (0 s) y nada a 0,03 s; luego "B" desde 1 s hasta 1,8 s
+Resultado esperado: null, null, null, null, B
+Resultado obtenido: [null, null, null, null, B]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:42
+Captura:            FU-30_avisos_sin_parpadeo.png

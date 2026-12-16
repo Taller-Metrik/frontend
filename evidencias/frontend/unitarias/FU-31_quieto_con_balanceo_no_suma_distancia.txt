@@ -1,0 +1,16 @@
+ID:                 FU-31
+Nombre:             Quieto con balanceo no suma distancia
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: quietoConBalanceo
+Objetivo:           Verificar que el balanceo natural del cuerpo estando quieto (±4 cm) no suma
+                    metros y que caminar sí se mide completo.
+Precondiciones:     Ninguna.
+Datos de entrada:   10 s quieto con balanceo de ±4 cm a 30 Hz; luego 3 m en línea recta a 1 m/s con
+                    el mismo balanceo lateral
+Resultado esperado: 0 m quieto; 3 m (± 10 cm) al caminar
+Resultado obtenido: quieto=0.0 m, caminando=3.087776144478019 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:48
+Captura:            FU-31_quieto_con_balanceo_no_suma_distancia.png

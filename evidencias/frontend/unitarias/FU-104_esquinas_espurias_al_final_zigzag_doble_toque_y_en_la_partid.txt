@@ -1,0 +1,23 @@
+ID:                 FU-104
+Nombre:             Esquinas espurias al final: zigzag, doble toque y en la partida
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18, RF-19, RF-21
+Archivo:            com.metrik.app.gps.GpsCornerCleanupTest :: esquinasEspuriasAlFinal
+Objetivo:           Verificar que las esquinas marcadas de más al volver a la partida (sobre la
+                    recta de vuelta, en zigzag, dos veces en el mismo sitio o ya en la partida) se
+                    descartan antes del ajuste y que el área y la forma mejoran.
+Precondiciones:     Ninguna.
+Datos de entrada:   a) Video «puente parque»: ida 35 m, rectángulo 33 × 25 m con escalón de 4,62 m,
+                    vuelta por el puente con 3 esquinas extra (a 14, 7 y 2,5 m de la partida) y
+                    anclas GPS rebotando hacia afuera 4 / 0,5 / 3,5 m (zigzag); brújula 2°, 10
+                    semillas, paso 0,97. b) Rectángulo 30 × 20 m con doble toque en una esquina,
+                    zigzag de 3,9 m en el último lado y esquina a 2,2 m de la partida
+Resultado esperado: Se descartan justo las espurias; el error de área y el número de vértices bajan,
+                    sin lados cortitos al final
+Resultado obtenido: a) esquinas 11→8; área real 854 m², error medio (10 semillas) antes 26.0,
+                    después 15.0 m²; desvío máx. de un vértice antes 2.2, después 0.7 m; lados < 4,5
+                    m antes 3, después 1. b) esquinas 7→3; área 600 m²: antes 588, después 600
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:18:21
+Captura:            FU-104_esquinas_espurias_al_final_zigzag_doble_toque_y_en_la_partid.png

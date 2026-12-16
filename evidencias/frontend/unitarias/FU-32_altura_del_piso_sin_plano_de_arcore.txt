@@ -1,0 +1,17 @@
+ID:                 FU-32
+Nombre:             Altura del piso sin plano de ARCore
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: alturaDelPiso
+Objetivo:           Verificar que la altura del piso se estima con la nube de puntos aunque ARCore
+                    no declare un plano, ignorando una mesa y puntos sueltos, y que un plano real
+                    tiene prioridad.
+Precondiciones:     Ninguna.
+Datos de entrada:   Celular a y=0; 200 puntos del piso en y≈−1,40 (±1 cm); 60 de una mesa en
+                    y=−0,65; 30 sueltos entre −2,0 y −0,5; luego un plano en y=−1,38
+Resultado esperado: Piso ≈ −1,40 m (± 2 cm) por puntos; −1,38 m con el plano
+Resultado obtenido: por puntos=-1.400 m, con plano=-1.38 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:55
+Captura:            FU-32_altura_del_piso_sin_plano_de_arcore.png

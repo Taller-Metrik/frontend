@@ -1,0 +1,15 @@
+ID:                 FU-24
+Nombre:             Calibración del largo de paso
+Tipo:               Unitaria (frontend)
+Requisito:          Calibración
+Archivo:            com.metrik.app.feature.CalibrationAndTransportTest :: largoDePaso
+Objetivo:           Verificar que el largo de paso se calcula con la distancia real y se guarda en
+                    el celular y en el servidor.
+Precondiciones:     Ninguna.
+Datos de entrada:   10,2 m caminados con 15 pasos detectados
+Resultado esperado: 0,68 m guardado en la sesión y enviado como step_length
+Resultado obtenido: pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:03
+Captura:            FU-24_calibracion_del_largo_de_paso.png

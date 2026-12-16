@@ -1,0 +1,14 @@
+ID:                 FU-07
+Nombre:             Recorrido que no se cierra
+Tipo:               Unitaria (frontend)
+Requisito:          EX-01
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: recorridoNoCerrado
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Esquinas (0,0),(5,0),(5,4),(0,4),(0,2) — termina a 2 m del inicio
+Resultado esperado: closed=false y polígono de 4 vértices con 20 m²
+Resultado obtenido: closed=false, vértices=4, área=20.0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:17:13
+Captura:            FU-07_recorrido_que_no_se_cierra.png

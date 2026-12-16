@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Backend simulado dentro del celular para las pruebas E2E: responde como la API MetriK
+ * Backend simulado dentro del celular para las pruebas funcionales: responde como la API MetriK
  * (/api/v1) y guarda proyectos y recorridos en memoria.
  */
 class FakeBackend : Dispatcher() {

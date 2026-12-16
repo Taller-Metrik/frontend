@@ -1,0 +1,15 @@
+ID:                 FU-14
+Nombre:             GPS: Haversine, proyección y margen de error
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-09
+Archivo:            com.metrik.app.sensors.SensorsTest :: gpsMath
+Objetivo:           Verificar los cálculos GPS del celular: distancia geodésica, CEP con lecturas
+                    quietas y decisión de calibrar.
+Precondiciones:     Ninguna.
+Datos de entrada:   1° de latitud; 40 lecturas en círculo de 2 m y de 12 m alrededor de Trujillo
+Resultado esperado: ≈111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar
+Resultado obtenido: haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:57
+Captura:            FU-14_gps_haversine_proyeccion_y_margen_de_error.png

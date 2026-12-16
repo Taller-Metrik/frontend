@@ -1,0 +1,16 @@
+ID:                 FB-01
+Nombre:             snapTurnAngle: ramas dentro y fuera de la tolerancia (límite exacto)
+Tipo:               Caja blanca (frontend)
+Requisito:          RF-02
+Archivo:            com.metrik.app.whitebox.CajaBlancaGeometriaTest :: snapTurnAngle
+Objetivo:           Cubrir ambas ramas de `abs(angulo - cercano) <= tolerancia`, incluido el borde
+                    exacto.
+Precondiciones:     Ninguna.
+Datos de entrada:   Ángulos 80°, 75° (borde), 74.9°, 100°, 0° y 45° con tolerancia 15°
+Resultado esperado: 80→90, 75→90 (borde incluido), 74.9→74.9, 100→90, 0→0 y 45→45 (empate redondea a
+                    90 y queda fuera)
+Resultado obtenido: resultados=[90.0, 90.0, 74.9, 90.0, 0.0, 45.0]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:12:02
+Captura:            FB-01_snapturnangle_ramas_dentro_y_fuera_de_la_tolerancia_limite_e.png

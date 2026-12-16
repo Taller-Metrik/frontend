@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.core.geometry.PoligonosValidacionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:07:25.759Z" hostname="XINEFDEV" time="0.239">
+  <properties/>
+  <testcase name="estrella" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.073"/>
+  <testcase name="triangulo" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.02"/>
+  <testcase name="hexagono" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.024"/>
+  <testcase name="u" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.048"/>
+  <testcase name="ele" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.03"/>
+  <testcase name="rectangulo" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.021"/>
+  <testcase name="trapecio" classname="com.metrik.app.core.geometry.PoligonosValidacionTest" time="0.022"/>
+  <system-out><![CDATA[[FU-126] Error de área y perímetro: estrella de 5 puntas (cóncavo)
+  Requisito : RF-06
+  Entrada   : Estrella regular R=3 m
+  Esperado  : Se registra el error (puede ser grande o el suavizado puede fallar)
+  Obtenido  : Estrella de 5 puntas (R=3 m) (exacto 10.103 m², 21.796 m) · |error| medio área: antes 0.200% → después 5.330% · perímetro: antes 38.480% → después 3.104% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-126","nombre":"Error de área y perímetro: estrella de 5 puntas (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en el caso más adverso pedido: estrella de 5 puntas.","precondiciones":"","entrada":"Estrella regular R=3 m","esperado":"Se registra el error (puede ser grande o el suavizado puede fallar)","obtenido":"Estrella de 5 puntas (R=3 m) (exacto 10.103 m², 21.796 m) · |error| medio área: antes 0.200% → después 5.330% · perímetro: antes 38.480% → después 3.104% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"estrella"}
+[FU-123] Error de área y perímetro: triángulo (convexo no ortogonal)
+  Requisito : RF-06
+  Entrada   : Triángulo 3-4-5 m: 6 m², 12 m
+  Esperado  : Se registra el error
+  Obtenido  : Triángulo 3-4-5 m (exacto 6.000 m², 12.000 m) · |error| medio área: antes 0.282% → después 14.233% · perímetro: antes 39.746% → después 4.527% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-123","nombre":"Error de área y perímetro: triángulo (convexo no ortogonal)","requisito":"RF-06","objetivo":"Medir el error en un polígono con ángulos distintos de 90°.","precondiciones":"","entrada":"Triángulo 3-4-5 m: 6 m², 12 m","esperado":"Se registra el error","obtenido":"Triángulo 3-4-5 m (exacto 6.000 m², 12.000 m) · |error| medio área: antes 0.282% → después 14.233% · perímetro: antes 39.746% → después 4.527% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"triangulo"}
+[FU-125] Error de área y perímetro: hexágono regular (convexo)
+  Requisito : RF-06
+  Entrada   : Hexágono de lado 3 m
+  Esperado  : Se registra el error
+  Obtenido  : Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) · |error| medio área: antes 0.063% → después 4.617% · perímetro: antes 38.911% → después 2.083% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-125","nombre":"Error de área y perímetro: hexágono regular (convexo)","requisito":"RF-06","objetivo":"Medir el error en un polígono regular de 6 lados.","precondiciones":"","entrada":"Hexágono de lado 3 m","esperado":"Se registra el error","obtenido":"Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) · |error| medio área: antes 0.063% → después 4.617% · perímetro: antes 38.911% → después 2.083% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"hexagono"}
+[FU-122] Error de área y perímetro: ambiente en U (cóncavo)
+  Requisito : RF-06
+  Entrada   : U de 24 m², 28 m
+  Esperado  : Se registra el error
+  Obtenido  : Ambiente en U (exacto 24.000 m², 28.000 m) · |error| medio área: antes 0.121% → después 0.131% · perímetro: antes 39.147% → después 0.107% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-122","nombre":"Error de área y perímetro: ambiente en U (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en un polígono cóncavo ortogonal con dos entrantes.","precondiciones":"","entrada":"U de 24 m², 28 m","esperado":"Se registra el error","obtenido":"Ambiente en U (exacto 24.000 m², 28.000 m) · |error| medio área: antes 0.121% → después 0.131% · perímetro: antes 39.147% → después 0.107% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"u"}
+[FU-121] Error de área y perímetro: ambiente en L (cóncavo)
+  Requisito : RF-06
+  Entrada   : L de 20 m², 24 m
+  Esperado  : Se registra el error
+  Obtenido  : Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio área: antes 0.100% → después 0.135% · perímetro: antes 39.429% → después 0.085% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-121","nombre":"Error de área y perímetro: ambiente en L (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en un polígono cóncavo ortogonal.","precondiciones":"","entrada":"L de 20 m², 24 m","esperado":"Se registra el error","obtenido":"Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio área: antes 0.100% → después 0.135% · perímetro: antes 39.429% → después 0.085% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"ele"}
+[FU-120] Error de área y perímetro: rectángulo (antes y después de suavizar)
+  Requisito : RF-06
+  Entrada   : Rectángulo 5×4 m
+  Esperado  : Se registra el error; la geometría exacta coincide con la fórmula
+  Obtenido  : Rectángulo 5×4 (exacto 20.000 m², 18.000 m) · |error| medio área: antes 0.115% → después 0.077% · perímetro: antes 38.943% → después 0.039% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-120","nombre":"Error de área y perímetro: rectángulo (antes y después de suavizar)","requisito":"RF-06","objetivo":"Medir el error contra el valor exacto antes y después del suavizado.","precondiciones":"","entrada":"Rectángulo 5×4 m","esperado":"Se registra el error; la geometría exacta coincide con la fórmula","obtenido":"Rectángulo 5×4 (exacto 20.000 m², 18.000 m) · |error| medio área: antes 0.115% → después 0.077% · perímetro: antes 38.943% → después 0.039% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"rectangulo"}
+[FU-124] Error de área y perímetro: trapecio (convexo)
+  Requisito : RF-06
+  Entrada   : Trapecio: 15 m²
+  Esperado  : Se registra el error
+  Obtenido  : Trapecio (exacto 15.000 m², 16.325 m) · |error| medio área: antes 0.127% → después 6.027% · perímetro: antes 39.188% → después 2.859% · suavizado OK 10/10
+EVIDENCIA_JSON {"id":"FU-124","nombre":"Error de área y perímetro: trapecio (convexo)","requisito":"RF-06","objetivo":"Medir el error en un polígono convexo con lados oblicuos.","precondiciones":"","entrada":"Trapecio: 15 m²","esperado":"Se registra el error","obtenido":"Trapecio (exacto 15.000 m², 16.325 m) · |error| medio área: antes 0.127% → después 6.027% · perímetro: antes 39.188% → después 2.859% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"trapecio"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

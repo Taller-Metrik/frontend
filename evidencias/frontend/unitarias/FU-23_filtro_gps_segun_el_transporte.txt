@@ -1,0 +1,15 @@
+ID:                 FU-23
+Nombre:             Filtro GPS según el transporte
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.feature.CalibrationAndTransportTest :: filtroTransporte
+Objetivo:           Verificar que cada transporte descarta lecturas imposibles o imprecisas para su
+                    velocidad.
+Precondiciones:     Ninguna.
+Datos de entrada:   Salto de 50 m en 1 s; lectura con precisión de 14 m
+Resultado esperado: Caminata rechaza ambos; carro acepta el salto y la precisión de 14 m
+Resultado obtenido: caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:57
+Captura:            FU-23_filtro_gps_segun_el_transporte.png

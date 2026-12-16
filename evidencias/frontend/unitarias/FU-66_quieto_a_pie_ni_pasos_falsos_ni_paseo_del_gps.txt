@@ -1,0 +1,19 @@
+ID:                 FU-66
+Nombre:             Quieto a pie: ni pasos falsos ni paseo del GPS
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07 / RF-08
+Archivo:            com.metrik.app.gps.GpsQuietoTest :: quietoAPie
+Objetivo:           Verificar que, quieto con el celular en la mano, el recorrido no avanza aunque
+                    haya picos del acelerómetro y el GPS salte varios metros; y que caminando sí
+                    avanza y el GPS corrige solo en movimiento.
+Precondiciones:     Ninguna.
+Datos de entrada:   3 picos aislados con lecturas GPS que saltan 6 m (Doppler 0 m/s); luego 5 pasos
+                    al norte; lectura GPS con Doppler 0,1 m/s y otra con 1,3 m/s
+Resultado esperado: Quieto: 1 punto y 0 correcciones; caminando: 6 puntos; solo la lectura con 1,3
+                    m/s corrige
+Resultado obtenido: quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos=6; correcciones
+                    tras 0,1 m/s=0, tras 1,3 m/s=1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:25:13
+Captura:            FU-66_quieto_a_pie_ni_pasos_falsos_ni_paseo_del_gps.png

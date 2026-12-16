@@ -1,0 +1,23 @@
+ID:                 FU-75
+Nombre:             Poligonal ajustada a las esquinas y cerrada en la partida
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08 / RF-18 / RF-19
+Archivo:            com.metrik.app.gps.GpsTraverseTest :: poligonalAjustada
+Objetivo:           Verificar que, con las esquinas marcadas, el GPS de cada tramo y la posición GPS
+                    promediada en 3 de ellas, el polígono queda en las esquinas reales aunque la
+                    brújula haya girado la figura y torcido un lado, que el cierre se reparte hasta
+                    terminar exactamente en la partida y que el recorrido corregido pasa por cada
+                    esquina.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 100×60 m por pasos: figura girada 8° y escalada 0,94; lado 3 torcido
+                    15° más; GPS en movimiento cada 8 pasos (σ 2 m); anclas GPS (σ 1,5 m) en las
+                    esquinas 1, 2 y 4 (la 3 sin lecturas quietas); lecturas finales en la partida
+Resultado esperado: Vértices a < 2 m de los reales, área 6000 m² ± 3 %, cierre repartido (termina en
+                    la partida) y el recorrido pasa por las 4 esquinas
+Resultado obtenido: errores por vértice=[0.00, 0.73, 0.92, 1.53], área=6059.9, cierre=1.65 m,
+                    cerrado=true, pasa por las esquinas=true, fin del
+                    recorrido=Point(x=-5.9674487573602164E-15, y=-7.105427357601002E-15)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:02
+Captura:            FU-75_poligonal_ajustada_a_las_esquinas_y_cerrada_en_la_partida.png

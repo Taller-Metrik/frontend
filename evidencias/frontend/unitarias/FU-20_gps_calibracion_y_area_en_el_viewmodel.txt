@@ -1,0 +1,15 @@
+ID:                 FU-20
+Nombre:             GPS: calibración y área en el ViewModel
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-09
+Archivo:            com.metrik.app.feature.ViewModelsTest :: gpsViewModel
+Objetivo:           Verificar calibrar (lecturas quietas) → recorrer → finalizar → guardar en modo
+                    exterior.
+Precondiciones:     Ninguna.
+Datos de entrada:   15 lecturas quietas (precisión 3 m) y recorrido de 100×60 m
+Resultado esperado: READY sin calibrar, área 6000 m² ± 3 %, guardado EXTERIOR 1:500
+Resultado obtenido: fase calibración=READY, calibrar=false, área=5924.6 m², guardado=EXTERIOR 1:500
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:38
+Captura:            FU-20_gps_calibracion_y_area_en_el_viewmodel.png

@@ -1,0 +1,18 @@
+ID:                 FI-24
+Nombre:             Terreno GPS: referencia externa omite los campos nulos
+Tipo:               Integración (frontend)
+Requisito:          RF-14
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: referenciaGps
+Objetivo:           Verificar que la referencia GPS envía solo los datos reales indicados y
+                    deserializa el error medido.
+Precondiciones:     Ninguna.
+Datos de entrada:   submitGpsReference(55, 'catastro', área real 410.0, perímetro real null)
+Resultado esperado: PUT /surveys/55/gps-reference con reference_type y real_area_m2 (sin
+                    real_perimeter_m); error de área leído
+Resultado obtenido: PUT /api/v1/surveys/55/gps-reference
+                    {"reference_type":"catastro","real_area_m2":410.0} → error de área 2.0%,
+                    cumple=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:30
+Captura:            FI-24_terreno_gps_referencia_externa_omite_los_campos_nulos.png

@@ -1,0 +1,15 @@
+ID:                 FU-04
+Nombre:             Polígono autointersectado y menos de 3 vértices
+Tipo:               Unitaria (frontend)
+Requisito:          EX-05, EX-06
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: casosInvalidos
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Moño (0,0),(4,4),(4,0),(0,4) y dos vértices
+Resultado esperado: isSimple=false y GeometryException
+Resultado obtenido: moño simple=false; Se necesitan al menos 3 vértices distintos para formar un
+                    polígono
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:16:52
+Captura:            FU-04_poligono_autointersectado_y_menos_de_3_vertices.png

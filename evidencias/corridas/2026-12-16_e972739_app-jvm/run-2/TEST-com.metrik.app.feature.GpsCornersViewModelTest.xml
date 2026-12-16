@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.GpsCornersViewModelTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:07:27.511Z" hostname="XINEFDEV" time="0.327">
+  <properties/>
+  <testcase name="soloGps" classname="com.metrik.app.feature.GpsCornersViewModelTest" time="0.024"/>
+  <testcase name="brujulaTorcidaAlEmpezar" classname="com.metrik.app.feature.GpsCornersViewModelTest" time="0.112"/>
+  <testcase name="toqueDoble" classname="com.metrik.app.feature.GpsCornersViewModelTest" time="0.024"/>
+  <testcase name="esquinasAlToque" classname="com.metrik.app.feature.GpsCornersViewModelTest" time="0.093"/>
+  <testcase name="sinEsquinas" classname="com.metrik.app.feature.GpsCornersViewModelTest" time="0.074"/>
+  <system-out><![CDATA[[FU-79] Esquinas al toque solo con GPS (bici, moto, carro)
+  Requisito : RF-18 / RF-19
+  Entrada   : Rectángulo 100×60 m con lecturas GPS en movimiento (σ 3 m) cada 2,5 m; esquinas al toque con 5 s quieto; vuelta a la partida
+  Esperado  : 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %
+  Obtenido  : esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null
+EVIDENCIA_JSON {"id":"FU-79","nombre":"Esquinas al toque solo con GPS (bici, moto, carro)","requisito":"RF-18 / RF-19","objetivo":"Verificar que sin pasos (solo GPS) las esquinas al toque también anclan el polígono y cierran en la partida.","precondiciones":"","entrada":"Rectángulo 100×60 m con lecturas GPS en movimiento (σ 3 m) cada 2,5 m; esquinas al toque con 5 s quieto; vuelta a la partida","esperado":"4 vértices a < 3 m de los reales, área 6000 m² ± 3 %","obtenido":"esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"soloGps"}
+[FU-86] Brújula torcida al empezar: el terreno final sale bien
+  Requisito : RF-08 / RF-18 / RF-19
+  Entrada   : Rectángulo 100×60 m como FU-48, con la brújula desviada 40° en los primeros 12 pasos
+  Esperado  : 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, figura cerrada en la partida
+  Obtenido  : errores=[0.0, 0.6, 1.3, 1.0], área=5929.2, cerrada=true, error=null
+EVIDENCIA_JSON {"id":"FU-86","nombre":"Brújula torcida al empezar: el terreno final sale bien","requisito":"RF-08 / RF-18 / RF-19","objetivo":"Verificar que, con la partida fija, un desvío fuerte de la brújula en los primeros pasos no estropea el terreno guardado: al finalizar, cada tramo se corrige con su propio GPS y la figura cierra en la partida.","precondiciones":"","entrada":"Rectángulo 100×60 m como FU-48, con la brújula desviada 40° en los primeros 12 pasos","esperado":"4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, figura cerrada en la partida","obtenido":"errores=[0.0, 0.6, 1.3, 1.0], área=5929.2, cerrada=true, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"brujulaTorcidaAlEmpezar"}
+[FU-49] Un toque doble en la misma esquina no la duplica
+  Requisito : RF-18
+  Entrada   : Caminar un lado, tocar «Esquina» dos veces seguidas
+  Esperado  : 1 esquina marcada
+  Obtenido  : esquinas=1, puntos de esquina=1
+EVIDENCIA_JSON {"id":"FU-49","nombre":"Un toque doble en la misma esquina no la duplica","requisito":"RF-18","objetivo":"Verificar que tocar «Esquina» dos veces sin haber caminado solo cuenta una esquina.","precondiciones":"","entrada":"Caminar un lado, tocar «Esquina» dos veces seguidas","esperado":"1 esquina marcada","obtenido":"esquinas=1, puntos de esquina=1","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"toqueDoble"}
+[FU-48] Terreno a pie con esquinas al toque y cierre en la partida
+  Requisito : RF-18 / RF-19 / RF-21
+  Entrada   : Rectángulo 100×60 m; brújula con 6° de ruido y el lado 3 desviado 12°; 6 s quieto en cada esquina y en la partida
+  Esperado  : 3 esquinas tocadas + la partida = 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, cierre informado, margen U95 calculado, recorrido guardado con lecturas vertex_id 0..3 y los vértices del celular como `corners`
+  Obtenido  : esquinas=3, pasos=454, fase=FINISHED, errores=[0.0, 0.5, 1.1, 1.1], área=5988.8 ± 820.6, cierre=8.68 m, error=null, vertex_ids=[0, 1, 2, 3], corners guardados=4
+EVIDENCIA_JSON {"id":"FU-48","nombre":"Terreno a pie con esquinas al toque y cierre en la partida","requisito":"RF-18 / RF-19 / RF-21","objetivo":"Verificar el flujo nuevo: medir precisión al inicio, caminar con pasos + brújula, tocar «Esquina» al llegar a cada una (sin esperar; si se queda quieto, las lecturas se promedian solas), terminar en la partida y finalizar. El polígono queda en las esquinas, cierra en la partida y se guardan las lecturas de esquina.","precondiciones":"","entrada":"Rectángulo 100×60 m; brújula con 6° de ruido y el lado 3 desviado 12°; 6 s quieto en cada esquina y en la partida","esperado":"3 esquinas tocadas + la partida = 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, cierre informado, margen U95 calculado, recorrido guardado con lecturas vertex_id 0..3 y los vértices del celular como `corners`","obtenido":"esquinas=3, pasos=454, fase=FINISHED, errores=[0.0, 0.5, 1.1, 1.1], área=5988.8 ± 820.6, cierre=8.68 m, error=null, vertex_ids=[0, 1, 2, 3], corners guardados=4","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"esquinasAlToque"}
+[FU-50] Sin esquinas marcadas se usa el recorrido continuo
+  Requisito : RF-08
+  Entrada   : Mismo rectángulo sin tocar «Esquina»; termina en la partida
+  Esperado  : Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hubo esquinas)
+  Obtenido  : fase=FINISHED, área=6009.9, vértices=4, error=null
+EVIDENCIA_JSON {"id":"FU-50","nombre":"Sin esquinas marcadas se usa el recorrido continuo","requisito":"RF-08","objetivo":"Verificar que, si el usuario no marca esquinas, el terreno sale igual del recorrido (cerrado en la partida).","precondiciones":"","entrada":"Mismo rectángulo sin tocar «Esquina»; termina en la partida","esperado":"Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hubo esquinas)","obtenido":"fase=FINISHED, área=6009.9, vértices=4, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"sinEsquinas"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

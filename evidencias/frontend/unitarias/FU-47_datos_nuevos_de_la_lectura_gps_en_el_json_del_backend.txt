@@ -1,0 +1,18 @@
+ID:                 FU-47
+Nombre:             Datos nuevos de la lectura GPS en el JSON del backend
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18 / RF-20
+Archivo:            com.metrik.app.gps.GpsPrecisionTest :: jsonDeLecturaGps
+Objetivo:           Verificar que vertex_id, satellites y cn0_dbhz se envían solo cuando existen
+                    (compatibilidad).
+Precondiciones:     Ninguna.
+Datos de entrada:   Lectura con esquina 2, 9 satélites y 36 dB-Hz; y lectura sin esos datos
+Resultado esperado: La primera incluye las 3 claves; la segunda no incluye ninguna
+Resultado obtenido: con datos: {"lat":-8.13,"lon":-
+                    79.04,"accuracy_m":3.0,"timestamp_s":10.0,"satellites":9,"cn0_dbhz":36.0,"vertex
+                    _id":2} | sin datos:
+                    {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0}
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:34
+Captura:            FU-47_datos_nuevos_de_la_lectura_gps_en_el_json_del_backend.png

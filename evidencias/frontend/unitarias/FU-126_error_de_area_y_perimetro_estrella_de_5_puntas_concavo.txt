@@ -1,0 +1,16 @@
+ID:                 FU-126
+Nombre:             Error de área y perímetro: estrella de 5 puntas (cóncavo)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.PoligonosValidacionTest :: estrella
+Objetivo:           Medir el error en el caso más adverso pedido: estrella de 5 puntas.
+Precondiciones:     Ninguna.
+Datos de entrada:   Estrella regular R=3 m
+Resultado esperado: Se registra el error (puede ser grande o el suavizado puede fallar)
+Resultado obtenido: Estrella de 5 puntas (R=3 m) (exacto 10.103 m², 21.796 m) · |error| medio área:
+                    antes 0.200% → después 5.330% · perímetro: antes 38.480% → después 3.104% ·
+                    suavizado OK 10/10
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:45
+Captura:            FU-126_error_de_area_y_perimetro_estrella_de_5_puntas_concavo.png

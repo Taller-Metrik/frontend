@@ -1,0 +1,14 @@
+ID:                 FU-09
+Nombre:             Escalas y sugerencia para A3
+Tipo:               Unitaria (frontend)
+Requisito:          RF-10
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: escalas
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   5 m a 1:50 y 1:500; aula 6×5 m; terreno 120×80 m
+Resultado esperado: 100 mm y 10 mm; aula 1:25; terreno 1:500
+Resultado obtenido: 1:50→100.0 mm, 1:500→10.0 mm, aula 1:25, terreno 1:500
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:17:26
+Captura:            FU-09_escalas_y_sugerencia_para_a3.png

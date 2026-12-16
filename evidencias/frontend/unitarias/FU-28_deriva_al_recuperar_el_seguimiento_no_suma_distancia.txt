@@ -1,0 +1,16 @@
+ID:                 FU-28
+Nombre:             Deriva al recuperar el seguimiento no suma distancia
+Tipo:               Unitaria (frontend)
+Requisito:          EX-02
+Archivo:            com.metrik.app.sensors.SensorsTest :: derivaAlRecuperar
+Objetivo:           Verificar que, quieto, la pose corrida de ARCore al recuperar el seguimiento se
+                    reengancha sin sumar metros.
+Precondiciones:     Ninguna.
+Datos de entrada:   Quieto en 0; seguimiento perdido 2 s; vuelve en 0,9 m (deriva lenta, 0,45 m/s);
+                    luego camina 1 m
+Resultado esperado: Total 1,0 m (solo lo caminado), 1 salto, trazo 0 → 1 m
+Resultado obtenido: total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:29
+Captura:            FU-28_deriva_al_recuperar_el_seguimiento_no_suma_distancia.png

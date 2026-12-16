@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.CalibrationAndTransportTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:08:25.397Z" hostname="XINEFDEV" time="0.064">
+  <properties/>
+  <testcase name="largoDePaso" classname="com.metrik.app.feature.CalibrationAndTransportTest" time="0.054"/>
+  <testcase name="filtroTransporte" classname="com.metrik.app.feature.CalibrationAndTransportTest" time="0.009"/>
+  <system-out><![CDATA[[FU-24] Calibración del largo de paso
+  Requisito : Calibración
+  Entrada   : 10,2 m caminados con 15 pasos detectados
+  Esperado  : 0,68 m guardado en la sesión y enviado como step_length
+  Obtenido  : pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]
+EVIDENCIA_JSON {"id":"FU-24","nombre":"Calibración del largo de paso","requisito":"Calibración","objetivo":"Verificar que el largo de paso se calcula con la distancia real y se guarda en el celular y en el servidor.","precondiciones":"","entrada":"10,2 m caminados con 15 pasos detectados","esperado":"0,68 m guardado en la sesión y enviado como step_length","obtenido":"pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]","estado":"APROBADO","clase":"com.metrik.app.feature.CalibrationAndTransportTest","metodo":"largoDePaso"}
+[FU-23] Filtro GPS según el transporte
+  Requisito : RF-08
+  Entrada   : Salto de 50 m en 1 s; lectura con precisión de 14 m
+  Esperado  : Caminata rechaza ambos; carro acepta el salto y la precisión de 14 m
+  Obtenido  : caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true
+EVIDENCIA_JSON {"id":"FU-23","nombre":"Filtro GPS según el transporte","requisito":"RF-08","objetivo":"Verificar que cada transporte descarta lecturas imposibles o imprecisas para su velocidad.","precondiciones":"","entrada":"Salto de 50 m en 1 s; lectura con precisión de 14 m","esperado":"Caminata rechaza ambos; carro acepta el salto y la precisión de 14 m","obtenido":"caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true","estado":"APROBADO","clase":"com.metrik.app.feature.CalibrationAndTransportTest","metodo":"filtroTransporte"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

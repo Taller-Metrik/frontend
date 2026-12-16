@@ -1,0 +1,16 @@
+ID:                 FU-37
+Nombre:             Tras un salto de la mira se sigue midiendo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: saltoDeMiraNoFrena
+Objetivo:           Verificar que, caminando, un salto brusco de la mira (inclinar el celular
+                    rápido) se descarta pero la medición continúa al instante.
+Precondiciones:     Ninguna.
+Datos de entrada:   Camina 1 m a 1 m/s con la mira; la mira salta 1,5 m en un frame; sigue caminando
+                    1 m
+Resultado esperado: Total 2,0 m (± 6 cm) y 1 salto
+Resultado obtenido: total=1.9666666666666668 m, saltos=1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:27
+Captura:            FU-37_tras_un_salto_de_la_mira_se_sigue_midiendo.png
