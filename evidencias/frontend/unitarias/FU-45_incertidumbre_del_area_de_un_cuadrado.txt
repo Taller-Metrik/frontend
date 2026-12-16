@@ -10,5 +10,5 @@ Resultado esperado: U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,6
 Resultado obtenido: U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:20
+Fecha:              2026-12-16 12:17:16
 Captura:            FU-45_incertidumbre_del_area_de_un_cuadrado.png

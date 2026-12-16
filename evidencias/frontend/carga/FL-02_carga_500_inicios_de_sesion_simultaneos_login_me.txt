@@ -9,8 +9,8 @@ Precondiciones:     Ninguna.
 Datos de entrada:   500 × login (POST /auth/login + GET /auth/me), 50 en paralelo, una sesión por
                     cliente
 Resultado esperado: 0 fallas y 1 000 peticiones recibidas; se registra tiempo y rendimiento
-Resultado obtenido: 500 inicios de sesión, 0 fallaron, 1000 peticiones, 808 ms (618 inicios/s)
+Resultado obtenido: 500 inicios de sesión, 0 fallaron, 1000 peticiones, 658 ms (759 inicios/s)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:16:15
+Fecha:              2026-12-16 12:09:22
 Captura:            FL-02_carga_500_inicios_de_sesion_simultaneos_login_me.png

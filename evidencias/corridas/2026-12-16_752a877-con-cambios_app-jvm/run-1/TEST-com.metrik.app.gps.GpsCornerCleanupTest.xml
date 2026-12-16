@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsCornerCleanupTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T15:59:04.692Z" hostname="XINEFDEV" time="0.023">
+  <properties/>
+  <testcase name="esquinasConfirmadasSeConservan" classname="com.metrik.app.gps.GpsCornerCleanupTest" time="0.002"/>
+  <testcase name="esquinasEspuriasAlFinal" classname="com.metrik.app.gps.GpsCornerCleanupTest" time="0.018"/>
+  <testcase name="esquinasRealesSeConservan" classname="com.metrik.app.gps.GpsCornerCleanupTest" time="0.003"/>
+  <system-out><![CDATA[[FU-115] La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)
+  Requisito : RF-18, RF-19
+  Entrada   : Franja 20 × 1,4 m caminada con esquinas en (20, 0), (20, 1,4) y (0, 1,4); limpieza sin y con las 3 confirmadas
+  Esperado  : Con las esquinas confirmadas se conservan las 3
+  Obtenido  : sin confirmar: [0, 2]; confirmadas: [0, 1, 2]
+EVIDENCIA_JSON {"id":"FU-115","nombre":"La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)","requisito":"RF-18, RF-19","objetivo":"En el puente del profesor (franja de 1,4 m de ancho) la última esquina queda a 1,4 m de la partida: la regla «en la partida al final» la borraba aunque la persona la hubiera confirmado tocando dos veces. Una esquina confirmada no se descarta por ninguna regla.","precondiciones":"","entrada":"Franja 20 × 1,4 m caminada con esquinas en (20, 0), (20, 1,4) y (0, 1,4); limpieza sin y con las 3 confirmadas","esperado":"Con las esquinas confirmadas se conservan las 3","obtenido":"sin confirmar: [0, 2]; confirmadas: [0, 1, 2]","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasConfirmadasSeConservan"}
+[FU-104] Esquinas espurias al final: zigzag, doble toque y en la partida
+  Requisito : RF-18, RF-19, RF-21
+  Entrada   : a) Video «puente parque»: ida 35 m, rectángulo 33 × 25 m con escalón de 4,62 m, vuelta por el puente con 3 esquinas extra (a 14, 7 y 2,5 m de la partida) y anclas GPS rebotando hacia afuera 4 / 0,5 / 3,5 m (zigzag); brújula 2°, 10 semillas, paso 0,97. b) Rectángulo 30 × 20 m con doble toque en una esquina, zigzag de 3,9 m en el último lado y esquina a 2,2 m de la partida
+  Esperado  : Se descartan justo las espurias; el error de área y el número de vértices bajan, sin lados cortitos al final
+  Obtenido  : a) esquinas 11→8; área real 854 m², error medio (10 semillas) antes 26.0, después 15.0 m²; desvío máx. de un vértice antes 2.2, después 0.7 m; lados < 4,5 m antes 3, después 1. b) esquinas 7→3; área 600 m²: antes 588, después 600
+EVIDENCIA_JSON {"id":"FU-104","nombre":"Esquinas espurias al final: zigzag, doble toque y en la partida","requisito":"RF-18, RF-19, RF-21","objetivo":"Verificar que las esquinas marcadas de más al volver a la partida (sobre la recta de vuelta, en zigzag, dos veces en el mismo sitio o ya en la partida) se descartan antes del ajuste y que el área y la forma mejoran.","precondiciones":"","entrada":"a) Video «puente parque»: ida 35 m, rectángulo 33 × 25 m con escalón de 4,62 m, vuelta por el puente con 3 esquinas extra (a 14, 7 y 2,5 m de la partida) y anclas GPS rebotando hacia afuera 4 / 0,5 / 3,5 m (zigzag); brújula 2°, 10 semillas, paso 0,97. b) Rectángulo 30 × 20 m con doble toque en una esquina, zigzag de 3,9 m en el último lado y esquina a 2,2 m de la partida","esperado":"Se descartan justo las espurias; el error de área y el número de vértices bajan, sin lados cortitos al final","obtenido":"a) esquinas 11→8; área real 854 m², error medio (10 semillas) antes 26.0, después 15.0 m²; desvío máx. de un vértice antes 2.2, después 0.7 m; lados < 4,5 m antes 3, después 1. b) esquinas 7→3; área 600 m²: antes 588, después 600","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasEspuriasAlFinal"}
+[FU-105] Las esquinas reales no se descartan
+  Requisito : RF-18, RF-21
+  Entrada   : 5 figuras recorridas por pasos exactos y con brújula desviada ±4° y paso 0,95–1,05
+  Esperado  : Se conservan todas las esquinas en todas las figuras y variantes
+  Obtenido  : todas las esquinas conservadas en 18 recorridos
+EVIDENCIA_JSON {"id":"FU-105","nombre":"Las esquinas reales no se descartan","requisito":"RF-18, RF-21","objetivo":"Verificar que la limpieza no toca esquinas reales: el escalón de 4,62 m del rectángulo del video (giros de 90° opuestos que dejan las rectas corridas), una L, una figura cóncava y rectángulos normales o angostos.","precondiciones":"","entrada":"5 figuras recorridas por pasos exactos y con brújula desviada ±4° y paso 0,95–1,05","esperado":"Se conservan todas las esquinas en todas las figuras y variantes","obtenido":"todas las esquinas conservadas en 18 recorridos","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasRealesSeConservan"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

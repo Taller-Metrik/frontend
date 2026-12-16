@@ -14,5 +14,5 @@ Resultado esperado: Cierre informado ≈ 7,2 m; el polígono empieza en el punto
 Resultado obtenido: cierre=7.03 m, vértice más cercano al inicio a 0.000 m, área=5974.8
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:25:55
+Fecha:              2026-12-16 12:19:00
 Captura:            FU-74_cierre_exacto_en_el_punto_de_partida.png

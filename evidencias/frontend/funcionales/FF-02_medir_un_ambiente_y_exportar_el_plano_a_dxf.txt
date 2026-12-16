@@ -1,0 +1,18 @@
+ID:                 FF-02
+Nombre:             Medir un ambiente y exportar el plano a DXF
+Tipo:               Funcional (frontend)
+Requisito:          CU-01, CU-04 (RF-01 a RF-12)
+Archivo:            com.metrik.app.functional.FlujoFuncionalTest :: medirYExportar
+Objetivo:           Verificar el flujo completo de medición: recorrido con esquinas → plano
+                    suavizado → guardar → sincronizar → DXF.
+Precondiciones:     Sesión iniciada; odómetro simulado inyectado por la prueba (aula 5 × 4 m a 1
+                    m/s)
+Datos de entrada:   Iniciar, 'Esquina' a los 5, 9, 14 y 18 s, Finalizar, nombre 'Aula 201', Guardar,
+                    DXF
+Resultado esperado: Plano de 4 muros con área ≈ 20 m²; DXF guardado en Descargas/MetriK
+Resultado obtenido: plano de 4 muros guardado y sincronizado; DXF descargado (1 descarga) y guardado
+                    en Descargas/MetriK
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FF-02_medir_un_ambiente_y_exportar_el_plano_a_dxf.png

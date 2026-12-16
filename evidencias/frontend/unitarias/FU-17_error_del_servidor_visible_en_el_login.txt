@@ -10,5 +10,5 @@ Resultado esperado: error mostrado y success=false
 Resultado obtenido: error='Correo o contraseña incorrectos', success=false
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:21:17
+Fecha:              2026-12-16 12:13:52
 Captura:            FU-17_error_del_servidor_visible_en_el_login.png

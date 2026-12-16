@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.auth</a> &gt; <span class="el_source">AuthViewModel.kt</span></div><h1>AuthViewModel.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.auth
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.AuthRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Reglas de los formularios (particiones de equivalencia de las pruebas de caja negra). */
+object AuthValidator {
+<span class="fc" id="L14">    private val EMAIL = Regex(&quot;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;)</span>
+    const val MIN_PASSWORD = 8
+    const val MAX_PASSWORD = 72
+
+<span class="fc" id="L18">    fun email(value: String): String? = when {</span>
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        value.isBlank() -&gt; &quot;Ingresa tu correo&quot;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        !EMAIL.matches(value.trim()) -&gt; &quot;Correo no válido&quot;</span>
+<span class="fc" id="L21">        else -&gt; null</span>
+<span class="fc" id="L22">    }</span>
+
+<span class="fc" id="L24">    fun password(value: String): String? = when {</span>
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">        value.isEmpty() -&gt; &quot;Ingresa tu contraseña&quot;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        value.length &lt; MIN_PASSWORD -&gt; &quot;Mínimo $MIN_PASSWORD caracteres&quot;</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        value.length &gt; MAX_PASSWORD -&gt; &quot;Máximo $MAX_PASSWORD caracteres&quot;</span>
+<span class="fc" id="L28">        else -&gt; null</span>
+<span class="fc" id="L29">    }</span>
+
+<span class="fc" id="L31">    fun name(value: String): String? = when {</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        value.trim().length &lt; 2 -&gt; &quot;Ingresa tu nombre (mínimo 2 letras)&quot;</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        value.length &gt; 120 -&gt; &quot;Nombre demasiado largo&quot;</span>
+<span class="fc" id="L34">        else -&gt; null</span>
+<span class="fc" id="L35">    }</span>
+}
+
+<span class="fc" id="L38">data class AuthUiState(</span>
+<span class="fc" id="L39">    val email: String = &quot;&quot;,</span>
+<span class="fc" id="L40">    val password: String = &quot;&quot;,</span>
+<span class="pc" id="L41">    val fullName: String = &quot;&quot;,</span>
+<span class="fc" id="L42">    val emailError: String? = null,</span>
+<span class="fc" id="L43">    val passwordError: String? = null,</span>
+<span class="pc" id="L44">    val nameError: String? = null,</span>
+<span class="pc" id="L45">    val loading: Boolean = false,</span>
+<span class="fc" id="L46">    val error: String? = null,</span>
+<span class="fc" id="L47">    val success: Boolean = false,</span>
+<span class="fc" id="L48">)</span>
+
+<span class="fc" id="L50">class AuthViewModel(private val repo: AuthRepository) : ViewModel() {</span>
+<span class="fc" id="L51">    private val _state = MutableStateFlow(AuthUiState())</span>
+<span class="fc" id="L52">    val state: StateFlow&lt;AuthUiState&gt; = _state</span>
+
+<span class="fc" id="L54">    fun onEmail(v: String) = _state.update { it.copy(email = v, emailError = null, error = null) }</span>
+<span class="fc" id="L55">    fun onPassword(v: String) = _state.update { it.copy(password = v, passwordError = null, error = null) }</span>
+<span class="nc" id="L56">    fun onName(v: String) = _state.update { it.copy(fullName = v, nameError = null, error = null) }</span>
+
+    fun login() {
+<span class="fc" id="L59">        val s = _state.value</span>
+<span class="fc" id="L60">        val e = AuthValidator.email(s.email)</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        val p = if (s.password.isEmpty()) &quot;Ingresa tu contraseña&quot; else null</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (e != null || p != null) {</span>
+<span class="fc" id="L63">            _state.update { it.copy(emailError = e, passwordError = p) }</span>
+<span class="fc" id="L64">            return</span>
+        }
+<span class="fc" id="L66">        submit { repo.login(s.email, s.password) }</span>
+<span class="fc" id="L67">    }</span>
+
+    fun register() {
+<span class="nc" id="L70">        val s = _state.value</span>
+<span class="nc" id="L71">        val n = AuthValidator.name(s.fullName)</span>
+<span class="nc" id="L72">        val e = AuthValidator.email(s.email)</span>
+<span class="nc" id="L73">        val p = AuthValidator.password(s.password)</span>
+<span class="nc bnc" id="L74" title="All 6 branches missed.">        if (n != null || e != null || p != null) {</span>
+<span class="nc" id="L75">            _state.update { it.copy(nameError = n, emailError = e, passwordError = p) }</span>
+<span class="nc" id="L76">            return</span>
+        }
+<span class="nc" id="L78">        submit { repo.register(s.email, s.fullName, s.password) }</span>
+<span class="nc" id="L79">    }</span>
+
+    private fun submit(action: suspend () -&gt; Unit) {
+<span class="fc" id="L82">        _state.update { it.copy(loading = true, error = null) }</span>
+<span class="fc" id="L83">        viewModelScope.launch {</span>
+<span class="fc" id="L84">            runCatching { action() }</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                .onSuccess { _state.update { it.copy(loading = false, success = true) } }</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                .onFailure { t -&gt; _state.update { it.copy(loading = false, error = t.userMessage()) } }</span>
+<span class="fc" id="L87">        }</span>
+<span class="fc" id="L88">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanRepositories.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.data.repository</a> &gt; <span class="el_source">PlanRepositories.kt</span></div><h1>PlanRepositories.kt</h1><pre class="source lang-java linenums">package com.metrik.app.data.repository
+
+import com.metrik.app.data.remote.ApiClient
+import com.metrik.app.data.remote.CalibrationDto
+import com.metrik.app.data.remote.GpsReferenceDto
+import com.metrik.app.data.remote.GpsReferenceInDto
+import com.metrik.app.data.remote.MlAnalysisDto
+import com.metrik.app.data.remote.ReferencesDto
+import com.metrik.app.data.remote.SurveyValidationDto
+import com.metrik.app.data.remote.WallReferenceDto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Funciones del plano que requieren el backend: DXF y análisis ML (RF-04, RF-12, RF-15). */
+interface PlanRepository {
+    suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray
+    suspend fun ml(remoteId: Int): MlAnalysisDto
+}
+
+<span class="fc" id="L20">class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {</span>
+    // bytes() lee la red: debe hacerse fuera del hilo principal (NetworkOnMainThreadException en el celular).
+<span class="fc" id="L22">    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray {</span>
+<span class="fc" id="L23">        val body = api.api().exportDxf(remoteId, scale)</span>
+<span class="fc" id="L24">        return withContext(Dispatchers.IO) { body.bytes() }</span>
+    }
+<span class="fc" id="L26">    override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)</span>
+}
+
+/** Medidas reales con wincha y margen de error (RF-13, RF-14). */
+interface ValidationRepository {
+    suspend fun submit(remoteId: Int, readings: Map&lt;Int, List&lt;Double&gt;&gt;, realAreaM2: Double?): SurveyValidationDto
+
+    /** Reporte guardado; null si todavía no se registraron medidas con wincha. */
+<span class="nc" id="L34">    suspend fun get(remoteId: Int): SurveyValidationDto? = null</span>
+
+    /** Terrenos GPS: referencia externa (cancha oficial, catastro, satelital, tramo base, RTK). */
+    suspend fun submitGpsReference(remoteId: Int, type: String, realAreaM2: Double?, realPerimeterM: Double?): GpsReferenceDto =
+<span class="nc" id="L38">        throw UnsupportedOperationException()</span>
+}
+
+<span class="fc" id="L41">class DefaultValidationRepository(private val api: ApiClient) : ValidationRepository {</span>
+    override suspend fun submitGpsReference(remoteId: Int, type: String, realAreaM2: Double?, realPerimeterM: Double?) =
+<span class="fc" id="L43">        api.api().putGpsReference(remoteId, GpsReferenceInDto(type, realAreaM2, realPerimeterM))</span>
+
+<span class="fc" id="L45">    override suspend fun get(remoteId: Int): SurveyValidationDto? = try {</span>
+<span class="pc" id="L46">        api.api().validation(remoteId)</span>
+<span class="fc" id="L47">    } catch (e: retrofit2.HttpException) {</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (e.code() == 409) null else throw e</span>
+<span class="fc" id="L49">    }</span>
+
+    override suspend fun submit(remoteId: Int, readings: Map&lt;Int, List&lt;Double&gt;&gt;, realAreaM2: Double?) =
+<span class="fc" id="L52">        api.api().putReferences(</span>
+<span class="fc" id="L53">            remoteId,</span>
+<span class="fc" id="L54">            ReferencesDto(</span>
+<span class="fc" id="L55">                walls = readings.toSortedMap().map { (i, r) -&gt; WallReferenceDto(i, r) },</span>
+<span class="fc" id="L56">                realAreaM2 = realAreaM2,</span>
+            ),
+<span class="fc" id="L58">        )</span>
+}
+
+/** Calibraciones de sensores hechas en la app (se guardan también en el servidor). */
+interface CalibrationRepository {
+    suspend fun save(kind: String, params: Map&lt;String, Double&gt;)
+}
+
+<span class="fc" id="L66">class DefaultCalibrationRepository(private val api: ApiClient) : CalibrationRepository {</span>
+    override suspend fun save(kind: String, params: Map&lt;String, Double&gt;) {
+<span class="fc" id="L68">        api.api().saveCalibration(CalibrationDto(kind, android.os.Build.MODEL, params))</span>
+<span class="fc" id="L69">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

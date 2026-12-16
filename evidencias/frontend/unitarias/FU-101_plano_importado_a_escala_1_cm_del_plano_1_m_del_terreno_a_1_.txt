@@ -15,5 +15,5 @@ Resultado obtenido: 1:100 → 0.010 m/px, 12.73 cm; 1:500 → 0.050 m/px, 2.55 c
                     girado (1000, 0) px
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:18:06
+Fecha:              2026-12-16 12:10:47
 Captura:            FU-101_plano_importado_a_escala_1_cm_del_plano_1_m_del_terreno_a_1_.png

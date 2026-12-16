@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Repositories.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.data.repository</a> &gt; <span class="el_source">Repositories.kt</span></div><h1>Repositories.kt</h1><pre class="source lang-java linenums">package com.metrik.app.data.repository
+
+import android.os.Build
+import com.metrik.app.data.local.SurveyDao
+import com.metrik.app.data.local.toDomain
+import com.metrik.app.data.local.toEntity
+import com.metrik.app.data.remote.ApiClient
+import com.metrik.app.data.remote.CaptureDto
+import com.metrik.app.data.remote.GpsPointDto
+import com.metrik.app.data.remote.ProjectCreateDto
+import com.metrik.app.data.remote.ProjectDto
+import com.metrik.app.data.remote.RegisterRequest
+import com.metrik.app.data.remote.SurveyCreateDto
+import com.metrik.app.data.remote.SurveyDto
+import com.metrik.app.data.session.SessionStore
+import com.metrik.app.domain.GpsSample
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.domain.SurveyMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+// ---------------------------------------------------------------- autenticación
+
+interface AuthRepository {
+    suspend fun login(email: String, password: String)
+    suspend fun register(email: String, fullName: String, password: String)
+    suspend fun logout()
+}
+
+<span class="fc" id="L30">class DefaultAuthRepository(private val api: ApiClient, private val session: SessionStore) : AuthRepository {</span>
+<span class="fc" id="L31">    override suspend fun login(email: String, password: String) {</span>
+<span class="fc" id="L32">        val token = api.api().login(email.trim().lowercase(), password)</span>
+<span class="fc" id="L33">        session.saveLogin(token.accessToken, &quot;&quot;)</span>
+<span class="fc" id="L34">        val me = api.api().me()</span>
+<span class="fc" id="L35">        session.saveLogin(token.accessToken, me.fullName)</span>
+<span class="fc" id="L36">    }</span>
+
+    override suspend fun register(email: String, fullName: String, password: String) {
+<span class="fc" id="L39">        api.api().register(RegisterRequest(email.trim().lowercase(), fullName.trim(), password))</span>
+<span class="fc" id="L40">        login(email, password)</span>
+<span class="fc" id="L41">    }</span>
+
+<span class="fc" id="L43">    override suspend fun logout() = session.logout()</span>
+}
+
+// ---------------------------------------------------------------- proyectos
+
+interface ProjectRepository {
+    suspend fun list(): List&lt;ProjectDto&gt;
+    suspend fun create(name: String, description: String?): ProjectDto
+    suspend fun delete(id: Int)
+    suspend fun rename(id: Int, name: String): ProjectDto
+}
+
+<span class="fc" id="L55">class DefaultProjectRepository(private val api: ApiClient) : ProjectRepository {</span>
+<span class="fc" id="L56">    override suspend fun list() = api.api().projects()</span>
+
+    override suspend fun create(name: String, description: String?) =
+<span class="pc bpc" id="L59" title="1 of 6 branches missed.">        api.api().createProject(ProjectCreateDto(name.trim(), description?.trim()?.ifBlank { null }))</span>
+
+    override suspend fun delete(id: Int) {
+<span class="fc" id="L62">        api.api().deleteProject(id)</span>
+<span class="fc" id="L63">    }</span>
+
+<span class="fc" id="L65">    override suspend fun rename(id: Int, name: String) = api.api().renameProject(id, com.metrik.app.data.remote.NameDto(name.trim()))</span>
+}
+
+// ---------------------------------------------------------------- recorridos (offline primero)
+
+interface SurveyRepository {
+    fun observeLocal(projectId: Int): Flow&lt;List&lt;LocalSurvey&gt;&gt;
+    suspend fun remote(projectId: Int): List&lt;SurveyDto&gt;
+    suspend fun saveLocal(survey: LocalSurvey): Long
+    suspend fun getLocal(id: Long): LocalSurvey?
+    suspend fun deleteLocal(id: Long)
+
+    /** Cambia el nombre del plano en el celular y, si ya está sincronizado, en el servidor. */
+    suspend fun rename(localId: Long, name: String)
+
+    /** Envía el recorrido al backend y guarda el id remoto. */
+    suspend fun sync(localId: Long): LocalSurvey
+
+    /** Sincroniza todos los recorridos pendientes; devuelve cuántos se enviaron. */
+    suspend fun syncPending(): Int
+
+    /**
+     * Descarga el detalle completo (con vértices) de un recorrido del servidor y lo guarda en el
+     * celular; si [existingLocalId] no es null, actualiza esa copia. Devuelve el id local.
+     */
+<span class="nc" id="L90">    suspend fun downloadRemote(projectId: Int, remoteId: Int, existingLocalId: Long? = null): Long =</span>
+<span class="nc" id="L91">        throw UnsupportedOperationException(&quot;downloadRemote&quot;)</span>
+}
+
+<span class="fc" id="L94">class DefaultSurveyRepository(private val api: ApiClient, private val dao: SurveyDao) : SurveyRepository {</span>
+<span class="nc" id="L95">    override fun observeLocal(projectId: Int) = dao.observeByProject(projectId).map { list -&gt; list.map { it.toDomain() } }</span>
+<span class="fc" id="L96">    override suspend fun remote(projectId: Int) = api.api().surveys(projectId)</span>
+<span class="fc" id="L97">    override suspend fun saveLocal(survey: LocalSurvey) = dao.insert(survey.toEntity())</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">    override suspend fun getLocal(id: Long) = dao.get(id)?.toDomain()</span>
+<span class="nc" id="L99">    override suspend fun deleteLocal(id: Long) = dao.delete(id)</span>
+
+    override suspend fun rename(localId: Long, name: String) {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        val local = requireNotNull(getLocal(localId)) { &quot;Recorrido $localId no existe&quot; }</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        local.remoteId?.let { api.api().renameSurvey(it, com.metrik.app.data.remote.NameDto(name.trim())) }</span>
+<span class="nc" id="L104">        dao.update(local.copy(name = name.trim()).toEntity())</span>
+<span class="nc" id="L105">    }</span>
+
+<span class="fc" id="L107">    override suspend fun sync(localId: Long): LocalSurvey {</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        val local = requireNotNull(getLocal(localId)) { &quot;Recorrido $localId no existe&quot; }</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        if (local.synced) return local</span>
+<span class="fc" id="L110">        val remote = api.api().createSurvey(local.projectId, local.toCreateDto())</span>
+        // El servidor vuelve a procesar el recorrido: se guarda su plano para que los muros
+        // (numeración y medidas) coincidan con los que usa la validación con wincha.
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        val updated = if (remote.vertices.size &gt;= 3) local.copy(</span>
+<span class="fc" id="L114">            remoteId = remote.id,</span>
+<span class="fc" id="L115">            vertices = remote.vertices.map { com.metrik.app.core.geometry.Point(it[0], it[1]) },</span>
+<span class="fc" id="L116">            areaM2 = remote.areaM2,</span>
+<span class="fc" id="L117">            perimeterM = remote.perimeterM,</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            closed = remote.closed,</span>
+<span class="fc" id="L119">        ) else local.copy(remoteId = remote.id)</span>
+<span class="fc" id="L120">        dao.update(updated.toEntity())</span>
+<span class="fc" id="L121">        return updated</span>
+    }
+
+<span class="fc" id="L124">    override suspend fun downloadRemote(projectId: Int, remoteId: Int, existingLocalId: Long?): Long {</span>
+<span class="fc" id="L125">        val d = api.api().survey(remoteId)</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        val survey = LocalSurvey(</span>
+<span class="fc" id="L127">            projectId = projectId,</span>
+<span class="fc" id="L128">            name = d.name,</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">            mode = if (d.mode == &quot;exterior&quot;) SurveyMode.EXTERIOR else SurveyMode.INTERIOR,</span>
+<span class="fc" id="L130">            vertices = d.vertices.map { com.metrik.app.core.geometry.Point(it[0], it[1]) },</span>
+<span class="fc" id="L131">            areaM2 = d.areaM2,</span>
+<span class="fc" id="L132">            perimeterM = d.perimeterM,</span>
+<span class="fc" id="L133">            scaleDenominator = d.scaleDenominator,</span>
+<span class="fc" id="L134">            closed = d.closed,</span>
+<span class="fc" id="L135">            remoteId = d.id,</span>
+        )
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (existingLocalId != null) {</span>
+<span class="fc" id="L138">            dao.update(survey.copy(id = existingLocalId).toEntity())</span>
+<span class="fc" id="L139">            return existingLocalId</span>
+        }
+<span class="nc" id="L141">        return dao.insert(survey.toEntity())</span>
+    }
+
+    override suspend fun syncPending(): Int {
+<span class="fc" id="L145">        var sent = 0</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">        for (entity in dao.pending()) runCatching { sync(entity.id) }.onSuccess { sent++ }</span>
+<span class="fc" id="L147">        return sent</span>
+    }
+}
+
+/** Lectura GPS → JSON del backend. Los campos nulos no se envían (`explicitNulls = false`). */
+<span class="fc" id="L152">fun GpsSample.toDto() = GpsPointDto(lat, lon, accuracyM, timestampS, satellites, cn0DbHz, vertexId)</span>
+
+<span class="fc" id="L154">fun LocalSurvey.toCreateDto(): SurveyCreateDto = SurveyCreateDto(</span>
+<span class="fc" id="L155">    name = name,</span>
+<span class="fc" id="L156">    mode = mode.api,</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">    deviceModel = listOfNotNull(Build.MANUFACTURER, Build.MODEL).joinToString(&quot; &quot;).trim().ifBlank { null },</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">    points = if (mode == SurveyMode.INTERIOR) points.map { listOf(it.x, it.y) } else emptyList(),</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">    corners = corners?.map { listOf(it.x, it.y) },</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">    gpsPoints = gps?.map { it.toDto() },</span>
+<span class="fc" id="L161">    scaleDenominator = scaleDenominator,</span>
+<span class="pc bpc" id="L162" title="2 of 4 branches missed.">    capture = if (mode == SurveyMode.INTERIOR) capture?.let { CaptureDto(it.odometry, it.trackingLossS, it.durationS) } else null,</span>
+<span class="pc bpc" id="L163" title="5 of 6 branches missed.">    transport = if (mode == SurveyMode.EXTERIOR) capture?.transport ?: &quot;walk&quot; else null,</span>
+<span class="fc" id="L164">)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

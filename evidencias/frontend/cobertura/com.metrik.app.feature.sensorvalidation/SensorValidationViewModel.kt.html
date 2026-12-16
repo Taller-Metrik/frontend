@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SensorValidationViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.sensorvalidation</a> &gt; <span class="el_source">SensorValidationViewModel.kt</span></div><h1>SensorValidationViewModel.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.sensorvalidation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.gps.FusedLocationSource
+import com.metrik.app.gps.LocationSource
+import com.metrik.app.sensors.TurnTracker
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+<span class="pc" id="L17">enum class SensorTab(val label: String) { GPS(&quot;GPS&quot;), STEPS(&quot;Pasos&quot;), TURN(&quot;Giro&quot;) }</span>
+
+<span class="fc" id="L19">data class SensorValidationState(</span>
+<span class="pc" id="L20">    val tab: SensorTab = SensorTab.GPS,</span>
+<span class="fc" id="L21">    val trials: List&lt;SensorTrial&gt; = emptyList(),</span>
+<span class="fc" id="L22">    val error: String? = null,</span>
+<span class="fc" id="L23">    val message: String? = null,</span>
+
+    // GPS
+<span class="fc" id="L26">    val refLatText: String = &quot;&quot;,</span>
+<span class="fc" id="L27">    val refLonText: String = &quot;&quot;,</span>
+<span class="fc" id="L28">    val gpsRunning: Boolean = false,</span>
+<span class="fc" id="L29">    val gpsValid: Int = 0,</span>
+<span class="fc" id="L30">    val gpsDiscarded: Int = 0,</span>
+<span class="fc" id="L31">    val gpsResult: SensorTrial? = null,</span>
+<span class="fc" id="L32">    val gpsNotice: String? = null,</span>
+
+    // Pasos
+<span class="fc" id="L35">    val refStepsText: String = &quot;100&quot;,</span>
+<span class="fc" id="L36">    val stepsRunning: Boolean = false,</span>
+<span class="fc" id="L37">    val stepsDetected: Int = 0,</span>
+<span class="fc" id="L38">    val stepsResult: SensorTrial? = null,</span>
+<span class="fc" id="L39">    val stepsNotice: String? = null,</span>
+
+    // Giro
+<span class="fc" id="L42">    val refTurnText: String = &quot;90&quot;,</span>
+<span class="fc" id="L43">    val turnSense: TurnSense = TurnSense.RIGHT,</span>
+    /** Se pidió marcar el inicio y se espera la primera lectura de orientación. */
+<span class="fc" id="L45">    val turnWaiting: Boolean = false,</span>
+<span class="fc" id="L46">    val turnMarked: Boolean = false,</span>
+<span class="fc" id="L47">    val turnResult: SensorTrial? = null,</span>
+<span class="fc" id="L48">    val turnNotice: String? = null,</span>
+<span class="fc" id="L49">)</span>
+
+/**
+ * Ensayos de validación de sensores (GPS, pasos, giro). Reutiliza las fuentes de la app: el proveedor GPS que usa el
+ * recorrido ([location], antes de `GpsTrackFilter`), el detector de pasos del modo interior ([steps]) y el rumbo con
+ * `TurnTracker` ([heading], el mismo flujo que recibe `MeasureViewModel`). Los ensayos se guardan solo en el celular.
+ */
+<span class="fc" id="L56">class SensorValidationViewModel(</span>
+<span class="fc" id="L57">    private val location: LocationSource,</span>
+<span class="fc" id="L58">    private val steps: Flow&lt;Unit&gt;,</span>
+<span class="fc" id="L59">    private val heading: Flow&lt;Double&gt;?,</span>
+<span class="fc" id="L60">    private val store: SensorTrialStore,</span>
+<span class="fc" id="L61">    private val export: suspend (fileName: String, bytes: ByteArray) -&gt; String,</span>
+<span class="fc" id="L62">    private val device: String,</span>
+<span class="fc" id="L63">    private val appVersion: String,</span>
+<span class="pc" id="L64">    private val headingSource: String = &quot;no disponible&quot;,</span>
+<span class="pc" id="L65">    private val stepsAvailable: Boolean = true,</span>
+<span class="fc" id="L66">    private val gpsConfig: String = FusedLocationSource.CONFIG_DESCRIPTION,</span>
+<span class="fc" id="L67">    private val stepsConfig: String = STEPS_CONFIG,</span>
+<span class="pc" id="L68">    private val nowMs: () -&gt; Long = System::currentTimeMillis,</span>
+<span class="pc" id="L69">    private val newId: () -&gt; String = { UUID.randomUUID().toString().take(8) },</span>
+<span class="fc" id="L70">) : ViewModel() {</span>
+<span class="fc" id="L71">    private val _state = MutableStateFlow(SensorValidationState())</span>
+<span class="fc" id="L72">    val state: StateFlow&lt;SensorValidationState&gt; = _state</span>
+
+    private var gpsJob: Job? = null
+    private var gpsCollector: GpsTrialCollector? = null
+    private var gpsStartedMs = 0L
+
+    private var stepsJob: Job? = null
+    private var stepsStartedMs = 0L
+
+<span class="fc" id="L81">    private val turns = TurnTracker()</span>
+    private var turnJob: Job? = null
+    private var turnStartedMs = 0L
+    private var headingsSinceMark = 0
+
+<span class="fc" id="L86">    init {</span>
+<span class="fc" id="L87">        viewModelScope.launch { _state.update { it.copy(trials = store.all()) } }</span>
+<span class="fc" id="L88">    }</span>
+
+<span class="nc" id="L90">    fun onTab(tab: SensorTab) = _state.update { it.copy(tab = tab, error = null, message = null) }</span>
+<span class="fc" id="L91">    fun onRefLat(text: String) = _state.update { it.copy(refLatText = text) }</span>
+<span class="fc" id="L92">    fun onRefLon(text: String) = _state.update { it.copy(refLonText = text) }</span>
+<span class="fc" id="L93">    fun onRefSteps(text: String) = _state.update { it.copy(refStepsText = text) }</span>
+<span class="fc" id="L94">    fun onRefTurn(text: String) = _state.update { it.copy(refTurnText = text) }</span>
+<span class="fc" id="L95">    fun onTurnSense(sense: TurnSense) = _state.update { it.copy(turnSense = sense) }</span>
+
+    // ───────────────────────────── GPS ─────────────────────────────
+
+    /** Valida la referencia (latitud/longitud) antes de pedir el permiso o empezar. */
+    fun gpsInputsValid(): Boolean {
+<span class="fc" id="L101">        val s = _state.value</span>
+<span class="fc" id="L102">        val lat = SensorMetrics.parseCoordinate(s.refLatText, -90.0, 90.0)</span>
+<span class="fc" id="L103">        val lon = SensorMetrics.parseCoordinate(s.refLonText, -180.0, 180.0)</span>
+<span class="fc" id="L104">        val msg = when {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            lat == null -&gt; &quot;Latitud de referencia no válida (entre −90 y 90)&quot;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            lon == null -&gt; &quot;Longitud de referencia no válida (entre −180 y 180)&quot;</span>
+<span class="fc" id="L107">            else -&gt; null</span>
+        }
+<span class="fc" id="L109">        _state.update { it.copy(error = msg) }</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        return msg == null</span>
+    }
+
+<span class="fc" id="L113">    fun onLocationDenied() = _state.update {</span>
+<span class="fc" id="L114">        it.copy(error = &quot;Permiso de ubicación denegado: actívalo en los ajustes del celular para medir el GPS&quot;, gpsRunning = false)</span>
+<span class="fc" id="L115">    }</span>
+
+    fun startGps() {
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        if (_state.value.gpsRunning || !gpsInputsValid()) return</span>
+<span class="fc" id="L119">        val lat = SensorMetrics.parseCoordinate(_state.value.refLatText, -90.0, 90.0)!!</span>
+<span class="fc" id="L120">        val lon = SensorMetrics.parseCoordinate(_state.value.refLonText, -180.0, 180.0)!!</span>
+<span class="fc" id="L121">        gpsStartedMs = nowMs()</span>
+<span class="fc" id="L122">        val collector = GpsTrialCollector(lat, lon, startedAtEpochS = gpsStartedMs / 1000.0)</span>
+<span class="fc" id="L123">        gpsCollector = collector</span>
+<span class="fc" id="L124">        _state.update { it.copy(gpsRunning = true, gpsValid = 0, gpsDiscarded = 0, gpsResult = null, gpsNotice = null, error = null, message = null) }</span>
+<span class="fc" id="L125">        gpsJob = viewModelScope.launch {</span>
+<span class="fc" id="L126">            try {</span>
+<span class="pc" id="L127">                location.samples.collect { sample -&gt;</span>
+<span class="fc" id="L128">                    collector.offer(sample)</span>
+<span class="fc" id="L129">                    _state.update { it.copy(gpsValid = collector.readings.size, gpsDiscarded = collector.discarded) }</span>
+<span class="fc" id="L130">                }</span>
+<span class="fc" id="L131">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L132">                throw e</span>
+<span class="nc" id="L133">            } catch (e: Exception) {</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                _state.update { it.copy(gpsRunning = false, error = &quot;No se pudo leer el GPS: ${e.message ?: e::class.simpleName}&quot;) }</span>
+            }
+<span class="nc" id="L136">        }</span>
+<span class="fc" id="L137">    }</span>
+
+    fun finishGps() {
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        val collector = gpsCollector ?: return</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        if (!_state.value.gpsRunning) return</span>
+<span class="fc" id="L142">        stopGps()</span>
+<span class="fc" id="L143">        val rmse = collector.rmse()</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (rmse == null) {</span>
+<span class="fc" id="L145">            _state.update { it.copy(gpsNotice = &quot;Sin datos para calcular el RMSE&quot;, gpsResult = null) }</span>
+<span class="fc" id="L146">            return</span>
+        }
+<span class="fc" id="L148">        val trial = newTrial(</span>
+<span class="fc" id="L149">            kind = TrialKind.GPS, durationS = (nowMs() - gpsStartedMs) / 1000.0,</span>
+<span class="fc" id="L150">            reference = 0.0, observed = rmse, error = rmse,</span>
+<span class="fc" id="L151">            source = &quot;FusedLocationProvider (LocationSource de MetriK)&quot;, config = gpsConfig,</span>
+<span class="fc" id="L152">        ).copy(</span>
+<span class="fc" id="L153">            refLat = collector.refLat, refLon = collector.refLon, readings = collector.readings.toList(),</span>
+<span class="fc" id="L154">            discardedInvalid = collector.invalid, discardedDuplicate = collector.duplicates, discardedStale = collector.stale,</span>
+        )
+<span class="fc" id="L156">        save(trial) { it.copy(gpsResult = trial) }</span>
+<span class="fc" id="L157">    }</span>
+
+    fun cancelGps() {
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (!_state.value.gpsRunning) return</span>
+<span class="fc" id="L161">        stopGps()</span>
+<span class="fc" id="L162">        _state.update { it.copy(gpsNotice = &quot;Ensayo cancelado: no se guardó&quot;, gpsResult = null) }</span>
+<span class="fc" id="L163">    }</span>
+
+    private fun stopGps() {
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        gpsJob?.cancel(); gpsJob = null</span>
+<span class="fc" id="L167">        _state.update { it.copy(gpsRunning = false) }</span>
+<span class="fc" id="L168">    }</span>
+
+    // ───────────────────────────── Pasos ─────────────────────────────
+
+    fun startSteps() {
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        if (_state.value.stepsRunning) return</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (SensorMetrics.parseSteps(_state.value.refStepsText) == null) {</span>
+<span class="fc" id="L175">            _state.update { it.copy(error = &quot;Los pasos de referencia deben ser un entero positivo&quot;) }</span>
+<span class="fc" id="L176">            return</span>
+        }
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (!stepsAvailable) {</span>
+<span class="fc" id="L179">            _state.update { it.copy(error = &quot;Este celular no tiene acelerómetro: no se pueden contar pasos&quot;) }</span>
+<span class="fc" id="L180">            return</span>
+        }
+<span class="fc" id="L182">        stepsStartedMs = nowMs()</span>
+<span class="fc" id="L183">        _state.update { it.copy(stepsRunning = true, stepsDetected = 0, stepsResult = null, stepsNotice = null, error = null, message = null) }</span>
+<span class="fc" id="L184">        stepsJob = viewModelScope.launch {</span>
+<span class="fc" id="L185">            try {</span>
+<span class="pc" id="L186">                steps.collect { _state.update { s -&gt; s.copy(stepsDetected = s.stepsDetected + 1) } }</span>
+<span class="fc" id="L187">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L188">                throw e</span>
+<span class="nc" id="L189">            } catch (e: Exception) {</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">                _state.update { it.copy(stepsRunning = false, error = &quot;No se pudo leer el acelerómetro: ${e.message ?: e::class.simpleName}&quot;) }</span>
+            }
+<span class="nc" id="L192">        }</span>
+<span class="fc" id="L193">    }</span>
+
+    /** Un ensayo finalizado con 0 pasos detectados es válido (error 100 %); uno cancelado no se guarda. */
+    fun finishSteps() {
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (!_state.value.stepsRunning) return</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        val reference = SensorMetrics.parseSteps(_state.value.refStepsText) ?: return</span>
+<span class="fc" id="L199">        stopSteps()</span>
+<span class="fc" id="L200">        val detected = _state.value.stepsDetected</span>
+<span class="fc" id="L201">        val error = SensorMetrics.stepErrorPct(reference, detected)</span>
+<span class="fc" id="L202">        val trial = newTrial(</span>
+<span class="fc" id="L203">            kind = TrialKind.STEPS, durationS = (nowMs() - stepsStartedMs) / 1000.0,</span>
+<span class="fc" id="L204">            reference = reference.toDouble(), observed = detected.toDouble(), error = error,</span>
+<span class="fc" id="L205">            source = &quot;StepDetector (el mismo del modo interior por pasos)&quot;, config = stepsConfig,</span>
+        )
+<span class="fc" id="L207">        save(trial) { it.copy(stepsResult = trial) }</span>
+<span class="fc" id="L208">    }</span>
+
+    fun cancelSteps() {
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (!_state.value.stepsRunning) return</span>
+<span class="fc" id="L212">        stopSteps()</span>
+<span class="fc" id="L213">        _state.update { it.copy(stepsNotice = &quot;Ensayo cancelado: no se guardó&quot;, stepsResult = null) }</span>
+<span class="fc" id="L214">    }</span>
+
+    private fun stopSteps() {
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        stepsJob?.cancel(); stepsJob = null</span>
+<span class="fc" id="L218">        _state.update { it.copy(stepsRunning = false) }</span>
+<span class="fc" id="L219">    }</span>
+
+    // ───────────────────────────── Giro ─────────────────────────────
+
+    /**
+     * Empieza a leer la orientación; al llegar la primera lectura queda marcado el inicio (el giro estimado se mide
+     * desde ahí con `TurnTracker`, que desenrolla el cruce de ±180°).
+     */
+    fun markTurnStart() {
+<span class="fc" id="L228">        val s = _state.value</span>
+<span class="pc bpc" id="L229" title="2 of 4 branches missed.">        if (s.turnMarked || s.turnWaiting) return</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (SensorMetrics.parseAngle(s.refTurnText) == null) {</span>
+<span class="fc" id="L231">            _state.update { it.copy(error = &quot;El ángulo de referencia debe ser mayor que 0 y hasta 360°&quot;) }</span>
+<span class="fc" id="L232">            return</span>
+        }
+<span class="fc" id="L234">        val flow = heading</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (flow == null) {</span>
+<span class="fc" id="L236">            _state.update { it.copy(error = &quot;Este celular no tiene sensor de orientación: no se puede medir el giro&quot;) }</span>
+<span class="fc" id="L237">            return</span>
+        }
+<span class="fc" id="L239">        turns.reset()</span>
+<span class="fc" id="L240">        headingsSinceMark = 0</span>
+<span class="fc" id="L241">        turnStartedMs = nowMs()</span>
+<span class="fc" id="L242">        _state.update { it.copy(turnWaiting = true, turnMarked = false, turnResult = null, turnNotice = null, error = null, message = null) }</span>
+<span class="fc" id="L243">        turnJob = viewModelScope.launch {</span>
+<span class="fc" id="L244">            try {</span>
+<span class="pc" id="L245">                flow.collect { deg -&gt;</span>
+<span class="fc" id="L246">                    turns.onHeading(deg)</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">                    if (_state.value.turnWaiting) {</span>
+<span class="fc" id="L248">                        turns.corner() // fija la referencia de «inicio» (el giro crudo se mide desde aquí)</span>
+<span class="fc" id="L249">                        headingsSinceMark = 0</span>
+<span class="fc" id="L250">                        turnStartedMs = nowMs()</span>
+<span class="fc" id="L251">                        _state.update { it.copy(turnWaiting = false, turnMarked = true) }</span>
+<span class="fc" id="L252">                    } else headingsSinceMark++</span>
+<span class="fc" id="L253">                }</span>
+<span class="fc" id="L254">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L255">                throw e</span>
+<span class="nc" id="L256">            } catch (e: Exception) {</span>
+<span class="nc" id="L257">                stopTurn()</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">                _state.update { it.copy(error = &quot;No se pudo leer la orientación: ${e.message ?: e::class.simpleName}&quot;) }</span>
+            }
+<span class="nc" id="L260">        }</span>
+<span class="fc" id="L261">    }</span>
+
+    fun markTurnEnd() {
+<span class="fc" id="L264">        val s = _state.value</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">        if (!s.turnMarked) return</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        val angle = SensorMetrics.parseAngle(s.refTurnText) ?: return</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        if (headingsSinceMark == 0) {</span>
+<span class="fc" id="L268">            _state.update { it.copy(error = &quot;Aún no hay lecturas de orientación nuevas: gira el celular y vuelve a marcar el fin&quot;) }</span>
+<span class="fc" id="L269">            return</span>
+        }
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">        val estimated = turns.corner()?.first // giro crudo (antes del ajuste a 90°), con signo: + horario</span>
+<span class="fc" id="L272">        stopTurn()</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        if (estimated == null) {</span>
+<span class="nc" id="L274">            _state.update { it.copy(error = &quot;Sin lecturas de orientación&quot;) }</span>
+<span class="nc" id="L275">            return</span>
+        }
+<span class="fc" id="L277">        val reference = SensorMetrics.signedReference(angle, s.turnSense)</span>
+<span class="fc" id="L278">        val trial = newTrial(</span>
+<span class="fc" id="L279">            kind = TrialKind.TURN, durationS = (nowMs() - turnStartedMs) / 1000.0,</span>
+<span class="fc" id="L280">            reference = reference, observed = estimated, error = SensorMetrics.turnErrorDeg(estimated, reference),</span>
+<span class="fc" id="L281">            source = &quot;TurnTracker sobre $headingSource&quot;,</span>
+<span class="fc" id="L282">            config = &quot;Giro crudo (turnRawDeg, sin ajuste a 90°); convención: positivo = derecha (horario), negativo = izquierda&quot;,</span>
+<span class="fc" id="L283">        ).copy(turnSense = s.turnSense.name)</span>
+<span class="fc" id="L284">        save(trial) { it.copy(turnResult = trial) }</span>
+<span class="fc" id="L285">    }</span>
+
+    fun cancelTurn() {
+<span class="fc" id="L288">        val s = _state.value</span>
+<span class="pc bpc" id="L289" title="3 of 4 branches missed.">        if (!s.turnMarked &amp;&amp; !s.turnWaiting) return</span>
+<span class="fc" id="L290">        stopTurn()</span>
+<span class="fc" id="L291">        _state.update { it.copy(turnNotice = &quot;Ensayo cancelado: no se guardó&quot;, turnResult = null) }</span>
+<span class="fc" id="L292">    }</span>
+
+    private fun stopTurn() {
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        turnJob?.cancel(); turnJob = null</span>
+<span class="fc" id="L296">        _state.update { it.copy(turnWaiting = false, turnMarked = false) }</span>
+<span class="fc" id="L297">    }</span>
+
+    // ───────────────────────────── Historial y exportación ─────────────────────────────
+
+    fun deleteTrial(id: String) {
+<span class="fc" id="L302">        viewModelScope.launch {</span>
+<span class="fc" id="L303">            store.delete(id)</span>
+<span class="fc" id="L304">            _state.update { s -&gt; s.copy(trials = s.trials.filterNot { it.id == id }) }</span>
+<span class="fc" id="L305">        }</span>
+<span class="fc" id="L306">    }</span>
+
+    /** Exporta un ensayo (o todos si [id] es null) a Descargas/MetriK. */
+<span class="nc" id="L309">    fun exportCsv(id: String? = null) {</span>
+<span class="pc bpc" id="L310" title="3 of 4 branches missed.">        val trials = _state.value.trials.filter { id == null || it.id == id }</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">        if (trials.isEmpty()) {</span>
+<span class="fc" id="L312">            _state.update { it.copy(error = &quot;No hay ensayos para exportar&quot;) }</span>
+<span class="fc" id="L313">            return</span>
+        }
+<span class="fc" id="L315">        viewModelScope.launch {</span>
+<span class="pc bpc" id="L316" title="1 of 2 branches missed.">            val name = &quot;MetriK_validacion_sensores_&quot; + (id ?: &quot;todos&quot;) + &quot;_&quot; + nowMs() + &quot;.csv&quot;</span>
+<span class="pc" id="L317">            runCatching { export(name, SensorTrialCsv.build(trials).toByteArray(Charsets.UTF_8)) }</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                .onSuccess { path -&gt; _state.update { it.copy(message = &quot;CSV guardado en $path&quot;, error = null) } }</span>
+<span class="pc bpc" id="L319" title="3 of 4 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = &quot;No se pudo exportar: ${t.message ?: t::class.simpleName}&quot;) } }</span>
+<span class="fc" id="L320">        }</span>
+<span class="fc" id="L321">    }</span>
+
+    // ───────────────────────────── Utilidades ─────────────────────────────
+
+    private fun newTrial(
+        kind: TrialKind, durationS: Double, reference: Double, observed: Double, error: Double, source: String, config: String,
+<span class="fc" id="L327">    ) = SensorTrial(</span>
+<span class="fc" id="L328">        id = newId(), createdAtMs = nowMs(), device = device, appVersion = appVersion, kind = kind, durationS = durationS,</span>
+<span class="fc" id="L329">        reference = reference, observed = observed, error = error, unit = kind.unit, source = source, config = config,</span>
+<span class="fc" id="L330">    )</span>
+
+    private fun save(trial: SensorTrial, update: (SensorValidationState) -&gt; SensorValidationState) {
+<span class="fc" id="L333">        _state.update { update(it).copy(trials = it.trials + trial) }</span>
+<span class="fc" id="L334">        viewModelScope.launch {</span>
+<span class="pc" id="L335">            runCatching { store.add(trial) }</span>
+<span class="pc bpc" id="L336" title="3 of 4 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = &quot;El resultado se muestra, pero no se pudo guardar: ${t.message ?: t::class.simpleName}&quot;) } }</span>
+<span class="fc" id="L337">        }</span>
+<span class="fc" id="L338">    }</span>
+
+    companion object {
+        const val STEPS_CONFIG = &quot;StepDetector con los parametros por defecto del modo interior por pasos; sin WalkingGate&quot;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

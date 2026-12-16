@@ -1,0 +1,15 @@
+ID:                 FC-04
+Nombre:             Ajustes: modo de medición
+Tipo:               Caja negra (frontend)
+Requisito:          RNF-06
+Archivo:            com.metrik.app.blackbox.BlackBoxTest :: modoAjustes
+Objetivo:           Verificar que el usuario elige cómo medir y que no se muestra ninguna
+                    configuración técnica de conexión.
+Precondiciones:     Ninguna.
+Datos de entrada:   Tocar 'Pasos' y luego 'Cámara (ARCore)'
+Resultado esperado: Se guarda la opción elegida; no existe campo de URL del servidor
+Resultado obtenido: modo guardado=arcore; sin campo de URL=true
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FC-04_ajustes_modo_de_medicion.png

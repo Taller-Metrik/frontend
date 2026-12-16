@@ -11,5 +11,5 @@ Resultado obtenido: Ambiente en U (exacto 24.000 m², 28.000 m) · |error| medio
                     después 0.131% · perímetro: antes 39.147% → después 0.107% · suavizado OK 10/10
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:20:20
+Fecha:              2026-12-16 12:12:47
 Captura:            FU-122_error_de_area_y_perimetro_ambiente_en_u_concavo.png

@@ -12,5 +12,5 @@ Resultado obtenido: PATCH /api/v1/projects/7 {"name":"Pabellón B"} → 'Pabell�
                     /api/v1/projects/7
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:15
+Fecha:              2026-12-16 12:08:12
 Captura:            FI-22_renombrar_y_eliminar_proyecto.png

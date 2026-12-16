@@ -1,0 +1,15 @@
+ID:                 FC-03
+Nombre:             Lecturas de wincha: entradas inválidas y límites
+Tipo:               Caja negra (frontend)
+Requisito:          RF-13
+Archivo:            com.metrik.app.blackbox.BlackBoxTest :: lecturasWincha
+Objetivo:           Verificar la validación de las lecturas de wincha antes de enviarlas.
+Precondiciones:     Ninguna.
+Datos de entrada:   Muro 1 'abc', muro 2 '0', muro 3 '200.01'; luego 5 / 4,00 / 5 / 4 m
+Resultado esperado: 'No es un número', 'Debe ser mayor que 0', 'Máximo 200 m'; luego reporte 'Cumple
+                    el objetivo'
+Resultado obtenido: 3 errores mostrados; con datos válidos → 'Cumple el objetivo (≤ 3 %)'
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FC-03_lecturas_de_wincha_entradas_invalidas_y_limites.png

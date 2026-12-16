@@ -1,0 +1,16 @@
+ID:                 FF-03
+Nombre:             Análisis ML y validación con wincha
+Tipo:               Funcional (frontend)
+Requisito:          CU-06 (RF-13, RF-14, RF-15)
+Archivo:            com.metrik.app.functional.FlujoFuncionalTest :: mlYValidacion
+Objetivo:           Verificar: medir → analizar con ML → registrar lecturas de wincha → ver margen
+                    de error.
+Precondiciones:     Sesión iniciada; odómetro simulado inyectado por la prueba
+Datos de entrada:   Recorrido simulado; 'Analizar ML'; lecturas 5 / 4 / 5 / 4 m
+Resultado esperado: Probabilidad de confiable visible; reporte con MAE y 'Cumple el objetivo'
+Resultado obtenido: ML: probabilidad mostrada; validación: reporte con veredicto 'Cumple el
+                    objetivo'
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FF-03_analisis_ml_y_validacion_con_wincha.png

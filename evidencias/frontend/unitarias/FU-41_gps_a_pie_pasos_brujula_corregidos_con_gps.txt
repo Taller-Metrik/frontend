@@ -14,5 +14,5 @@ Resultado obtenido: puntos=121, área real=533.6 m², combinada=486.7 m² (8.8 %
                     (17.4 %)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:52
+Fecha:              2026-12-16 12:16:45
 Captura:            FU-41_gps_a_pie_pasos_brujula_corregidos_con_gps.png

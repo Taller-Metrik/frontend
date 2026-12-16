@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidationFeature.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.validation</a> &gt; <span class="el_source">ValidationFeature.kt</span></div><h1>ValidationFeature.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.validation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.data.remote.ErrorReportDto
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.SurveyRepository
+import com.metrik.app.data.repository.ValidationRepository
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.LoadingButton
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.StatRow
+import com.metrik.app.ui.components.m
+import com.metrik.app.ui.components.pct
+import com.metrik.app.ui.theme.MetrikColors
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/** Reglas de entrada de las lecturas de wincha (particiones y valores límite de caja negra). */
+object ReadingValidator {
+    const val MAX_M = 200.0
+
+    sealed interface Result {
+<span class="pc" id="L54">        data class Ok(val value: Double) : Result</span>
+        data object Empty : Result
+<span class="pc" id="L56">        data class Invalid(val reason: String) : Result</span>
+    }
+
+    fun parse(text: String): Result {
+<span class="fc" id="L60">        val t = text.trim().replace(',', '.')</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (t.isEmpty()) return Result.Empty</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        val v = t.toDoubleOrNull() ?: return Result.Invalid(&quot;No es un número&quot;)</span>
+<span class="fc" id="L63">        return when {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            v &lt;= 0.0 -&gt; Result.Invalid(&quot;Debe ser mayor que 0&quot;)</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            v &gt; MAX_M -&gt; Result.Invalid(&quot;Máximo ${MAX_M.toInt()} m&quot;)</span>
+<span class="fc" id="L66">            else -&gt; Result.Ok(v)</span>
+        }
+    }
+}
+
+<span class="nc" id="L71">data class ValidationUiState(</span>
+<span class="nc" id="L72">    val survey: LocalSurvey? = null,</span>
+<span class="nc" id="L73">    val readings: Map&lt;Int, Pair&lt;String, String&gt;&gt; = emptyMap(),</span>
+<span class="nc" id="L74">    val realArea: String = &quot;&quot;,</span>
+<span class="nc" id="L75">    val fieldErrors: Map&lt;String, String&gt; = emptyMap(),</span>
+<span class="nc" id="L76">    val loading: Boolean = false,</span>
+<span class="nc" id="L77">    val report: ErrorReportDto? = null,</span>
+<span class="nc" id="L78">    val warnings: List&lt;String&gt; = emptyList(),</span>
+<span class="nc" id="L79">    val error: String? = null,</span>
+<span class="nc" id="L80">)</span>
+
+<span class="nc" id="L82">class ValidationViewModel(</span>
+<span class="nc" id="L83">    private val localId: Long,</span>
+<span class="nc" id="L84">    private val surveys: SurveyRepository,</span>
+<span class="nc" id="L85">    private val repo: ValidationRepository,</span>
+) : ViewModel() {
+<span class="nc" id="L87">    private val _state = MutableStateFlow(ValidationUiState())</span>
+<span class="nc" id="L88">    val state: StateFlow&lt;ValidationUiState&gt; = _state</span>
+
+<span class="nc" id="L90">    init {</span>
+<span class="nc" id="L91">        viewModelScope.launch {</span>
+<span class="nc" id="L92">            val local = surveys.getLocal(localId)</span>
+            // Los muros deben ser los mismos que tiene el servidor (la validación los compara por número).
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            val rid = local?.remoteId</span>
+<span class="nc bnc" id="L95" title="All 4 branches missed.">            val fresh = if (local != null &amp;&amp; rid != null) {</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed.">                runCatching { surveys.downloadRemote(local.projectId, rid, local.id) }.getOrNull()?.let { surveys.getLocal(it) }</span>
+<span class="nc" id="L97">            } else null</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            _state.update { it.copy(survey = fresh ?: local) }</span>
+<span class="nc" id="L99">        }</span>
+<span class="nc" id="L100">    }</span>
+
+<span class="nc" id="L102">    fun onReading(wall: Int, first: Boolean, text: String) = _state.update {</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        val (a, b) = it.readings[wall] ?: (&quot;&quot; to &quot;&quot;)</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        it.copy(readings = it.readings + (wall to if (first) text to b else a to text), fieldErrors = it.fieldErrors - &quot;w$wall&quot;)</span>
+<span class="nc" id="L105">    }</span>
+
+<span class="nc" id="L107">    fun onRealArea(text: String) = _state.update { it.copy(realArea = text, fieldErrors = it.fieldErrors - &quot;area&quot;) }</span>
+
+    fun submit() {
+<span class="nc" id="L110">        val s = _state.value</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        val survey = s.survey ?: return</span>
+<span class="nc" id="L112">        val errors = mutableMapOf&lt;String, String&gt;()</span>
+<span class="nc" id="L113">        val readings = mutableMapOf&lt;Int, List&lt;Double&gt;&gt;()</span>
+<span class="nc" id="L114">        val wallCount = Geometry.wallLengths(survey.vertices).size</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        for (i in 0 until wallCount) {</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">            val (a, b) = s.readings[i] ?: (&quot;&quot; to &quot;&quot;)</span>
+<span class="nc" id="L117">            val parsed = listOf(ReadingValidator.parse(a), ReadingValidator.parse(b))</span>
+<span class="nc" id="L118">            val invalid = parsed.filterIsInstance&lt;ReadingValidator.Result.Invalid&gt;().firstOrNull()</span>
+<span class="nc" id="L119">            val values = parsed.filterIsInstance&lt;ReadingValidator.Result.Ok&gt;().map { it.value }</span>
+<span class="nc" id="L120">            when {</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">                invalid != null -&gt; errors[&quot;w$i&quot;] = invalid.reason</span>
+<span class="nc bnc" id="L122" title="All 4 branches missed.">                values.isNotEmpty() -&gt; readings[i] = values</span>
+            }
+        }
+<span class="nc bnc" id="L125" title="All 4 branches missed.">        if (readings.isEmpty() &amp;&amp; errors.isEmpty()) errors[&quot;general&quot;] = &quot;Ingresa al menos la medida de un muro&quot;</span>
+<span class="nc" id="L126">        val area = when (val r = ReadingValidator.parse(s.realArea)) {</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">            is ReadingValidator.Result.Ok -&gt; r.value</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            is ReadingValidator.Result.Invalid -&gt; { errors[&quot;area&quot;] = r.reason; null }</span>
+<span class="nc" id="L129">            ReadingValidator.Result.Empty -&gt; null</span>
+        }
+<span class="nc bnc" id="L131" title="All 4 branches missed.">        if (errors.isNotEmpty()) { _state.update { it.copy(fieldErrors = errors, error = errors[&quot;general&quot;]) }; return }</span>
+
+<span class="nc" id="L133">        _state.update { it.copy(loading = true, error = null) }</span>
+<span class="nc" id="L134">        viewModelScope.launch {</span>
+<span class="nc" id="L135">            runCatching {</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">                val synced = if (survey.synced) survey else surveys.sync(survey.id)</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">                if (Geometry.wallLengths(synced.vertices).size != wallCount) {</span>
+                    // Al sincronizar, el servidor ajustó el plano: se muestran sus muros para volver a anotar
+<span class="nc" id="L139">                    _state.update { it.copy(survey = synced, readings = emptyMap()) }</span>
+<span class="nc" id="L140">                    error(&quot;El plano se ajustó al sincronizar y ahora tiene ${Geometry.wallLengths(synced.vertices).size} muros: revisa y vuelve a anotar las medidas&quot;)</span>
+                }
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                repo.submit(requireNotNull(synced.remoteId), readings, area)</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            }.onSuccess { r -&gt; _state.update { it.copy(loading = false, report = r.report, warnings = r.warnings) } }</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(loading = false, error = t.userMessage()) } }</span>
+<span class="nc" id="L145">        }</span>
+<span class="nc" id="L146">    }</span>
+}
+
+@Composable
+<span class="nc bnc" id="L150" title="All 2 branches missed.">fun ValidationScreen(vm: ValidationViewModel, onBack: () -&gt; Unit, onDashboard: (() -&gt; Unit)? = null) {</span>
+<span class="nc" id="L151">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L152">    val survey = s.survey</span>
+<span class="nc" id="L153">    Scaffold(topBar = { MetrikTopBar(&quot;Validar con wincha&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L154">        Column(</span>
+<span class="nc" id="L155">            Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(12.dp),</span>
+<span class="nc" id="L156">            verticalArrangement = Arrangement.spacedBy(8.dp),</span>
+        ) {
+<span class="nc" id="L158">            Text(</span>
+<span class="nc" id="L159">                &quot;Mide cada muro con la wincha de esquina a esquina, a ras del piso. Anota dos lecturas por muro para detectar errores de lectura.&quot;,</span>
+<span class="nc" id="L160">                style = MaterialTheme.typography.bodyMedium,</span>
+            )
+<span class="nc" id="L162">            ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            if (survey == null) return@Column</span>
+<span class="nc" id="L164">            androidx.compose.material3.Card(Modifier.fillMaxWidth().height(230.dp)) {</span>
+<span class="nc" id="L165">                com.metrik.app.ui.components.PlanDrawing(polygon = survey.vertices, numberWalls = true)</span>
+<span class="nc" id="L166">            }</span>
+<span class="nc" id="L167">            Text(</span>
+<span class="nc" id="L168">                &quot;El punto verde es la esquina donde empieza el Muro 1 (la pared donde empezaste a caminar). &quot; +</span>
+                    &quot;Los muros siguen en el orden en que recorriste el ambiente.&quot;,
+<span class="nc" id="L170">                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+            )
+<span class="nc" id="L172">            Geometry.wallLengths(survey.vertices).forEachIndexed { i, len -&gt;</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                val (a, b) = s.readings[i] ?: (&quot;&quot; to &quot;&quot;)</span>
+<span class="nc" id="L174">                val err = s.fieldErrors[&quot;w$i&quot;]</span>
+<span class="nc" id="L175">                Text(&quot;Muro ${i + 1} — app: ${len.m()}&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L176">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L177">                    ReadingField(a, &quot;Lectura 1 (m)&quot;, err, { vm.onReading(i, true, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_1&quot;))</span>
+<span class="nc" id="L178">                    ReadingField(b, &quot;Lectura 2 (m)&quot;, err, { vm.onReading(i, false, it) }, Modifier.weight(1f).testTag(&quot;reading_${i}_2&quot;))</span>
+<span class="nc" id="L179">                }</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">                err?.let {</span>
+<span class="nc" id="L181">                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(&quot;reading_error_$i&quot;))</span>
+<span class="nc" id="L182">                }</span>
+<span class="nc" id="L183">            }</span>
+<span class="nc" id="L184">            ReadingField(s.realArea, &quot;Área real (m², opcional)&quot;, s.fieldErrors[&quot;area&quot;], vm::onRealArea, Modifier.fillMaxWidth().testTag(&quot;real_area&quot;))</span>
+<span class="nc" id="L185">            LoadingButton(&quot;Calcular margen de error&quot;, s.loading, vm::submit, Modifier.fillMaxWidth().testTag(&quot;validation_submit&quot;))</span>
+
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
+<span class="nc" id="L188">                Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L189">                Card(Modifier.fillMaxWidth().testTag(&quot;validation_report&quot;)) {</span>
+<span class="nc" id="L190">                    Column(Modifier.padding(12.dp)) {</span>
+<span class="nc" id="L191">                        Text(&quot;Margen de error&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L192">                        StatRow(&quot;MAE&quot;, r.maeM.m(3))</span>
+<span class="nc" id="L193">                        StatRow(&quot;RMSE&quot;, r.rmseM.m(3))</span>
+<span class="nc" id="L194">                        StatRow(&quot;Sesgo&quot;, r.biasM.m(3))</span>
+<span class="nc" id="L195">                        StatRow(&quot;Error relativo medio&quot;, r.meanRelErrorPct.pct())</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                        r.areaErrorPct?.let { StatRow(&quot;Error de área&quot;, it.pct()) }</span>
+<span class="nc" id="L197">                        Text(</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">                            if (r.meetsTarget) &quot;Cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot; else &quot;No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                            color = if (r.meetsTarget) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold,</span>
+<span class="nc" id="L200">                            modifier = Modifier.testTag(&quot;validation_verdict&quot;),</span>
+                        )
+<span class="nc" id="L202">                        r.walls.forEach { w -&gt;</span>
+<span class="nc" id="L203">                            StatRow(&quot;Muro ${w.wallIndex + 1}&quot;, &quot;${w.measuredM.m()} vs ${w.realM.m()} (${String.format(Locale.US, &quot;%+.1f cm&quot;, w.errorM * 100)})&quot;)</span>
+<span class="nc" id="L204">                        }</span>
+<span class="nc" id="L205">                        s.warnings.forEach { Text(it, color = MetrikColors.Warn, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc" id="L206">                    }</span>
+<span class="nc" id="L207">                }</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">                if (onDashboard != null) {</span>
+<span class="nc" id="L209">                    androidx.compose.material3.Button(onClick = onDashboard, modifier = Modifier.fillMaxWidth().testTag(&quot;validation_dashboard&quot;)) {</span>
+<span class="nc" id="L210">                        Text(&quot;Ver dashboard de precisión&quot;)</span>
+<span class="nc" id="L211">                    }</span>
+<span class="nc" id="L212">                }</span>
+<span class="nc" id="L213">            }</span>
+<span class="nc" id="L214">        }</span>
+<span class="nc" id="L215">    }</span>
+<span class="nc" id="L216">}</span>
+
+@Composable
+<span class="nc" id="L219">private fun ReadingField(value: String, label: String, error: String?, onChange: (String) -&gt; Unit, modifier: Modifier) {</span>
+<span class="nc" id="L220">    OutlinedTextField(</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, isError = error != null,</span>
+<span class="nc" id="L222">        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier,</span>
+    )
+<span class="nc" id="L224">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

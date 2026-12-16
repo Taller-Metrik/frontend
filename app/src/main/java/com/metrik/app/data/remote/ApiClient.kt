@@ -57,7 +57,8 @@ class ApiClient(
 /** Convierte errores de red/HTTP en mensajes legibles para el usuario. */
 fun Throwable.userMessage(): String = when (this) {
     is HttpException -> {
-        val body = response()?.errorBody()?.string().orEmpty()
+        // Se lee una copia del cuerpo: string() lo consumiría y la 2.ª llamada vería un cuerpo vacío.
+        val body = response()?.errorBody()?.source()?.let { it.request(Long.MAX_VALUE); it.buffer.clone().readUtf8() }.orEmpty()
         val detail = runCatching {
             when (val d = MetrikJson.decodeFromString<ApiErrorDto>(body).detail) {
                 is JsonPrimitive -> d.content
@@ -72,5 +73,5 @@ fun Throwable.userMessage(): String = when (this) {
         }
     }
     is IOException -> "Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido"
-    else -> message ?: "Error inesperado"
+    else -> message ?: "Error inesperado (${this::class.java.simpleName})"
 }

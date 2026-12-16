@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GpsCorridor.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">GpsCorridor.kt</span></div><h1>GpsCorridor.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
+import kotlin.math.sqrt
+
+/**
+ * Ida y vuelta por un lugar angosto (un puente, una vereda): se sale de la partida por un corredor y se vuelve por el
+ * mismo, a pocos metros. El GPS de las esquinas marcadas en la vuelta (amontonadas cerca de la partida) deja ese lado
+ * en zigzag, con lados cortitos espurios y montado sobre la ida. Aquí se reconoce ese corredor sobre el polígono ya
+ * ajustado y la vuelta se deja como una franja limpia: paralela a la ida, a la separación media medida, sin cruzarla,
+ * conservando la partida y la esquina donde la vuelta se une con el resto de la figura. Función pura (sin Android).
+ */
+object GpsCorridor {
+    /** Rumbos opuestos: la vuelta (vista desde la partida) va hacia donde fue la ida, con esta tolerancia. */
+    private const val HEADING_TOLERANCE_DEG = 20.0
+    /** La vuelta va por el mismo corredor si sus esquinas quedan a menos de esto de la ida (a lo ancho). */
+    private const val MAX_SEPARATION_M = 8.0
+    /** Separación mínima con la que se dibuja la vuelta (que no quede encima de la ida). */
+    private const val MIN_SEPARATION_M = 0.5
+    /** Largo mínimo de la ida para hablar de un corredor. */
+    private const val MIN_CORRIDOR_LENGTH_M = 10.0
+    /** Holgura a lo largo: las esquinas de la vuelta pueden pasarse un poco de los extremos de la ida. */
+    private const val LONGITUDINAL_TOLERANCE_M = 5.0
+    /** Solapamiento: la unión de la vuelta con la figura debe estar al menos a esta fracción del largo de la ida. */
+    private const val MIN_OVERLAP_FRACTION = 0.6
+    /** Lado más corto que se deja en la vuelta regularizada (la llegada a la partida). */
+    private const val MIN_SIDE_M = 5.0
+    /** Retroceso a lo largo del corredor que delata el zigzag de la vuelta. */
+    private const val BACKTRACK_M = 1.0
+    /** Si el punto de llegada se aparta menos que esto de la recta unión→partida, la vuelta queda en un solo lado. */
+    private const val MIN_BEND_M = 0.3
+
+<span class="fc" id="L37">    data class Result(val vertices: List&lt;Point&gt;, val sigmasM: List&lt;Double&gt;?)</span>
+
+    /** Solo los vértices (ver [regularize]). */
+<span class="fc" id="L40">    fun regularize(vertices: List&lt;Point&gt;): List&lt;Point&gt; = regularize(vertices, null).vertices</span>
+
+    /**
+     * Si el polígono [vertices] (en el orden recorrido, empezando por la partida) tiene un tramo de ida y otro de
+     * vuelta por el mismo corredor, devuelve la figura con la vuelta regularizada; si no, exactamente los mismos
+     * vértices (y [sigmasM]). Las σ de los vértices que quedan se conservan; el de llegada nuevo toma la mayor de las
+     * esquinas que reemplaza.
+     */
+    fun regularize(vertices: List&lt;Point&gt;, sigmasM: List&lt;Double&gt;?): Result {
+<span class="fc" id="L49">        val same = Result(vertices, sigmasM)</span>
+<span class="pc bpc" id="L50" title="1 of 6 branches missed.">        if (vertices.size &lt; 5 || (sigmasM != null &amp;&amp; sigmasM.size != vertices.size)) return same</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (apex in vertices.indices) {</span>
+<span class="fc" id="L52">            val r = tryApex(vertices, sigmasM, apex)</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            if (r != null) return r</span>
+        }
+<span class="fc" id="L55">        return same</span>
+    }
+
+    /**
+     * Corredor que sale del vértice [apex]: la cadena anterior en el tiempo es la ida (se deja tal cual) y la otra la
+     * vuelta. En la partida (índice 0) la ida es la que sigue hacia adelante y la vuelta la que llega al final.
+     */
+    private fun tryApex(v: List&lt;Point&gt;, sigmas: List&lt;Double&gt;?, apex: Int): Result? {
+<span class="fc" id="L63">        val n = v.size</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        val refStep = if (apex == 0) 1 else -1</span>
+<span class="fc" id="L65">        val retStep = -refStep</span>
+<span class="fc" id="L66">        fun idx(step: Int, i: Int) = ((apex + step * i) % n + n) % n</span>
+<span class="fc" id="L67">        val p = v[apex]</span>
+
+        // Ida: segmentos seguidos con el rumbo del primero (±20°)
+<span class="fc" id="L70">        val first = v[idx(refStep, 1)] - p</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (first.norm &lt;= 0.0) return null</span>
+<span class="fc" id="L72">        val firstAngle = atan2(first.y, first.x)</span>
+<span class="fc" id="L73">        var refEnd = 1</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        while (refEnd + 1 &lt; n - 2) {</span>
+<span class="fc" id="L75">            val a = v[idx(refStep, refEnd)]</span>
+<span class="fc" id="L76">            val b = v[idx(refStep, refEnd + 1)]</span>
+<span class="fc" id="L77">            val d = b - a</span>
+<span class="pc bpc" id="L78" title="2 of 4 branches missed.">            if (d.norm &lt;= 0.0 || angleDiffDeg(atan2(d.y, d.x), firstAngle) &gt; HEADING_TOLERANCE_DEG) break</span>
+<span class="nc" id="L79">            refEnd++</span>
+        }
+<span class="fc" id="L81">        val refEndPoint = v[idx(refStep, refEnd)]</span>
+<span class="fc" id="L82">        val axis = refEndPoint - p</span>
+<span class="fc" id="L83">        val length = axis.norm</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (length &lt; MIN_CORRIDOR_LENGTH_M) return null</span>
+<span class="fc" id="L85">        val u = Point(axis.x / length, axis.y / length)</span>
+<span class="fc" id="L86">        fun along(q: Point) = (q.x - p.x) * u.x + (q.y - p.y) * u.y</span>
+<span class="fc" id="L87">        fun across(q: Point) = u.x * (q.y - p.y) - u.y * (q.x - p.x)</span>
+
+        // Vuelta: esquinas (desde la partida hacia atrás en el tiempo) dentro del corredor
+<span class="fc" id="L90">        val refIdx = (0..refEnd).map { idx(refStep, it) }.toSet()</span>
+<span class="fc" id="L91">        var m = 0</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        while (m + 1 &lt; n) {</span>
+<span class="fc" id="L93">            val k = idx(retStep, m + 1)</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (k in refIdx) break</span>
+            // Fuera de la partida, la vuelta no pasa por el índice 0 (sería dar la vuelta al orden del recorrido)
+<span class="fc bfc" id="L96" title="All 4 branches covered.">            if (apex != 0 &amp;&amp; k == 0) break</span>
+<span class="fc" id="L97">            val q = v[k]</span>
+<span class="fc" id="L98">            val t = along(q)</span>
+<span class="fc bfc" id="L99" title="All 6 branches covered.">            if (abs(across(q)) &gt;= MAX_SEPARATION_M || t &lt; -LONGITUDINAL_TOLERANCE_M || t &gt; length + LONGITUDINAL_TOLERANCE_M) break</span>
+<span class="fc" id="L100">            m++</span>
+        }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (m &lt; 2) return null // sin esquinas intermedias en la vuelta: no hay nada que limpiar</span>
+<span class="fc" id="L103">        val jIdx = idx(retStep, m)</span>
+        // El resto de la figura (entre el final de la ida y la unión) debe tener al menos una esquina
+<span class="fc" id="L105">        val restCount = n - (refEnd + 1) - m</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (restCount &lt; 1) return null</span>
+<span class="fc" id="L107">        val j = v[jIdx]</span>
+<span class="fc" id="L108">        val tJ = along(j)</span>
+<span class="fc" id="L109">        val latJ = across(j)</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (tJ &lt; MIN_OVERLAP_FRACTION * length) return null</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">        if (Math.toDegrees(abs(atan2(latJ, tJ))) &gt; HEADING_TOLERANCE_DEG) return null</span>
+
+        // Separación media del lado en que queda la unión (que es fija)
+<span class="fc" id="L114">        val lats = (1..m).map { across(v[idx(retStep, it)]) }</span>
+<span class="fc" id="L115">        val meanLat = lats.average()</span>
+<span class="pc bpc" id="L116" title="5 of 6 branches missed.">        val side = if (abs(latJ) &gt;= MIN_SEPARATION_M) Math.signum(latJ) else if (meanLat != 0.0) Math.signum(meanLat) else 1.0</span>
+        // Las esquinas que caen del otro lado de la ida son error del GPS (la vuelta no la cruza): no cuentan
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        val sameSide = lats.map { it * side }.filter { it &gt; 0.0 }</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        val sep = maxOf(MIN_SEPARATION_M, if (sameSide.isEmpty()) 0.0 else sameSide.average())</span>
+<span class="fc" id="L120">        val normal = Point(-u.y * side, u.x * side)</span>
+
+        // Solo si la vuelta está en zigzag: retrocede a lo largo del corredor, se pasa al otro lado de la ida o la
+        // figura se cruza. Una franja ya limpia (p. ej. un rectángulo angosto visto desde una esquina) no se toca.
+<span class="fc" id="L124">        val ts = listOf(0.0) + (1..m).map { along(v[idx(retStep, it)]) }</span>
+<span class="fc" id="L125">        var maxT = 0.0</span>
+<span class="fc" id="L126">        var backtracks = false</span>
+<span class="fc bfc" id="L127" title="All 4 branches covered.">        for (t in ts) { if (t &lt; maxT - BACKTRACK_M) backtracks = true; maxT = maxOf(maxT, t) }</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        val crossesSide = lats.any { it * side &lt; -MIN_SEPARATION_M }</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        val crossed = !runCatching { Geometry.isSimple(v) }.getOrDefault(false)</span>
+<span class="pc bpc" id="L130" title="1 of 6 branches missed.">        if (!backtracks &amp;&amp; !crossesSide &amp;&amp; !crossed) return null</span>
+
+        // Llegada a la partida: punto de la paralela a [sep] desde el que la partida queda a ≥ 5 m
+<span class="fc" id="L133">        val tK = sqrt(maxOf(MIN_SIDE_M * MIN_SIDE_M - sep * sep, 0.0))</span>
+<span class="fc" id="L134">        val k = Point(p.x + u.x * tK + normal.x * sep, p.y + u.y * tK + normal.y * sep)</span>
+<span class="pc bpc" id="L135" title="3 of 6 branches missed.">        val withK = tJ - tK &gt;= MIN_SIDE_M &amp;&amp; segmentDistance(k, j, p) &gt; MIN_BEND_M &amp;&amp; side * across(j) &gt; 0</span>
+
+<span class="fc" id="L137">        val removed = (1 until m).map { idx(retStep, it) }.toSet()</span>
+<span class="pc bpc" id="L138" title="1 of 6 branches missed.">        val removedSigma = sigmas?.let { s -&gt; removed.maxOfOrNull { s[it] } }</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (insert in listOf(withK, false).distinct()) {</span>
+<span class="fc" id="L140">            val outV = mutableListOf&lt;Point&gt;()</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            val outS = if (sigmas != null) mutableListOf&lt;Double&gt;() else null</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (i in 0 until n) {</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">                if (i in removed) continue</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                outV += v[i]; outS?.add(sigmas!![i])</span>
+                // Fuera de la partida, la vuelta sale del ápice hacia adelante: K va justo después del ápice
+<span class="pc bpc" id="L146" title="7 of 10 branches missed.">                if (insert &amp;&amp; apex != 0 &amp;&amp; i == apex) { outV += k; outS?.add(removedSigma ?: sigmas!![i]) }</span>
+            }
+            // En la partida, K es lo último antes de cerrar en ella (unión → K → partida)
+<span class="pc bpc" id="L149" title="2 of 8 branches missed.">            if (insert &amp;&amp; apex == 0) { outV += k; outS?.add(removedSigma ?: sigmas!![0]) }</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            val ok = runCatching { Geometry.isSimple(outV) }.getOrDefault(false)</span>
+<span class="pc bpc" id="L151" title="1 of 4 branches missed.">            if (ok &amp;&amp; outV.size &gt;= 3) return Result(outV, outS)</span>
+        }
+<span class="fc" id="L153">        return null</span>
+    }
+
+    private fun angleDiffDeg(a: Double, b: Double): Double {
+<span class="fc" id="L157">        var d = Math.toDegrees(a - b) % 360.0</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (d &gt; 180) d -= 360.0</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (d &lt; -180) d += 360.0</span>
+<span class="fc" id="L160">        return abs(d)</span>
+    }
+
+    /** Distancia del punto [q] al segmento [a]–[b]. */
+    private fun segmentDistance(q: Point, a: Point, b: Point): Double {
+<span class="fc" id="L165">        val dx = b.x - a.x</span>
+<span class="fc" id="L166">        val dy = b.y - a.y</span>
+<span class="fc" id="L167">        val len2 = dx * dx + dy * dy</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        if (len2 &lt;= 0.0) return hypot(q.x - a.x, q.y - a.y)</span>
+<span class="fc" id="L169">        val t = (((q.x - a.x) * dx + (q.y - a.y) * dy) / len2).coerceIn(0.0, 1.0)</span>
+<span class="fc" id="L170">        return hypot(q.x - (a.x + t * dx), q.y - (a.y + t * dy))</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

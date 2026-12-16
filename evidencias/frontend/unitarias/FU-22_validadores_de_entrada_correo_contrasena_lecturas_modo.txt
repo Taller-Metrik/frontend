@@ -10,5 +10,5 @@ Resultado esperado: Cada regla acepta/rechaza según la partición
 Resultado obtenido: 10/10 reglas correctas
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:21:51
+Fecha:              2026-12-16 12:14:28
 Captura:            FU-22_validadores_de_entrada_correo_contrasena_lecturas_modo.png

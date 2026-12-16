@@ -14,5 +14,5 @@ Resultado esperado: Durante la precisión: 1 suscriptor a la brújula; al grabar
 Resultado obtenido: brújula al medir precisión=1, al grabar=1
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:26:41
+Fecha:              2026-12-16 12:20:01
 Captura:            FU-83_brujula_encendida_desde_la_medicion_de_precision.png

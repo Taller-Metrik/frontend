@@ -3,6 +3,8 @@ package com.metrik.app.functional
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -122,7 +124,12 @@ class FlujoFuncionalTest {
         compose.onNodeWithTag("survey_save").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("plan_export_dxf")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("plan_export_dxf").performScrollTo().performClick()
-        compose.waitUntil(15_000) { compose.onAllNodes(hasText("DXF guardado", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.waitUntil(15_000) { compose.onAllNodes(hasText("DXF guardado", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+            // diagnóstico: textos visibles al fallar (p. ej. el error que muestra la pantalla)
+            throw AssertionError("No apareció 'DXF guardado'. Pantalla: " + compose.onRoot().printToString(40).take(1800), e)
+        }
         ev.obtenido = "plano de 4 muros guardado y sincronizado; DXF descargado " +
             "(${backend.requests.count { "export/dxf" in it }} descarga) y guardado en Descargas/MetriK"
         ev.capture()

@@ -11,5 +11,5 @@ Resultado esperado: Muros 6, 4, 6, 4 y área ≈ 24 m² (Muro 1 = pared donde se
 Resultado obtenido: muros=[6.00, 4.00, 6.00, 4.00], área=23.99
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:22:15
+Fecha:              2026-12-16 12:14:56
 Captura:            FU-26_recorrido_que_empieza_a_mitad_de_una_pared.png

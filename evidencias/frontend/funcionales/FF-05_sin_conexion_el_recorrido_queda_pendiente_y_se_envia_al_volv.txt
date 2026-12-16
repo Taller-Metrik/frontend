@@ -15,5 +15,5 @@ Resultado obtenido: fallo='Sin conexión con el servidor. Revisa tu conexión a 
                     remoteId=55
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:13:23
+Fecha:              2026-12-16 12:06:17
 Captura:            FF-05_sin_conexion_el_recorrido_queda_pendiente_y_se_envia_al_volv.png

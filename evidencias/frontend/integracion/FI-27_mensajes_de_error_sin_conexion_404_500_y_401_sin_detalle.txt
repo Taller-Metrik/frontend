@@ -14,5 +14,5 @@ Resultado obtenido: 404 → 'No encontrado' | 500 → 'Error del servidor (500)'
                     Revisa tu conexión a internet y que el backend esté encendido'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:51
+Fecha:              2026-12-16 12:08:51
 Captura:            FI-27_mensajes_de_error_sin_conexion_404_500_y_401_sin_detalle.png

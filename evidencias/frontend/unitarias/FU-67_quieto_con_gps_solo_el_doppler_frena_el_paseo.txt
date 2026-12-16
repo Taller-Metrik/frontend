@@ -13,5 +13,5 @@ Resultado esperado: Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 p
 Resultado obtenido: puntos quieto=1, tras moverse=2
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:25:20
+Fecha:              2026-12-16 12:18:20
 Captura:            FU-67_quieto_con_gps_solo_el_doppler_frena_el_paseo.png

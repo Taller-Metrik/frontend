@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Gps.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">Gps.kt</span></div><h1>Gps.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.location.GnssStatus
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import java.util.concurrent.atomic.AtomicReference
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.GeometryException
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.core.geometry.PolygonAnalysis
+import com.metrik.app.core.geometry.Smoothing
+import com.metrik.app.domain.GpsSample
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.shareIn
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Lecturas GPS del Fused Location Provider (GNSS + Wi-Fi + red celular). */
+interface LocationSource {
+    val samples: Flow&lt;GpsSample&gt;
+}
+
+/**
+ * El GPS se comparte en [scope] y sigue encendido [keepAliveMs] después de que se va el último recolector: así no se
+ * apaga entre la medición de precisión y el recorrido. Antes cada fase pedía el GPS de nuevo y el recorrido
+ * empezaba con otro arranque del receptor (las primeras lecturas corridas varios metros).
+ */
+<span class="nc" id="L44">class FusedLocationSource(context: Context, scope: CoroutineScope, keepAliveMs: Long = KEEP_ALIVE_MS) : LocationSource {</span>
+<span class="nc" id="L45">    private val client = LocationServices.getFusedLocationProviderClient(context)</span>
+<span class="nc" id="L46">    private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager</span>
+
+<span class="nc" id="L48">    override val samples: Flow&lt;GpsSample&gt; by lazy {</span>
+<span class="nc" id="L49">        updates().shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis = keepAliveMs))</span>
+    }
+
+    @SuppressLint(&quot;MissingPermission&quot;) // La pantalla solicita el permiso antes de recolectar
+<span class="nc" id="L53">    private fun updates(): Flow&lt;GpsSample&gt; = callbackFlow {</span>
+        // Un callback GNSS por suscripción al GPS (con el flujo compartido hay una sola mientras siga encendido)
+<span class="nc" id="L55">        val latest = AtomicReference&lt;Pair&lt;GnssQuality, Long&gt;?&gt;(null) // calidad y cuándo llegó (elapsedRealtime)</span>
+<span class="nc" id="L56">        val gnssCallback = object : GnssStatus.Callback() {</span>
+            override fun onSatelliteStatusChanged(status: GnssStatus) {
+<span class="nc" id="L58">                val usedCn0 = (0 until status.satelliteCount).filter(status::usedInFix).map { status.getCn0DbHz(it).toDouble() }</span>
+<span class="nc" id="L59">                latest.set(GnssQuality.fromUsedCn0(usedCn0) to SystemClock.elapsedRealtime())</span>
+<span class="nc" id="L60">            }</span>
+        }
+        // Solo ubicaciones nuevas: sin la última guardada (puede ser de minutos atrás) y esperando la primera precisa
+<span class="nc" id="L63">        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, INTERVAL_MS)</span>
+<span class="nc" id="L64">            .setMinUpdateIntervalMillis(MIN_INTERVAL_MS)</span>
+<span class="nc" id="L65">            .setMaxUpdateAgeMillis(0L)</span>
+<span class="nc" id="L66">            .setWaitForAccurateLocation(true)</span>
+<span class="nc" id="L67">            .build()</span>
+<span class="nc" id="L68">        val callback = object : LocationCallback() {</span>
+            override fun onLocationResult(result: LocationResult) {
+                // Solo se adjunta la calidad GNSS si es reciente: si la posición vino de Wi-Fi o de la
+                // red celular (sin GNSS), no hay datos de satélites y se envían nulos
+<span class="nc bnc" id="L72" title="All 8 branches missed.">                val q = latest.get()?.takeIf { SystemClock.elapsedRealtime() - it.second &lt; GNSS_STATUS_MAX_AGE_MS }?.first</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">                for (l in result.locations) {</span>
+                    // Una lectura atrasada (llegó tarde o en lote) ya no corresponde a donde está la persona
+<span class="nc" id="L75">                    val ageNs = SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">                    if (ageNs &gt; MAX_FIX_AGE_NS) continue</span>
+<span class="nc" id="L77">                    trySend(</span>
+<span class="nc" id="L78">                        GpsSample(</span>
+<span class="nc" id="L79">                            l.latitude, l.longitude, l.accuracy.toDouble(), l.time / 1000.0,</span>
+<span class="nc bnc" id="L80" title="All 4 branches missed.">                            satellites = q?.satellites, cn0DbHz = q?.cn0DbHz,</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                            speedMps = if (l.hasSpeed()) l.speed.toDouble() else null,</span>
+<span class="nc" id="L82">                            ageS = maxOf(0L, ageNs) / 1e9,</span>
+                        ),
+                    )
+                }
+<span class="nc" id="L86">            }</span>
+        }
+        // Si no se puede leer el estado GNSS, la ubicación sigue funcionando (sin datos de señal)
+<span class="nc" id="L89">        val gnssRegistered = runCatching {</span>
+<span class="nc" id="L90">            locationManager.registerGnssStatusCallback(gnssCallback, Handler(Looper.getMainLooper()))</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        }.getOrDefault(false)</span>
+<span class="nc" id="L92">        client.requestLocationUpdates(request, callback, Looper.getMainLooper())</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        awaitClose {</span>
+<span class="nc" id="L94">            client.removeLocationUpdates(callback)</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            if (gnssRegistered) locationManager.unregisterGnssStatusCallback(gnssCallback)</span>
+<span class="nc" id="L96">        }</span>
+<span class="nc" id="L97">    }</span>
+
+    companion object {
+        private const val GNSS_STATUS_MAX_AGE_MS = 5_000L
+        /** El GPS sigue encendido 3 min sin recolectores (pantalla «Recorrer» tras medir la precisión). */
+        private const val KEEP_ALIVE_MS = 180_000L
+        /** Antigüedad máxima de una lectura al llegar (2 s). */
+        private const val MAX_FIX_AGE_NS = 2_000_000_000L
+        private const val INTERVAL_MS = 1000L
+        private const val MIN_INTERVAL_MS = 500L
+
+        /** Configuración del proveedor, para registrarla en los ensayos de validación y poder interpretarlos. */
+        const val CONFIG_DESCRIPTION =
+            &quot;FusedLocationProvider; PRIORITY_HIGH_ACCURACY; intervalo=1000 ms; intervalo_min=500 ms; &quot; +
+                &quot;max_edad_ubicacion_cache=0 ms; esperar_ubicacion_precisa=true; &quot; +
+                &quot;el proveedor descarta lecturas con mas de 2000 ms de antiguedad; &quot; +
+                &quot;sin filtro de precision ni de movimiento (GpsTrackFilter no aplicado)&quot;
+    }
+}
+
+/** Configuración del GPS según cómo se recorre (igual que backend/app/services/gps.py). */
+<span class="fc" id="L118">data class TransportProfile(</span>
+<span class="fc" id="L119">    val key: String,</span>
+<span class="pc" id="L120">    val label: String,</span>
+<span class="pc" id="L121">    val description: String,</span>
+<span class="fc" id="L122">    val maxSpeedMps: Double,</span>
+<span class="fc" id="L123">    val maxAccuracyM: Double,</span>
+)
+
+object Transport {
+<span class="pc" id="L127">    val ALL = listOf(</span>
+<span class="fc" id="L128">        TransportProfile(&quot;walk&quot;, &quot;Caminata&quot;, &quot;Hasta 11 km/h · precisión ≤ 10 m&quot;, 3.0, 10.0),</span>
+<span class="fc" id="L129">        TransportProfile(&quot;bike&quot;, &quot;Bici&quot;, &quot;Hasta 43 km/h · precisión ≤ 12 m&quot;, 12.0, 12.0),</span>
+<span class="fc" id="L130">        TransportProfile(&quot;moto&quot;, &quot;Moto&quot;, &quot;Hasta 108 km/h · precisión ≤ 15 m&quot;, 30.0, 15.0),</span>
+<span class="fc" id="L131">        TransportProfile(&quot;car&quot;, &quot;Carro&quot;, &quot;Hasta 144 km/h · precisión ≤ 15 m&quot;, 40.0, 15.0),</span>
+    )
+
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">    fun of(key: String) = ALL.firstOrNull { it.key == key } ?: ALL.first()</span>
+
+    /** true si la lectura es aceptable: precisión suficiente y sin salto de velocidad imposible. */
+    fun accept(profile: TransportProfile, last: GpsSample?, next: GpsSample): Boolean {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (next.accuracyM &gt; profile.maxAccuracyM) return false</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (last == null) return true</span>
+<span class="fc" id="L140">        val dt = next.timestampS - last.timestampS</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        if (dt &lt;= 0) return true</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        return GpsMath.haversine(last.lat, last.lon, next.lat, next.lon) / dt &lt;= profile.maxSpeedMps * 1.5</span>
+    }
+}
+
+/**
+ * Filtro del recorrido GPS. Antes cada lectura se comparaba solo con la última aceptada: si esa
+ * era un rebote de la señal (multitrayecto en un edificio), todas las lecturas buenas siguientes
+ * parecían un &quot;salto imposible&quot; y el recorrido quedaba anclado en un punto donde la persona no estaba.
+ * Ahora, si llegan [recoverAfter] lecturas precisas y coherentes entre sí que contradicen al ancla,
+ * el ancla era el error y se acepta el tramo nuevo.
+ */
+<span class="fc" id="L153">class GpsTrackFilter(</span>
+<span class="fc" id="L154">    private val profile: TransportProfile,</span>
+<span class="fc" id="L155">    private val recoverAfter: Int = 3,</span>
+    /**
+     * Avance mínimo para agregar un punto. Quieto, el GPS &quot;pasea&quot; varios metros aunque la persona
+     * no se mueva; sin este umbral esas lecturas se agregaban y el recorrido avanzaba solo.
+     * Se usa el mayor entre este valor y la precisión de la lectura: un movimiento menor que el
+     * error del GPS no se puede distinguir del &quot;paseo&quot; de la señal.
+     */
+<span class="fc" id="L162">    private val minMoveM: Double = 3.0,</span>
+<span class="fc" id="L163">) {</span>
+    private var anchor: GpsSample? = null
+<span class="fc" id="L165">    private val pending = mutableListOf&lt;GpsSample&gt;()</span>
+
+    /** Punto de partida ya conocido (centro de la calibración). */
+<span class="fc" id="L168">    fun seed(start: GpsSample) { anchor = start }</span>
+
+    /**
+     * Lecturas a agregar al recorrido: ninguna (descartada, quieto o en espera), una, o varias al
+     * recuperarse. [moving] = false cuando el acelerómetro dice que la persona no está caminando.
+     */
+<span class="fc" id="L174">    fun offer(s: GpsSample, moving: Boolean = true): List&lt;GpsSample&gt; {</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        if (s.accuracyM &gt; profile.maxAccuracyM) return emptyList()</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (!moving) { pending.clear(); return emptyList() }</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        anchor?.let { a -&gt;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            if (GpsMath.haversine(a.lat, a.lon, s.lat, s.lon) &lt; maxOf(minMoveM, s.accuracyM)) return emptyList()</span>
+<span class="fc" id="L179">        }</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (Transport.accept(profile, anchor, s)) {</span>
+<span class="fc" id="L181">            pending.clear()</span>
+<span class="fc" id="L182">            anchor = s</span>
+<span class="fc" id="L183">            return listOf(s)</span>
+        }
+        // Contradice al ancla: se guarda en espera si es coherente con las otras en espera
+<span class="pc bpc" id="L186" title="1 of 6 branches missed.">        if (pending.isNotEmpty() &amp;&amp; !Transport.accept(profile, pending.last(), s)) pending.clear()</span>
+<span class="fc" id="L187">        pending += s</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (pending.size &lt; recoverAfter) return emptyList()</span>
+<span class="fc" id="L189">        val recovered = pending.toList()</span>
+<span class="fc" id="L190">        pending.clear()</span>
+<span class="fc" id="L191">        anchor = recovered.last()</span>
+<span class="fc" id="L192">        return recovered</span>
+    }
+}
+
+/** Cálculos GPS en el celular (versión ligera de backend/app/services/gps.py). */
+object GpsMath {
+    const val EARTH_RADIUS_M = 6_371_000.0
+
+    /** Bajo esta velocidad Doppler la persona está quieta (caminar despacio ya es ~0,8 m/s). */
+    const val STILL_SPEED_MPS = 0.3
+
+    /**
+     * true si el GPS dice que el celular está quieto. Quieto, la posición &quot;pasea&quot; varios metros por los
+     * rebotes de la señal, pero la velocidad Doppler sigue cerca de 0. Sin dato de velocidad: false.
+     */
+<span class="fc bfc" id="L207" title="All 6 branches covered.">    fun isStill(s: GpsSample): Boolean = s.speedMps?.let { it &lt; STILL_SPEED_MPS } == true</span>
+
+    /**
+     * Punto de partida a partir de las lecturas de calibración (la persona estaba quieta en el inicio):
+     * promedio ponderado por 1/precisión², mucho más estable que una lectura suelta. Su precisión es
+     * la mejor de las lecturas. Null si no hay lecturas.
+     */
+    fun startPoint(calibration: List&lt;GpsSample&gt;): GpsSample? {
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        if (calibration.isEmpty()) return null</span>
+<span class="fc" id="L216">        var wSum = 0.0; var lat = 0.0; var lon = 0.0</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (s in calibration) {</span>
+<span class="fc" id="L218">            val w = 1.0 / maxOf(s.accuracyM, 0.5).let { it * it }</span>
+<span class="fc" id="L219">            wSum += w; lat += s.lat * w; lon += s.lon * w</span>
+        }
+<span class="pc bpc" id="L221" title="2 of 8 branches missed.">        return GpsSample(lat / wSum, lon / wSum, calibration.minOf { it.accuracyM }, calibration.maxOf { it.timestampS })</span>
+    }
+
+    /** Inversa de [toEnu]: punto local (x = este, y = norte, en m) → latitud/longitud. */
+    fun fromEnu(p: Point, originLat: Double, originLon: Double, accuracyM: Double, timestampS: Double): GpsSample {
+<span class="fc" id="L226">        val lat = originLat + Math.toDegrees(p.y / EARTH_RADIUS_M)</span>
+<span class="fc" id="L227">        val lon = originLon + Math.toDegrees(p.x / (EARTH_RADIUS_M * cos(Math.toRadians(originLat))))</span>
+<span class="fc" id="L228">        return GpsSample(lat, lon, accuracyM, timestampS)</span>
+    }
+
+    fun haversine(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
+<span class="fc" id="L232">        val lat1 = Math.toRadians(aLat)</span>
+<span class="fc" id="L233">        val lat2 = Math.toRadians(bLat)</span>
+<span class="fc" id="L234">        val dLat = lat2 - lat1</span>
+<span class="fc" id="L235">        val dLon = Math.toRadians(bLon - aLon)</span>
+<span class="fc" id="L236">        val h = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)</span>
+<span class="fc" id="L237">        return 2 * EARTH_RADIUS_M * asin(sqrt(h))</span>
+    }
+
+    /** Proyección local equirrectangular: (lat, lon) → (x este, y norte) en metros. */
+<span class="fc" id="L241">    fun toEnu(</span>
+        samples: List&lt;GpsSample&gt;,
+<span class="fc" id="L243">        originLat: Double = samples.first().lat,</span>
+<span class="fc" id="L244">        originLon: Double = samples.first().lon,</span>
+    ): List&lt;Point&gt; {
+<span class="fc" id="L246">        val cosLat0 = cos(Math.toRadians(originLat))</span>
+<span class="fc" id="L247">        return samples.map {</span>
+<span class="fc" id="L248">            Point(</span>
+<span class="fc" id="L249">                EARTH_RADIUS_M * Math.toRadians(it.lon - originLon) * cosLat0,</span>
+<span class="fc" id="L250">                EARTH_RADIUS_M * Math.toRadians(it.lat - originLat),</span>
+<span class="fc" id="L251">            )</span>
+        }
+    }
+
+<span class="pc" id="L255">    data class StaticError(val n: Int, val cep50M: Double, val r95M: Double, val needsCalibration: Boolean)</span>
+
+    /** Margen de error de lecturas con el celular quieto (respecto a su media) y decisión de calibrar (RF-09). */
+<span class="fc" id="L258">    fun staticError(samples: List&lt;GpsSample&gt;, thresholdM: Double = 8.0): StaticError {</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">        if (samples.size &lt; 2) throw GeometryException(&quot;Se necesitan al menos 2 lecturas&quot;)</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        val lat = samples.sumOf { it.lat } / samples.size</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        val lon = samples.sumOf { it.lon } / samples.size</span>
+<span class="fc" id="L262">        val d = toEnu(samples, lat, lon).map { hypot(it.x, it.y) }.sorted()</span>
+<span class="fc" id="L263">        val cep = percentile(d, 0.5)</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        return StaticError(samples.size, cep, percentile(d, 0.95), cep &gt; thresholdM)</span>
+    }
+
+    private fun percentile(sorted: List&lt;Double&gt;, q: Double): Double {
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">        if (sorted.size == 1) return sorted[0]</span>
+<span class="fc" id="L269">        val pos = (sorted.size - 1) * q</span>
+<span class="fc" id="L270">        val lo = pos.toInt()</span>
+<span class="fc" id="L271">        val hi = minOf(lo + 1, sorted.lastIndex)</span>
+<span class="fc" id="L272">        return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo)</span>
+    }
+
+    /** Polígono métrico del terreno recorrido: filtra por precisión, simplifica y analiza (RF-08). */
+<span class="fc" id="L276">    fun areaPolygon(samples: List&lt;GpsSample&gt;, maxAccuracyM: Double = 10.0): Pair&lt;List&lt;Point&gt;, PolygonAnalysis&gt; =</span>
+<span class="fc" id="L277">        closedPolygon(samples, maxAccuracyM).let { it.vertices to it.analysis }</span>
+
+    /**
+     * Polígono del terreno. [closureM] = distancia entre el final del recorrido y el punto de partida (antes de
+     * repartirla); null si el recorrido no volvió al inicio. [droppedTail] = lecturas descartadas después de volver.
+     */
+<span class="fc" id="L283">    data class ClosedPolygon(val vertices: List&lt;Point&gt;, val analysis: PolygonAnalysis, val closureM: Double?, val droppedTail: Int)</span>
+
+    /** Recorrido en metros ya cerrado: [points] empieza en el punto de partida y termina justo antes de volver a él. */
+<span class="fc" id="L286">    data class Loop(val points: List&lt;Point&gt;, val closed: Boolean, val closureM: Double?, val droppedTail: Int)</span>
+
+    /**
+     * Cierra el recorrido en el punto de partida, como se ajusta una poligonal en topografía:
+     * 1. **Vuelta al inicio:** el punto de la segunda mitad del recorrido más cercano al inicio. Si después de él las
+     *    lecturas se alejan más que [toleranceM] (por ejemplo, la señal se degrada bajo un techo al terminar), esa
+     *    cola se descarta: es la que cruzaba el polígono.
+     * 2. **Regla de la brújula (Bowditch):** la diferencia entre ese punto y el inicio se reparte en todo el recorrido
+     *    en proporción a la distancia caminada; así el final coincide exactamente con el inicio, sin un quiebre al final.
+     * Si el recorrido no volvió cerca del inicio (más de 3 × [toleranceM] y del 10 % de lo caminado), no se fuerza.
+     */
+    fun closeAtStart(xy: List&lt;Point&gt;, toleranceM: Double): Loop {
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">        if (xy.size &lt; 4) return Loop(xy, false, null, 0)</span>
+<span class="fc" id="L299">        val cum = DoubleArray(xy.size)</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        for (i in 1 until xy.size) cum[i] = cum[i - 1] + Geometry.euclidean(xy[i - 1], xy[i])</span>
+<span class="fc" id="L301">        val total = cum.last()</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">        if (total &lt;= 0.0) return Loop(xy, false, null, 0)</span>
+<span class="fc" id="L303">        val start = xy.first()</span>
+<span class="fc" id="L304">        val dist = xy.map { Geometry.euclidean(it, start) }</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">        val nearest = xy.indices.filter { cum[it] &gt;= total / 2 }.minBy { dist[it] }</span>
+<span class="fc bfc" id="L306" title="All 10 branches covered.">        val wandersAway = (nearest + 1 until xy.size).maxOfOrNull { dist[it] }?.let { it - dist[nearest] &gt; toleranceM } == true</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        val k = if (wandersAway) nearest else xy.lastIndex</span>
+<span class="fc" id="L308">        val gap = dist[k]</span>
+<span class="pc bpc" id="L309" title="2 of 4 branches missed.">        if (cum[k] &lt;= 0.0 || gap &gt; maxOf(3 * toleranceM, 0.1 * cum[k])) return Loop(xy, false, null, 0)</span>
+<span class="fc" id="L310">        val ex = xy[k].x - start.x</span>
+<span class="fc" id="L311">        val ey = xy[k].y - start.y</span>
+<span class="fc" id="L312">        val adjusted = (0..k).map { i -&gt; Point(xy[i].x - ex * cum[i] / cum[k], xy[i].y - ey * cum[i] / cum[k]) }</span>
+<span class="fc" id="L313">        return Loop(adjusted.dropLast(1), true, gap, xy.lastIndex - k)</span>
+    }
+
+    /** Polígono métrico del terreno recorrido, cerrado en el punto de partida: filtra, cierra, simplifica y analiza (RF-08). */
+<span class="fc" id="L317">    fun closedPolygon(samples: List&lt;GpsSample&gt;, maxAccuracyM: Double = 10.0): ClosedPolygon {</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        val valid = samples.filter { it.accuracyM &lt;= maxAccuracyM }</span>
+<span class="pc bpc" id="L319" title="1 of 2 branches missed.">        if (valid.size &lt; 3) throw GeometryException(&quot;Solo ${valid.size} lecturas con precisión ≤ ${maxAccuracyM.toInt()} m (EX-04)&quot;)</span>
+<span class="fc" id="L320">        val xy = toEnu(valid)</span>
+<span class="fc" id="L321">        val accuracies = valid.map { it.accuracyM }.sorted()</span>
+<span class="fc" id="L322">        val epsilon = maxOf(1.0, 2 * accuracies[accuracies.size / 2])</span>
+<span class="fc" id="L323">        val loop = closeAtStart(xy, epsilon)</span>
+<span class="fc" id="L324">        var vertices: List&lt;Point&gt;</span>
+<span class="pc bpc" id="L325" title="2 of 4 branches missed.">        if (loop.closed &amp;&amp; loop.points.size &gt;= 3) {</span>
+            // Lazo cerrado: se simplifica de inicio a inicio y el inicio queda como vértice...
+<span class="fc" id="L327">            vertices = Smoothing.rdp(loop.points + loop.points.first(), epsilon).dropLast(1)</span>
+            // ...salvo que esté a mitad de un lado (se empezó a mitad de un borde): entonces no es esquina
+<span class="pc bpc" id="L329" title="2 of 4 branches missed.">            if (vertices.size &gt; 3 &amp;&amp; segmentDistance(vertices[0], vertices.last(), vertices[1]) &lt; epsilon / 2) {</span>
+<span class="nc" id="L330">                vertices = vertices.drop(1)</span>
+            }
+        } else {
+<span class="nc bnc" id="L333" title="All 2 branches missed.">            vertices = if (xy.size &gt; 3) Smoothing.rdp(xy, epsilon) else xy</span>
+<span class="nc bnc" id="L334" title="All 4 branches missed.">            if (vertices.size &gt; 3 &amp;&amp; Geometry.euclidean(vertices.first(), vertices.last()) &lt; maxOf(epsilon, 1.0)) {</span>
+<span class="nc" id="L335">                vertices = vertices.dropLast(1)</span>
+            }
+        }
+<span class="fc" id="L338">        return ClosedPolygon(vertices, Geometry.analyze(vertices), loop.closureM, loop.droppedTail)</span>
+    }
+
+    private fun segmentDistance(p: Point, a: Point, b: Point): Double {
+<span class="fc" id="L342">        val dx = b.x - a.x</span>
+<span class="fc" id="L343">        val dy = b.y - a.y</span>
+<span class="fc" id="L344">        val len2 = dx * dx + dy * dy</span>
+<span class="pc bpc" id="L345" title="2 of 4 branches missed.">        if (len2 == 0.0) return Geometry.euclidean(p, a)</span>
+<span class="fc" id="L346">        val t = (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).coerceIn(0.0, 1.0)</span>
+<span class="fc" id="L347">        return Geometry.euclidean(p, Point(a.x + dx * t, a.y + dy * t))</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

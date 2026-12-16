@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.core.geometry.GeometryTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-16T16:01:18.192Z" hostname="XINEFDEV" time="0.182">
+  <properties/>
+  <testcase name="distancias" classname="com.metrik.app.core.geometry.GeometryTest" time="0.049"/>
+  <testcase name="escalas" classname="com.metrik.app.core.geometry.GeometryTest" time="0.025"/>
+  <testcase name="areaShoelace" classname="com.metrik.app.core.geometry.GeometryTest" time="0.012"/>
+  <testcase name="suavizadoRectangulo" classname="com.metrik.app.core.geometry.GeometryTest" time="0.033"/>
+  <testcase name="cierreAdaptativo" classname="com.metrik.app.core.geometry.GeometryTest" time="0.021"/>
+  <testcase name="angulosConcavo" classname="com.metrik.app.core.geometry.GeometryTest" time="0.001"/>
+  <testcase name="suavizadoConcavos" classname="com.metrik.app.core.geometry.GeometryTest" time="0.013"/>
+  <testcase name="ajusteGiro" classname="com.metrik.app.core.geometry.GeometryTest" time="0.003"/>
+  <testcase name="inicioAMitadDePared" classname="com.metrik.app.core.geometry.GeometryTest" time="0.004"/>
+  <testcase name="recorridoNoCerrado" classname="com.metrik.app.core.geometry.GeometryTest" time="0.005"/>
+  <testcase name="casosInvalidos" classname="com.metrik.app.core.geometry.GeometryTest" time="0.005"/>
+  <system-out><![CDATA[[FU-03] Distancias Euclidiana y Manhattan
+  Requisito : RF-07
+  Entrada   : A=(0,0), B=(3,4)
+  Esperado  : 5.0 m y 7.0 m
+  Obtenido  : Euclidiana=5.0, Manhattan=7.0
+EVIDENCIA_JSON {"id":"FU-03","nombre":"Distancias Euclidiana y Manhattan","requisito":"RF-07","objetivo":"","precondiciones":"","entrada":"A=(0,0), B=(3,4)","esperado":"5.0 m y 7.0 m","obtenido":"Euclidiana=5.0, Manhattan=7.0","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"distancias"}
+[FU-09] Escalas y sugerencia para A3
+  Requisito : RF-10
+  Entrada   : 5 m a 1:50 y 1:500; aula 6×5 m; terreno 120×80 m
+  Esperado  : 100 mm y 10 mm; aula 1:25; terreno 1:500
+  Obtenido  : 1:50→100.0 mm, 1:500→10.0 mm, aula 1:25, terreno 1:500
+EVIDENCIA_JSON {"id":"FU-09","nombre":"Escalas y sugerencia para A3","requisito":"RF-10","objetivo":"","precondiciones":"","entrada":"5 m a 1:50 y 1:500; aula 6×5 m; terreno 120×80 m","esperado":"100 mm y 10 mm; aula 1:25; terreno 1:500","obtenido":"1:50→100.0 mm, 1:500→10.0 mm, aula 1:25, terreno 1:500","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"escalas"}
+[FU-01] Área por Shoelace en la app (rectángulo y L)
+  Requisito : RF-06
+  Entrada   : Rectángulo 5×4 m y ambiente en L de 24 m²
+  Esperado  : 20.0 m² y 24.0 m²
+  Obtenido  : rectángulo=20.0 m², L=24.0 m²
+EVIDENCIA_JSON {"id":"FU-01","nombre":"Área por Shoelace en la app (rectángulo y L)","requisito":"RF-06","objetivo":"Verificar que el cálculo offline de la app coincide con el del backend.","precondiciones":"","entrada":"Rectángulo 5×4 m y ambiente en L de 24 m²","esperado":"20.0 m² y 24.0 m²","obtenido":"rectángulo=20.0 m², L=24.0 m²","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"areaShoelace"}
+[FU-05] Suavizado de un recorrido rectangular con ruido
+  Requisito : RF-05
+  Entrada   : Trazo simulado 5×4 m, paso 5 cm, ruido σ=3 cm, rotado 20°
+  Esperado  : 4 vértices, ángulos de 90°, área 20 m² ± 2 %
+  Obtenido  : 4 vértices, área=19.993 m², ángulos=[90, 90, 90, 90]
+EVIDENCIA_JSON {"id":"FU-05","nombre":"Suavizado de un recorrido rectangular con ruido","requisito":"RF-05","objetivo":"Verificar que el trazo ruidoso de un aula queda como rectángulo con ángulos de 90°.","precondiciones":"","entrada":"Trazo simulado 5×4 m, paso 5 cm, ruido σ=3 cm, rotado 20°","esperado":"4 vértices, ángulos de 90°, área 20 m² ± 2 %","obtenido":"4 vértices, área=19.993 m², ángulos=[90, 90, 90, 90]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"suavizadoRectangulo"}
+[FU-25] Cierre del recorrido con tolerancia adaptativa
+  Requisito : RF-05
+  Entrada   : Cuadrado 15×15 m terminando a 2 m; rectángulo 5×4 m pasándose 1,5 m; cuadrado con hueco de 6 m
+  Esperado  : Los dos primeros cerrados; el del hueco de 6 m abierto
+  Obtenido  : deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, área=20.0 m²; hueco 6 m: cerrado=false
+EVIDENCIA_JSON {"id":"FU-25","nombre":"Cierre del recorrido con tolerancia adaptativa","requisito":"RF-05","objetivo":"Verificar que la app reconoce la vuelta al inicio con deriva o pasándose del inicio, igual que el backend.","precondiciones":"","entrada":"Cuadrado 15×15 m terminando a 2 m; rectángulo 5×4 m pasándose 1,5 m; cuadrado con hueco de 6 m","esperado":"Los dos primeros cerrados; el del hueco de 6 m abierto","obtenido":"deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, área=20.0 m²; hueco 6 m: cerrado=false","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"cierreAdaptativo"}
+[FU-02] Ángulos interiores y vértice cóncavo
+  Requisito : RF-06
+  Entrada   : Ambiente en L antihorario y horario
+  Esperado  : Cinco de 90°, uno de 270°, suma 720°
+  Obtenido  : antihorario=[90, 90, 90, 270, 90, 90], horario=[90, 90, 270, 90, 90, 90]
+EVIDENCIA_JSON {"id":"FU-02","nombre":"Ángulos interiores y vértice cóncavo","requisito":"RF-06","objetivo":"Verificar la detección del vértice cóncavo en ambos sentidos de recorrido.","precondiciones":"","entrada":"Ambiente en L antihorario y horario","esperado":"Cinco de 90°, uno de 270°, suma 720°","obtenido":"antihorario=[90, 90, 90, 270, 90, 90], horario=[90, 90, 270, 90, 90, 90]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"angulosConcavo"}
+[FU-06] Suavizado de ambientes cóncavos (L y U)
+  Requisito : RF-05
+  Entrada   : Trazos simulados de L y U (24 m² cada uno), ruido σ=3 cm
+  Esperado  : L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); área 24 m² ± 2 %
+  Obtenido  : L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968
+EVIDENCIA_JSON {"id":"FU-06","nombre":"Suavizado de ambientes cóncavos (L y U)","requisito":"RF-05","objetivo":"","precondiciones":"","entrada":"Trazos simulados de L y U (24 m² cada uno), ruido σ=3 cm","esperado":"L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); área 24 m² ± 2 %","obtenido":"L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"suavizadoConcavos"}
+[FU-08] Ajuste de giro del giroscopio a 90°
+  Requisito : RF-02
+  Entrada   : 87°, 93.5°, -88°, 178°, 60° con tolerancia 15°
+  Esperado  : 90°, 90°, -90°, 180°, 60°
+  Obtenido  : [90.0, 90.0, -90.0, 180.0, 60.0]
+EVIDENCIA_JSON {"id":"FU-08","nombre":"Ajuste de giro del giroscopio a 90°","requisito":"RF-02","objetivo":"","precondiciones":"","entrada":"87°, 93.5°, -88°, 178°, 60° con tolerancia 15°","esperado":"90°, 90°, -90°, 180°, 60°","obtenido":"[90.0, 90.0, -90.0, 180.0, 60.0]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"ajusteGiro"}
+[FU-26] Recorrido que empieza a mitad de una pared
+  Requisito : RF-05
+  Entrada   : Cuadro de 6×4 m recorrido desde la mitad del lado de 6 m
+  Esperado  : Muros 6, 4, 6, 4 y área ≈ 24 m² (Muro 1 = pared donde se empezó)
+  Obtenido  : muros=[6.00, 4.00, 6.00, 4.00], área=23.99
+EVIDENCIA_JSON {"id":"FU-26","nombre":"Recorrido que empieza a mitad de una pared","requisito":"RF-05","objetivo":"Verificar que el plano de la app no se deforma si se empieza a caminar a mitad de una pared.","precondiciones":"","entrada":"Cuadro de 6×4 m recorrido desde la mitad del lado de 6 m","esperado":"Muros 6, 4, 6, 4 y área ≈ 24 m² (Muro 1 = pared donde se empezó)","obtenido":"muros=[6.00, 4.00, 6.00, 4.00], área=23.99","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"inicioAMitadDePared"}
+[FU-07] Recorrido que no se cierra
+  Requisito : EX-01
+  Entrada   : Esquinas (0,0),(5,0),(5,4),(0,4),(0,2) — termina a 2 m del inicio
+  Esperado  : closed=false y polígono de 4 vértices con 20 m²
+  Obtenido  : closed=false, vértices=4, área=20.0
+EVIDENCIA_JSON {"id":"FU-07","nombre":"Recorrido que no se cierra","requisito":"EX-01","objetivo":"","precondiciones":"","entrada":"Esquinas (0,0),(5,0),(5,4),(0,4),(0,2) — termina a 2 m del inicio","esperado":"closed=false y polígono de 4 vértices con 20 m²","obtenido":"closed=false, vértices=4, área=20.0","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"recorridoNoCerrado"}
+[FU-04] Polígono autointersectado y menos de 3 vértices
+  Requisito : EX-05, EX-06
+  Entrada   : Moño (0,0),(4,4),(4,0),(0,4) y dos vértices
+  Esperado  : isSimple=false y GeometryException
+  Obtenido  : moño simple=false; Se necesitan al menos 3 vértices distintos para formar un polígono
+EVIDENCIA_JSON {"id":"FU-04","nombre":"Polígono autointersectado y menos de 3 vértices","requisito":"EX-05, EX-06","objetivo":"","precondiciones":"","entrada":"Moño (0,0),(4,4),(4,0),(0,4) y dos vértices","esperado":"isSimple=false y GeometryException","obtenido":"moño simple=false; Se necesitan al menos 3 vértices distintos para formar un polígono","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"casosInvalidos"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

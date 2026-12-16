@@ -19,5 +19,5 @@ Resultado obtenido: a) esquinas 11→8; área real 854 m², error medio (10 semi
                     m antes 3, después 1. b) esquinas 7→3; área 600 m²: antes 588, después 600
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:18:21
+Fecha:              2026-12-16 12:11:01
 Captura:            FU-104_esquinas_espurias_al_final_zigzag_doble_toque_y_en_la_partid.png

@@ -30,6 +30,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Cobertura de las pruebas JVM (JaCoCo): solo si se pide con -Pcobertura (./gradlew :app:createDebugUnitTestCoverageReport -Pcobertura)
+            enableUnitTestCoverage = providers.gradleProperty("cobertura").isPresent
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

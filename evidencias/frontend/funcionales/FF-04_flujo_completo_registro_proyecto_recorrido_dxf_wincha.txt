@@ -16,5 +16,5 @@ Resultado obtenido: rutas=[POST /auth/register, POST /auth/login, GET /auth/me, 
                     bytes; cumple wincha=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:13:14
+Fecha:              2026-12-16 12:06:08
 Captura:            FF-04_flujo_completo_registro_proyecto_recorrido_dxf_wincha.png

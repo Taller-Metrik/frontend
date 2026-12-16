@@ -12,6 +12,8 @@ import com.metrik.app.data.remote.WallReferenceDto
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Qué se dibuja en el DXF. El trazo crudo (antes del suavizado) sirve para la validación experimental:
@@ -39,11 +41,14 @@ interface PlanRepository {
 }
 
 class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {
-    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = api.api().exportDxf(remoteId, scale).bytes()
+    // bytes() lee la red: debe hacerse fuera del hilo principal (NetworkOnMainThreadException en el celular).
+    private suspend fun leer(body: okhttp3.ResponseBody): ByteArray = withContext(Dispatchers.IO) { body.bytes() }
+
+    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = leer(api.api().exportDxf(remoteId, scale))
     override suspend fun exportDxf(remoteId: Int, scale: Int, stage: DxfStage): ByteArray =
-        api.api().exportDxf(remoteId, scale, stage.api.takeIf { stage != DxfStage.SMOOTHED }).bytes()
+        leer(api.api().exportDxf(remoteId, scale, stage.api.takeIf { stage != DxfStage.SMOOTHED }))
     override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)
-    override suspend fun reportPdf(remoteId: Int): ByteArray = api.api().reportPdf(remoteId).bytes()
+    override suspend fun reportPdf(remoteId: Int): ByteArray = leer(api.api().reportPdf(remoteId))
     override suspend fun importDxf(bytes: ByteArray, fileName: String, units: String?): ImportedPlanDto {
         val body = bytes.toRequestBody("application/dxf".toMediaType())
         return api.api().importDxf(MultipartBody.Part.createFormData("file", fileName, body), units)

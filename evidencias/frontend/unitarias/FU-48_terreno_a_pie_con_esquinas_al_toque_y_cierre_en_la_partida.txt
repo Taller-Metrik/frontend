@@ -18,5 +18,5 @@ Resultado obtenido: esquinas=3, pasos=454, fase=FINISHED, errores=[0.0, 0.5, 1.1
                     ± 820.6, cierre=8.68 m, error=null, vertex_ids=[0, 1, 2, 3], corners guardados=4
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:41
+Fecha:              2026-12-16 12:17:38
 Captura:            FU-48_terreno_a_pie_con_esquinas_al_toque_y_cierre_en_la_partida.png

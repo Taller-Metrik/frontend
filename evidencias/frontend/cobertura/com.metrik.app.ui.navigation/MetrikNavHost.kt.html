@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MetrikNavHost.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.ui.navigation</a> &gt; <span class="el_source">MetrikNavHost.kt</span></div><h1>MetrikNavHost.kt</h1><pre class="source lang-java linenums">package com.metrik.app.ui.navigation
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
+import android.net.Uri
+import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.metrik.app.AppContainer
+import com.metrik.app.BuildConfig
+import java.io.File
+import com.metrik.app.feature.auth.AuthViewModel
+import com.metrik.app.feature.calibration.CalibrationScreen
+import com.metrik.app.feature.calibration.CalibrationViewModel
+import com.metrik.app.feature.validation.GpsReferenceScreen
+import com.metrik.app.feature.validation.GpsReferenceViewModel
+import com.metrik.app.sensors.compassSteps
+import com.metrik.app.sensors.stepEvents
+import com.metrik.app.feature.dashboard.DashboardScreen
+import com.metrik.app.feature.dashboard.DashboardViewModel
+import com.metrik.app.feature.auth.LoginScreen
+import com.metrik.app.feature.auth.RegisterScreen
+import com.metrik.app.feature.gps.GpsScreen
+import com.metrik.app.feature.gps.GpsViewModel
+import com.metrik.app.feature.measure.MeasureScreen
+import com.metrik.app.feature.measure.MeasureViewModel
+import com.metrik.app.feature.plan.PlanScreen
+import com.metrik.app.feature.plan.PlanViewModel
+import com.metrik.app.feature.plan.saveToDownloads
+import com.metrik.app.feature.projects.ProjectDetailScreen
+import com.metrik.app.feature.projects.ProjectDetailViewModel
+import com.metrik.app.feature.projects.ProjectsScreen
+import com.metrik.app.feature.projects.ProjectsViewModel
+import com.metrik.app.feature.sensorvalidation.JsonSensorTrialStore
+import com.metrik.app.feature.sensorvalidation.SensorValidationScreen
+import com.metrik.app.feature.sensorvalidation.SensorValidationViewModel
+import com.metrik.app.feature.settings.SettingsScreen
+import com.metrik.app.feature.validation.ValidationScreen
+import com.metrik.app.feature.validation.ValidationViewModel
+
+object Routes {
+    const val LOGIN = &quot;login&quot;
+    const val REGISTER = &quot;register&quot;
+    const val PROJECTS = &quot;projects&quot;
+    const val SETTINGS = &quot;settings&quot;
+    const val PROJECT = &quot;project/{id}/{name}&quot;
+    const val MEASURE = &quot;measure/{projectId}&quot;
+    const val GPS = &quot;gps/{projectId}&quot;
+    const val PLAN = &quot;plan/{localId}&quot;
+    const val VALIDATION = &quot;validation/{localId}&quot;
+    const val DASHBOARD = &quot;dashboard/{localId}&quot;
+    const val CALIBRATION = &quot;calibration&quot;
+    const val SENSOR_VALIDATION = &quot;sensor-validation&quot;
+    const val GPS_REFERENCE = &quot;gps-reference/{localId}&quot;
+<span class="nc" id="L65">    fun gpsReference(localId: Long) = &quot;gps-reference/$localId&quot;</span>
+
+<span class="nc" id="L67">    fun project(id: Int, name: String) = &quot;project/$id/${Uri.encode(name)}&quot;</span>
+<span class="nc" id="L68">    fun measure(projectId: Int) = &quot;measure/$projectId&quot;</span>
+<span class="nc" id="L69">    fun gps(projectId: Int) = &quot;gps/$projectId&quot;</span>
+<span class="nc" id="L70">    fun plan(localId: Long) = &quot;plan/$localId&quot;</span>
+<span class="nc" id="L71">    fun validation(localId: Long) = &quot;validation/$localId&quot;</span>
+<span class="nc" id="L72">    fun dashboard(localId: Long) = &quot;dashboard/$localId&quot;</span>
+}
+
+@Composable
+<span class="nc" id="L76">fun MetrikNavHost(container: AppContainer) {</span>
+<span class="nc" id="L77">    val nav = rememberNavController()</span>
+<span class="nc" id="L78">    val session by container.session.session.collectAsStateWithLifecycle()</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">    val start = remember { if (container.session.session.value.loggedIn) Routes.PROJECTS else Routes.LOGIN }</span>
+<span class="nc" id="L80">    val context = LocalContext.current.applicationContext</span>
+
+<span class="nc bnc" id="L82" title="All 6 branches missed.">    NavHost(navController = nav, startDestination = start) {</span>
+<span class="nc" id="L83">        composable(Routes.LOGIN) {</span>
+<span class="nc" id="L84">            val vm = viewModel { AuthViewModel(container.auth) }</span>
+<span class="nc" id="L85">            LoginScreen(</span>
+<span class="nc" id="L86">                vm,</span>
+<span class="nc" id="L87">                onLoggedIn = { nav.navigate(Routes.PROJECTS) { popUpTo(Routes.LOGIN) { inclusive = true } } },</span>
+<span class="nc" id="L88">                onRegister = { nav.navigate(Routes.REGISTER) },</span>
+            )
+<span class="nc" id="L90">        }</span>
+<span class="nc" id="L91">        composable(Routes.REGISTER) {</span>
+<span class="nc" id="L92">            val vm = viewModel { AuthViewModel(container.auth) }</span>
+<span class="nc" id="L93">            RegisterScreen(</span>
+<span class="nc" id="L94">                vm,</span>
+<span class="nc" id="L95">                onRegistered = { nav.navigate(Routes.PROJECTS) { popUpTo(Routes.LOGIN) { inclusive = true } } },</span>
+<span class="nc" id="L96">                onBack = { nav.popBackStack() },</span>
+            )
+<span class="nc" id="L98">        }</span>
+<span class="nc" id="L99">        composable(Routes.SETTINGS) {</span>
+<span class="nc" id="L100">            SettingsScreen(container.session, onBack = { nav.popBackStack() }, onCalibration = { nav.navigate(Routes.CALIBRATION) })</span>
+<span class="nc" id="L101">        }</span>
+<span class="nc" id="L102">        composable(Routes.PROJECTS) {</span>
+<span class="nc" id="L103">            val vm = viewModel { ProjectsViewModel(container.projects, container.surveys, container.auth) }</span>
+<span class="nc" id="L104">            ProjectsScreen(</span>
+<span class="nc" id="L105">                vm, userName = session.userName,</span>
+<span class="nc" id="L106">                onOpen = { id, name -&gt; nav.navigate(Routes.project(id, name)) },</span>
+<span class="nc" id="L107">                onSettings = { nav.navigate(Routes.SETTINGS) },</span>
+<span class="nc" id="L108">                onLoggedOut = { nav.navigate(Routes.LOGIN) { popUpTo(0) } },</span>
+<span class="nc" id="L109">                onCalibrate = { nav.navigate(Routes.CALIBRATION) },</span>
+            )
+<span class="nc" id="L111">        }</span>
+<span class="nc" id="L112">        composable(</span>
+<span class="nc" id="L113">            Routes.PROJECT,</span>
+<span class="nc" id="L114">            arguments = listOf(navArgument(&quot;id&quot;) { type = NavType.IntType }, navArgument(&quot;name&quot;) { type = NavType.StringType }),</span>
+<span class="nc" id="L115">        ) { entry -&gt;</span>
+<span class="nc" id="L116">            val id = entry.arguments!!.getInt(&quot;id&quot;)</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">            val name = entry.arguments!!.getString(&quot;name&quot;).orEmpty()</span>
+<span class="nc" id="L118">            val vm = viewModel { ProjectDetailViewModel(id, container.surveys) }</span>
+<span class="nc" id="L119">            ProjectDetailScreen(</span>
+<span class="nc" id="L120">                vm, name, onBack = { nav.popBackStack() },</span>
+<span class="nc" id="L121">                onMeasureInterior = { nav.navigate(Routes.measure(id)) },</span>
+<span class="nc" id="L122">                onMeasureExterior = { nav.navigate(Routes.gps(id)) },</span>
+<span class="nc" id="L123">                onOpenPlan = { nav.navigate(Routes.plan(it)) },</span>
+            )
+<span class="nc" id="L125">        }</span>
+<span class="nc" id="L126">        composable(Routes.MEASURE, arguments = listOf(navArgument(&quot;projectId&quot;) { type = NavType.IntType })) { entry -&gt;</span>
+<span class="nc" id="L127">            val projectId = entry.arguments!!.getInt(&quot;projectId&quot;)</span>
+<span class="nc" id="L128">            val vm = viewModel { MeasureViewModel(projectId, container.surveys) }</span>
+<span class="nc" id="L129">            MeasureScreen(</span>
+<span class="nc" id="L130">                vm, session.odometryMode, container.heading, container.odometryOverride, session.stepLengthM,</span>
+<span class="nc" id="L131">                onBack = { nav.popBackStack() },</span>
+<span class="nc" id="L132">                onSaved = { localId -&gt; nav.navigate(Routes.plan(localId)) { popUpTo(Routes.MEASURE) { inclusive = true } } },</span>
+            )
+<span class="nc" id="L134">        }</span>
+<span class="nc" id="L135">        composable(Routes.GPS, arguments = listOf(navArgument(&quot;projectId&quot;) { type = NavType.IntType })) { entry -&gt;</span>
+<span class="nc" id="L136">            val projectId = entry.arguments!!.getInt(&quot;projectId&quot;)</span>
+<span class="nc" id="L137">            val vm = viewModel {</span>
+<span class="nc" id="L138">                GpsViewModel(</span>
+<span class="nc" id="L139">                    projectId, container.location, container.surveys,</span>
+<span class="nc" id="L140">                    compassSteps = compassSteps(context), stepLengthM = container.session.session.value.stepLengthM,</span>
+<span class="nc" id="L141">                )</span>
+            }
+<span class="nc" id="L143">            GpsScreen(</span>
+<span class="nc" id="L144">                vm, onBack = { nav.popBackStack() },</span>
+<span class="nc" id="L145">                onSaved = { localId -&gt; nav.navigate(Routes.plan(localId)) { popUpTo(Routes.GPS) { inclusive = true } } },</span>
+            )
+<span class="nc" id="L147">        }</span>
+<span class="nc" id="L148">        composable(Routes.PLAN, arguments = listOf(navArgument(&quot;localId&quot;) { type = NavType.LongType })) { entry -&gt;</span>
+<span class="nc" id="L149">            val localId = entry.arguments!!.getLong(&quot;localId&quot;)</span>
+<span class="nc" id="L150">            val vm = viewModel {</span>
+<span class="nc" id="L151">                PlanViewModel(localId, container.surveys, container.plans) { name, bytes -&gt; saveToDownloads(context, name, bytes) }</span>
+            }
+<span class="nc" id="L153">            PlanScreen(</span>
+<span class="nc" id="L154">                vm, onBack = { nav.popBackStack() },</span>
+<span class="nc" id="L155">                onValidate = { nav.navigate(Routes.validation(it)) },</span>
+<span class="nc" id="L156">                onDashboard = { nav.navigate(Routes.dashboard(it)) },</span>
+<span class="nc" id="L157">                onGpsReference = { nav.navigate(Routes.gpsReference(it)) },</span>
+            )
+<span class="nc" id="L159">        }</span>
+<span class="nc" id="L160">        composable(Routes.VALIDATION, arguments = listOf(navArgument(&quot;localId&quot;) { type = NavType.LongType })) { entry -&gt;</span>
+<span class="nc" id="L161">            val localId = entry.arguments!!.getLong(&quot;localId&quot;)</span>
+<span class="nc" id="L162">            val vm = viewModel { ValidationViewModel(localId, container.surveys, container.validation) }</span>
+<span class="nc" id="L163">            ValidationScreen(vm, onBack = { nav.popBackStack() }, onDashboard = { nav.navigate(Routes.dashboard(localId)) })</span>
+<span class="nc" id="L164">        }</span>
+<span class="nc" id="L165">        composable(Routes.CALIBRATION) {</span>
+<span class="nc" id="L166">            val vm = viewModel {</span>
+<span class="nc" id="L167">                CalibrationViewModel(container.session, container.calibrations, stepEvents(context), container.heading.headingDeg, container.location)</span>
+            }
+<span class="nc" id="L169">            CalibrationScreen(vm, onBack = { nav.popBackStack() }, onValidateSensors = { nav.navigate(Routes.SENSOR_VALIDATION) })</span>
+<span class="nc" id="L170">        }</span>
+<span class="nc" id="L171">        composable(Routes.SENSOR_VALIDATION) {</span>
+<span class="nc" id="L172">            val vm = viewModel {</span>
+<span class="nc" id="L173">                SensorValidationViewModel(</span>
+<span class="nc" id="L174">                    location = container.location,</span>
+<span class="nc" id="L175">                    steps = stepEvents(context),</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                    heading = container.heading.headingDeg.takeIf { container.heading.available },</span>
+<span class="nc" id="L177">                    store = JsonSensorTrialStore(File(context.filesDir, &quot;sensor_validation_trials.json&quot;)),</span>
+<span class="nc" id="L178">                    export = { name, bytes -&gt; saveToDownloads(context, name, bytes, &quot;text/csv&quot;) },</span>
+<span class="nc" id="L179">                    device = &quot;${Build.MANUFACTURER} ${Build.MODEL}&quot;,</span>
+<span class="nc" id="L180">                    appVersion = BuildConfig.VERSION_NAME,</span>
+<span class="nc" id="L181">                    headingSource = container.heading.sourceName,</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">                    stepsAvailable = (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager)</span>
+<span class="nc" id="L183">                        .getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null,</span>
+<span class="nc" id="L184">                )</span>
+            }
+<span class="nc" id="L186">            SensorValidationScreen(vm, onBack = { nav.popBackStack() })</span>
+<span class="nc" id="L187">        }</span>
+<span class="nc" id="L188">        composable(Routes.GPS_REFERENCE, arguments = listOf(navArgument(&quot;localId&quot;) { type = NavType.LongType })) { entry -&gt;</span>
+<span class="nc" id="L189">            val localId = entry.arguments!!.getLong(&quot;localId&quot;)</span>
+<span class="nc" id="L190">            val vm = viewModel { GpsReferenceViewModel(localId, container.surveys, container.validation) }</span>
+<span class="nc" id="L191">            GpsReferenceScreen(vm, onBack = { nav.popBackStack() })</span>
+<span class="nc" id="L192">        }</span>
+<span class="nc" id="L193">        composable(Routes.DASHBOARD, arguments = listOf(navArgument(&quot;localId&quot;) { type = NavType.LongType })) { entry -&gt;</span>
+<span class="nc" id="L194">            val localId = entry.arguments!!.getLong(&quot;localId&quot;)</span>
+<span class="nc" id="L195">            val vm = viewModel { DashboardViewModel(localId, container.surveys, container.plans, container.validation) }</span>
+<span class="nc" id="L196">            DashboardScreen(vm, onBack = { nav.popBackStack() }, onValidate = { nav.navigate(Routes.validation(it)) })</span>
+<span class="nc" id="L197">        }</span>
+<span class="nc" id="L198">    }</span>
+<span class="nc" id="L199">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

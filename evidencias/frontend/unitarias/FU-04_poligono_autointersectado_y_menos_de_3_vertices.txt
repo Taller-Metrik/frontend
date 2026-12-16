@@ -11,5 +11,5 @@ Resultado obtenido: moño simple=false; Se necesitan al menos 3 vértices distin
                     polígono
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:16:52
+Fecha:              2026-12-16 12:09:52
 Captura:            FU-04_poligono_autointersectado_y_menos_de_3_vertices.png

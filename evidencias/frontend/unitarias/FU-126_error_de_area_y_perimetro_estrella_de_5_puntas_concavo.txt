@@ -12,5 +12,5 @@ Resultado obtenido: Estrella de 5 puntas (R=3 m) (exacto 10.103 mÂ², 21.796 m) Â
                     suavizado OK 10/10
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:20:45
+Fecha:              2026-12-16 12:13:19
 Captura:            FU-126_error_de_area_y_perimetro_estrella_de_5_puntas_concavo.png

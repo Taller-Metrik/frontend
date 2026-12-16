@@ -11,5 +11,5 @@ Resultado obtenido: 401 → 'Correo o contraseña incorrectos' | 422 → 'El mod
                     trazo'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:14:18
+Fecha:              2026-12-16 12:07:05
 Captura:            FI-02_mensaje_de_error_del_backend.png

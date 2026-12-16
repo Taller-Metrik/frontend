@@ -1,0 +1,14 @@
+ID:                 FH-04
+Nombre:             Humo: la app arranca y muestra el inicio de sesión
+Tipo:               Humo (frontend)
+Requisito:          CU-01
+Archivo:            com.metrik.app.smoke.HumoCelularTest :: arranca
+Objetivo:           Comprobar que la app se abre sin cerrarse y llega a la primera pantalla.
+Precondiciones:     App instalada, sin sesión
+Datos de entrada:   Abrir la app
+Resultado esperado: Campos de correo y contraseña y botón de entrar visibles
+Resultado obtenido: pantalla de inicio de sesión visible (correo, contraseña y botón)
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FH-04_humo_la_app_arranca_y_muestra_el_inicio_de_sesion.png

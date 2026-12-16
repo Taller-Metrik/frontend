@@ -12,5 +12,5 @@ Resultado esperado: Total 1,0 m (solo lo caminado), 1 salto, trazo 0 → 1 m
 Resultado obtenido: total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:22:29
+Fecha:              2026-12-16 12:15:11
 Captura:            FU-28_deriva_al_recuperar_el_seguimiento_no_suma_distancia.png

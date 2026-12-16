@@ -12,5 +12,5 @@ Resultado esperado: false, true y true
 Resultado obtenido: moño=false, cuadrado=true, contacto=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:12:53
+Fecha:              2026-12-16 12:05:52
 Captura:            FB-05_issimple_lados_cruzados_sin_cruce_y_lados_que_solo_se_tocan.png

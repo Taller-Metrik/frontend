@@ -11,5 +11,5 @@ Resultado esperado: trackingLoss=1.5 s, saltos=1, total=0
 Resultado obtenido: pérdida=1.5 s, saltos=1, total=0.0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:19:19
+Fecha:              2026-12-16 12:11:40
 Captura:            FU-11_tiempo_sin_seguimiento_y_relocalizacion.png

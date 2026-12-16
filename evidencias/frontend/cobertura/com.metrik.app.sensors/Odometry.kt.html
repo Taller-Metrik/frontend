@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Odometry.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.sensors</a> &gt; <span class="el_source">Odometry.kt</span></div><h1>Odometry.kt</h1><pre class="source lang-java linenums">package com.metrik.app.sensors
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.core.geometry.Smoothing
+import kotlinx.coroutines.flow.Flow
+
+/** Una lectura del odómetro: posición sobre el piso (o null si no hay seguimiento). */
+<span class="fc" id="L9">data class OdometrySample(</span>
+<span class="fc" id="L10">    val position: Point?,</span>
+<span class="fc" id="L11">    val timestampNs: Long,</span>
+<span class="fc" id="L12">    val message: String? = null,</span>
+    /**
+     * Posición del celular (la persona) cuando [position] es el punto de la mira en el piso.
+     * La quietud se juzga con ella: inclinar la mano estando parado mueve la mira, pero no es caminar.
+     */
+<span class="fc" id="L17">    val device: Point? = null,</span>
+<span class="fc" id="L18">)</span>
+
+/** Fuente de posiciones: ARCore o pasos (acelerómetro + giroscopio). */
+interface OdometrySource {
+    /** &quot;arcore&quot; | &quot;steps&quot; (se envía al backend como variable del modelo ML). */
+    val kind: String
+    val samples: Flow&lt;OdometrySample&gt;
+}
+
+<span class="pc" id="L27">data class Wall(val lengthM: Double, val turnRawDeg: Double?, val turnSnappedDeg: Double?)</span>
+
+/**
+ * Lógica pura del odómetro (como una rueda de medición): acumula la distancia de cada tramo,
+ * ignora el temblor y registra el tiempo sin seguimiento. Ver docs/03-algoritmos.md §1.
+ */
+<span class="fc" id="L33">class OdometerAccumulator(</span>
+<span class="fc" id="L34">    private val jitterM: Double = 0.005,</span>
+<span class="fc" id="L35">    private val maxJumpM: Double = 1.0,</span>
+<span class="fc" id="L36">    private val maxSpeedMps: Double = 2.5, // nadie mide caminando a más de 9 km/h: más rápido es un salto del seguimiento</span>
+    /**
+     * Detección de quietud (ZUPT, como en los odómetros de pasos): si en la última ventana el
+     * avance NETO es menor que [minSpeedMps]·ventana, la persona está quieta y no se suma nada.
+     * Una zona muerta sola no basta: el balanceo del cuerpo va y viene, la cruza una y otra vez
+     * y cada cruce sumaba distancia. 0 = desactivada.
+     */
+<span class="fc" id="L43">    private val stillWindowNs: Long = 0L,</span>
+<span class="fc" id="L44">    private val minSpeedMps: Double = 0.15,</span>
+<span class="fc" id="L45">) {</span>
+<span class="fc" id="L46">    private val window = ArrayDeque&lt;Pair&lt;Long, Point&gt;&gt;()</span>
+<span class="fc" id="L47">    val track = mutableListOf&lt;Point&gt;()</span>
+<span class="fc" id="L48">    var totalM = 0.0; private set</span>
+<span class="fc" id="L49">    var segmentM = 0.0; private set</span>
+<span class="fc" id="L50">    var trackingLossS = 0.0; private set</span>
+<span class="fc" id="L51">    var jumps = 0; private set</span>
+    private var lostSinceNs: Long? = null
+    private var lastNs: Long? = null
+
+    /**
+     * Corrección acumulada por los saltos del seguimiento: cuando ARCore se relocaliza, el trazo
+     * se &quot;reengancha&quot; en el último punto bueno (como una rueda que no se levanta del piso) en vez
+     * de dibujar una línea que cruza el plano.
+     */
+<span class="fc" id="L60">    private var offset = Point(0.0, 0.0)</span>
+
+    /** Posición cruda del sensor ya corregida por los saltos anteriores. */
+<span class="fc bfc" id="L63" title="All 2 branches covered.">    fun corrected(raw: Point?): Point? = raw?.let { it + offset }</span>
+
+    /** Devuelve true si el punto se agregó al trazo. */
+    fun onSample(sample: OdometrySample): Boolean {
+<span class="fc" id="L67">        val p = corrected(sample.position)</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (p == null) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (lostSinceNs == null) lostSinceNs = sample.timestampNs</span>
+<span class="fc" id="L70">            return false</span>
+        }
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        val resuming = lostSinceNs != null</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        lostSinceNs?.let { trackingLossS += (sample.timestampNs - it) / 1e9 }</span>
+<span class="fc" id="L74">        lostSinceNs = null</span>
+<span class="fc" id="L75">        val last = track.lastOrNull()</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (last == null) { track += p; lastNs = sample.timestampNs; return true }</span>
+<span class="fc" id="L77">        val d = Geometry.euclidean(last, p)</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (resuming) {</span>
+            // Al recuperar el seguimiento la pose de ARCore suele volver corrida (deriva o relocalización).
+            // Como una rueda que se levantó del piso: se reengancha en el último punto bueno sin sumar
+            // nada. Antes, la deriva acumulada durante la pérdida se contaba como distancia caminada.
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (d &gt;= jitterM) { jumps++; offset = offset + (last - p) }</span>
+<span class="fc" id="L83">            lastNs = sample.timestampNs</span>
+<span class="fc" id="L84">            window.clear()</span>
+<span class="fc" id="L85">            return false</span>
+        }
+        // Quieto: se ignora el temblor, pero si la mira avanzó a propósito (≥ 30 cm, p. ej. parado
+        // en la esquina recorriendo la pared con la mira) sí cuenta, como una rueda empujada.
+<span class="fc bfc" id="L89" title="All 8 branches covered.">        if (stillWindowNs &gt; 0 &amp;&amp; isStill(sample.timestampNs, sample.device ?: p) &amp;&amp; d &lt; STILL_OVERRIDE_M) return false</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (d &lt; jitterM) return false</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        val dt = lastNs?.let { (sample.timestampNs - it) / 1e9 } ?: 0.0</span>
+<span class="fc" id="L92">        lastNs = sample.timestampNs</span>
+<span class="pc bpc" id="L93" title="1 of 4 branches missed.">        val tooFast = dt &gt; 0 &amp;&amp; d / dt &gt; maxSpeedMps</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">        if (d &gt; maxJumpM || tooFast) {</span>
+            // Relocalización de ARCore: no suma distancia ni agrega el punto; se reengancha el trazo
+<span class="fc" id="L96">            jumps++</span>
+<span class="fc" id="L97">            offset = offset + (last - p)</span>
+            // La ventana de quietud NO se borra: guarda la posición del cuerpo, que el salto de la mira
+            // no afecta. Antes se borraba y durante 1 s se creía &quot;quieto&quot; aunque la persona caminara.
+<span class="fc" id="L100">            return false</span>
+        }
+<span class="fc" id="L102">        totalM += d</span>
+<span class="fc" id="L103">        segmentM += d</span>
+<span class="fc" id="L104">        track += p</span>
+<span class="fc" id="L105">        return true</span>
+    }
+
+    /** Quieto = el avance neto en la ventana es menor que lo que recorrería a [minSpeedMps]. */
+    private fun isStill(nowNs: Long, p: Point): Boolean {
+<span class="fc" id="L110">        window.addLast(nowNs to p)</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">        while (window.size &gt; 1 &amp;&amp; nowNs - window.first().first &gt; stillWindowNs) window.removeFirst()</span>
+<span class="fc" id="L112">        val net = Geometry.euclidean(window.first().second, p)</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        return net &lt; minSpeedMps * (stillWindowNs / 1e9)</span>
+    }
+
+    companion object {
+        private const val STILL_OVERRIDE_M = 0.30
+
+        /**
+         * Odómetro para caminar con el celular en la mano: zona muerta de 3 cm para el ruido de
+         * ARCore y quietud si en 1 s no se avanzó al menos 15 cm (caminar despacio es ≥ 0,3 m/s).
+         */
+<span class="fc" id="L123">        fun walking() = OdometerAccumulator(jitterM = 0.03, stillWindowNs = 1_000_000_000L, minSpeedMps = 0.15)</span>
+    }
+
+    /** Cierra el tramo actual (muro) y devuelve su longitud. */
+<span class="fc" id="L127">    fun closeSegment(): Double = segmentM.also { segmentM = 0.0 }</span>
+
+    fun reset() {
+<span class="fc" id="L130">        track.clear(); totalM = 0.0; segmentM = 0.0; trackingLossS = 0.0; jumps = 0; lostSinceNs = null; lastNs = null; offset = Point(0.0, 0.0)</span>
+<span class="fc" id="L131">        window.clear()</span>
+<span class="fc" id="L132">    }</span>
+}
+
+/**
+ * Compuerta de estabilidad de ARCore: tras empezar (o recuperar) el seguimiento, la pose salta
+ * mientras ARCore arma su mapa. Solo se usan las posiciones después de [warmupNs] de seguimiento
+ * continuo; antes de eso el odómetro está &quot;calibrando&quot; y no suma nada.
+ */
+<span class="fc" id="L140">class TrackingGate(</span>
+<span class="fc" id="L141">    private val warmupNs: Long = 1_500_000_000L,</span>
+    /** Cortes del seguimiento más cortos que esto no reinician la espera (antes cualquier frame suelto la reiniciaba y se quedaba trabado). */
+<span class="fc" id="L143">    private val toleranceNs: Long = 300_000_000L,</span>
+<span class="fc" id="L144">) {</span>
+    private var trackingSinceNs: Long? = null
+    private var lastTrackingNs: Long? = null
+
+    /** Devuelve true si la pose de este frame ya es confiable. */
+    fun onFrame(tracking: Boolean, nowNs: Long): Boolean {
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (!tracking) {</span>
+<span class="fc" id="L151">            val last = lastTrackingNs</span>
+<span class="pc bpc" id="L152" title="1 of 4 branches missed.">            if (last == null || nowNs - last &gt; toleranceNs) trackingSinceNs = null</span>
+<span class="fc" id="L153">            return false</span>
+        }
+<span class="fc" id="L155">        lastTrackingNs = nowNs</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        val since = trackingSinceNs ?: nowNs.also { trackingSinceNs = it }</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        return nowNs - since &gt;= warmupNs</span>
+    }
+}
+
+/**
+ * Evita que los avisos parpadeen: un mensaje nuevo (o su desaparición) solo se muestra si se
+ * mantiene al menos [holdNs]. ARCore cambia de estado por frames sueltos y antes cada cambio
+ * se mostraba al instante.
+ */
+<span class="fc" id="L166">class MessageDebouncer(private val holdNs: Long = 700_000_000L) {</span>
+<span class="nc" id="L167">    var shown: String? = null; private set</span>
+    private var candidate: String? = null
+    private var candidateSinceNs = 0L
+
+    fun onMessage(message: String?, nowNs: Long): String? {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (message == shown) { candidate = shown; return shown }</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (message != candidate) { candidate = message; candidateSinceNs = nowNs }</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (nowNs - candidateSinceNs &gt;= holdNs) shown = message</span>
+<span class="fc" id="L175">        return shown</span>
+    }
+}
+
+/**
+ * Giro entre esquinas a partir del rumbo del giroscopio (RF-02).
+ * El rumbo se desenrolla para que los cruces de ±180° no generen saltos.
+ */
+<span class="fc" id="L183">class TurnTracker(private val toleranceDeg: Double = 15.0) {</span>
+    private var unwrapped: Double? = null
+    private var lastRaw: Double? = null
+    private var atLastCorner: Double? = null
+
+<span class="nc" id="L188">    val headingDeg: Double? get() = unwrapped</span>
+
+    fun onHeading(rawDeg: Double) {
+<span class="fc" id="L191">        val prev = lastRaw</span>
+<span class="fc" id="L192">        val current = unwrapped</span>
+<span class="pc bpc" id="L193" title="1 of 4 branches missed.">        unwrapped = if (prev == null || current == null) rawDeg else {</span>
+<span class="fc" id="L194">            var delta = rawDeg - prev</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            while (delta &gt; 180) delta -= 360</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            while (delta &lt; -180) delta += 360</span>
+<span class="fc" id="L197">            current + delta</span>
+        }
+<span class="fc" id="L199">        lastRaw = rawDeg</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        if (atLastCorner == null) atLastCorner = unwrapped</span>
+<span class="fc" id="L201">    }</span>
+
+    /** Giro desde la esquina anterior: (crudo, ajustado a 90°). Null si no hay giroscopio. */
+    fun corner(): Pair&lt;Double, Double&gt;? {
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        val now = unwrapped ?: return null</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        val raw = now - (atLastCorner ?: now)</span>
+<span class="fc" id="L207">        atLastCorner = now</span>
+<span class="fc" id="L208">        return raw to Smoothing.snapTurnAngle(raw, toleranceDeg)</span>
+    }
+
+<span class="fc" id="L211">    fun reset() { unwrapped = null; lastRaw = null; atLastCorner = null }</span>
+}
+
+/**
+ * Detector de pasos por picos del acelerómetro (odómetro de respaldo sin ARCore).
+ * Filtro exponencial del módulo, umbral sobre la gravedad e intervalo mínimo entre pasos.
+ */
+<span class="fc" id="L218">class StepDetector(</span>
+<span class="fc" id="L219">    private val thresholdMs2: Double = 0.8, // calibrado con 13 recorridos reales (docs/05 §8)</span>
+<span class="fc" id="L220">    private val minIntervalNs: Long = 250_000_000L,</span>
+<span class="fc" id="L221">    private val alpha: Double = 0.25,</span>
+<span class="fc" id="L222">) {</span>
+<span class="fc" id="L223">    private var filtered = GRAVITY</span>
+    private var above = false
+<span class="fc" id="L225">    private var lastStepNs = Long.MIN_VALUE / 2</span>
+<span class="nc" id="L226">    var steps = 0; private set</span>
+
+    /** Devuelve true si la muestra completa un paso. */
+    fun onAcceleration(x: Double, y: Double, z: Double, timestampNs: Long): Boolean {
+<span class="fc" id="L230">        val magnitude = kotlin.math.sqrt(x * x + y * y + z * z)</span>
+<span class="fc" id="L231">        filtered += alpha * (magnitude - filtered)</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        val isAbove = filtered - GRAVITY &gt; thresholdMs2</span>
+<span class="pc bpc" id="L233" title="1 of 6 branches missed.">        val step = isAbove &amp;&amp; !above &amp;&amp; timestampNs - lastStepNs &gt;= minIntervalNs</span>
+<span class="fc" id="L234">        above = isAbove</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (step) { steps++; lastStepNs = timestampNs }</span>
+<span class="fc" id="L236">        return step</span>
+    }
+
+    companion object { const val GRAVITY = 9.80665 }
+}
+
+/**
+ * Media circular de rumbos en radianes (sin el salto de ±180°): el balanceo del brazo al caminar da lecturas a
+ * ambos lados del rumbo real y promediarlas a secas cerca del norte daría el sur.
+ */
+fun circularMeanRad(headingsRad: List&lt;Double&gt;): Double {
+<span class="pc bpc" id="L247" title="2 of 4 branches missed.">    require(headingsRad.isNotEmpty()) { &quot;Se necesita al menos un rumbo&quot; }</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">    val x = headingsRad.sumOf { kotlin.math.cos(it) }</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">    val y = headingsRad.sumOf { kotlin.math.sin(it) }</span>
+<span class="fc" id="L250">    return kotlin.math.atan2(y, x)</span>
+}
+
+/**
+ * Filtro de pasos por racha. El [StepDetector] cuenta como paso cualquier pico de aceleración, y con el
+ * celular en la mano un gesto (mirar la pantalla, girar la muñeca) ya lo produce: quieto, el recorrido
+ * avanzaba solo. Aquí un paso solo cuenta si forma parte de una racha de [confirmSteps] pasos seguidos,
+ * sin pausas mayores que [maxGapNs] (caminar normal: un paso cada 0,4–0,7 s). Los pasos de la racha se
+ * guardan y se entregan juntos al confirmarla, así una caminata real no pierde sus primeros pasos.
+ */
+<span class="fc" id="L260">class WalkingGate(</span>
+<span class="fc" id="L261">    private val confirmSteps: Int = 3,</span>
+<span class="fc" id="L262">    private val maxGapNs: Long = 1_500_000_000L,</span>
+<span class="fc" id="L263">) {</span>
+<span class="fc" id="L264">    private val pending = mutableListOf&lt;Double&gt;()</span>
+    private var lastNs: Long? = null
+    private var walking = false
+
+<span class="pc bpc" id="L268" title="2 of 4 branches missed.">    init { require(confirmSteps &gt;= 1) { &quot;confirmSteps debe ser al menos 1&quot; } }</span>
+
+    /** Registra un paso con su rumbo; devuelve los rumbos de los pasos que ya se pueden aplicar (0, 1 o varios). */
+    fun onStep(timestampNs: Long, headingRad: Double): List&lt;Double&gt; {
+<span class="fc bfc" id="L272" title="All 6 branches covered.">        val continues = lastNs?.let { timestampNs - it &lt;= maxGapNs } == true</span>
+<span class="fc" id="L273">        lastNs = timestampNs</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">        if (!continues) { walking = false; pending.clear() }</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (walking) return listOf(headingRad)</span>
+<span class="fc" id="L276">        pending += headingRad</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">        if (pending.size &lt; confirmSteps) return emptyList()</span>
+<span class="fc" id="L278">        walking = true</span>
+<span class="fc" id="L279">        return pending.toList().also { pending.clear() }</span>
+    }
+
+    /** Pasos retenidos (racha sin confirmar todavía). */
+<span class="fc" id="L283">    val pendingCount: Int get() = pending.size</span>
+
+    /**
+     * Entrega ya los pasos retenidos de una racha que no llegó a [confirmSteps]. Se usa al tocar «Esquina»: el toque
+     * confirma que se caminó (un lado de 1–2 m son solo 1–2 pasos tras detenerse en la esquina anterior).
+     */
+    fun flushPending(): List&lt;Double&gt; {
+<span class="fc bfc" id="L290" title="All 2 branches covered.">        if (pending.isEmpty()) return emptyList()</span>
+<span class="fc" id="L291">        walking = true</span>
+<span class="fc" id="L292">        return pending.toList().also { pending.clear() }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

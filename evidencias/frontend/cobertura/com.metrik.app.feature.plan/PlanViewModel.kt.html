@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.plan</a> &gt; <span class="el_source">PlanViewModel.kt</span></div><h1>PlanViewModel.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.plan
+
+import android.content.ContentValues
+import android.content.Context
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.PolygonAnalysis
+import com.metrik.app.core.geometry.Scale
+import com.metrik.app.data.remote.MlAnalysisDto
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.PlanRepository
+import com.metrik.app.data.repository.SurveyRepository
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.domain.SurveyMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.Normalizer
+
+<span class="fc" id="L28">data class PlanUiState(</span>
+<span class="pc" id="L29">    val survey: LocalSurvey? = null,</span>
+<span class="fc" id="L30">    val analysis: PolygonAnalysis? = null,</span>
+<span class="fc" id="L31">    val scale: Int = 50,</span>
+<span class="pc" id="L32">    val busy: Boolean = false,</span>
+<span class="pc" id="L33">    val ml: MlAnalysisDto? = null,</span>
+<span class="pc" id="L34">    val pointA: Int = 0,</span>
+<span class="pc" id="L35">    val pointB: Int = 2,</span>
+<span class="pc" id="L36">    val message: String? = null,</span>
+<span class="pc" id="L37">    val error: String? = null,</span>
+<span class="fc" id="L38">)</span>
+
+/** Plano a escala, exportación DXF y análisis ML de un recorrido guardado (RF-04, RF-07, RF-10, RF-12, RF-15). */
+<span class="fc" id="L41">class PlanViewModel(</span>
+<span class="fc" id="L42">    private val localId: Long,</span>
+<span class="fc" id="L43">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L44">    private val plans: PlanRepository,</span>
+<span class="fc" id="L45">    private val saveFile: suspend (fileName: String, bytes: ByteArray) -&gt; String,</span>
+) : ViewModel() {
+<span class="fc" id="L47">    private val _state = MutableStateFlow(PlanUiState())</span>
+<span class="fc" id="L48">    val state: StateFlow&lt;PlanUiState&gt; = _state</span>
+
+<span class="fc" id="L50">    init { load() }</span>
+
+<span class="fc" id="L52">    fun load() = viewModelScope.launch {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        var s = surveys.getLocal(localId) ?: run { _state.update { it.copy(error = &quot;Recorrido no encontrado&quot;) }; return@launch }</span>
+        // Copias antiguas guardadas sin vértices: se reparan descargando el detalle del servidor.
+<span class="fc" id="L55">        val rid = s.remoteId</span>
+<span class="pc bpc" id="L56" title="3 of 4 branches missed.">        if (s.vertices.size &lt; 3 &amp;&amp; rid != null) {</span>
+<span class="nc" id="L57">            runCatching { surveys.downloadRemote(s.projectId, rid, s.id) }</span>
+<span class="nc bnc" id="L58" title="All 4 branches missed.">                .onSuccess { s = surveys.getLocal(localId) ?: s }</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = &quot;Este plano no tiene vértices y no se pudo descargar: ${t.userMessage()}&quot;) } }</span>
+        }
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        val a = runCatching { Geometry.analyze(s.vertices) }.getOrNull()</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">        _state.update { it.copy(survey = s, analysis = a, scale = s.scaleDenominator, pointB = minOf(2, (a?.vertices?.size ?: 1) - 1)) }</span>
+<span class="fc" id="L63">    }</span>
+
+<span class="fc" id="L65">    fun setScale(d: Int) = _state.update { it.copy(scale = Scale.validate(d)) }</span>
+
+<span class="nc" id="L67">    fun setPoints(a: Int, b: Int) = _state.update { it.copy(pointA = a, pointB = b) }</span>
+
+    /** Medidas de cada muro en el papel (mm) según la escala elegida. */
+    fun paperMm(): List&lt;Double&gt; {
+<span class="fc" id="L71">        val s = _state.value</span>
+<span class="pc bpc" id="L72" title="3 of 6 branches missed.">        return s.analysis?.wallLengthsM?.map { Scale.toPaperMm(it, s.scale) }.orEmpty()</span>
+    }
+
+<span class="nc" id="L75">    fun sync() = runBusy { ensureSynced(); _state.update { it.copy(message = &quot;Recorrido sincronizado con el servidor&quot;) } }</span>
+
+<span class="nc" id="L77">    fun exportDxf() = runBusy {</span>
+<span class="nc" id="L78">        val remoteId = ensureSynced()</span>
+<span class="nc" id="L79">        val s = _state.value</span>
+<span class="nc" id="L80">        val bytes = plans.exportDxf(remoteId, s.scale)</span>
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        val where = saveFile(dxfFileName(s.survey?.name ?: &quot;plano&quot;, s.scale), bytes)</span>
+<span class="nc" id="L82">        _state.update { it.copy(message = &quot;DXF guardado en $where&quot;) }</span>
+<span class="nc" id="L83">    }</span>
+
+<span class="nc" id="L85">    fun analyzeMl() = runBusy {</span>
+<span class="nc bnc" id="L86" title="All 4 branches missed.">        if (_state.value.survey?.mode != SurveyMode.INTERIOR) error(&quot;El análisis ML aplica a recorridos interiores&quot;)</span>
+<span class="nc" id="L87">        val remoteId = ensureSynced()</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        _state.update { it.copy(ml = plans.ml(remoteId)) }</span>
+<span class="nc" id="L89">    }</span>
+
+<span class="nc" id="L91">    fun consumeMessage() = _state.update { it.copy(message = null) }</span>
+
+<span class="nc" id="L93">    fun rename(name: String) = runBusy {</span>
+<span class="nc" id="L94">        surveys.rename(localId, name)</span>
+<span class="nc" id="L95">        _state.update { it.copy(survey = surveys.getLocal(localId), message = &quot;Nombre actualizado&quot;) }</span>
+<span class="nc" id="L96">    }</span>
+
+<span class="nc" id="L98">    private suspend fun ensureSynced(): Int {</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        val current = _state.value.survey ?: error(&quot;Recorrido no cargado&quot;)</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        val synced = if (current.synced) current else surveys.sync(current.id)</span>
+<span class="nc" id="L101">        _state.update { it.copy(survey = synced) }</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        return requireNotNull(synced.remoteId)</span>
+    }
+
+    private fun runBusy(block: suspend () -&gt; Unit) {
+<span class="nc" id="L106">        _state.update { it.copy(busy = true, error = null) }</span>
+<span class="nc" id="L107">        viewModelScope.launch {</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">            runCatching { block() }.onFailure { t -&gt; android.util.Log.w(&quot;MetrikPlan&quot;, &quot;operación fallida&quot;, t); _state.update { it.copy(error = t.userMessage()) } }</span>
+<span class="nc" id="L109">            _state.update { it.copy(busy = false) }</span>
+<span class="nc" id="L110">        }</span>
+<span class="nc" id="L111">    }</span>
+
+    companion object {
+        fun dxfFileName(name: String, scale: Int): String {
+<span class="fc" id="L115">            val ascii = Normalizer.normalize(name, Normalizer.Form.NFD).replace(Regex(&quot;\\p{M}&quot;), &quot;&quot;)</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            val slug = ascii.replace(Regex(&quot;[^A-Za-z0-9]+&quot;), &quot;_&quot;).trim('_').lowercase().ifBlank { &quot;plano&quot; }</span>
+<span class="fc" id="L117">            return &quot;metrik_${slug}_1-$scale.dxf&quot;</span>
+        }
+    }
+}
+
+/** Guarda un archivo (DXF o diagnóstico) en Descargas (Android 10+) o en la carpeta de la app (versiones anteriores). */
+<span class="nc" id="L123">suspend fun saveToDownloads(</span>
+    context: Context,
+    fileName: String,
+    bytes: ByteArray,
+<span class="nc" id="L127">    mimeType: String = &quot;application/dxf&quot;,</span>
+<span class="nc" id="L128">): String = withContext(Dispatchers.IO) {</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">    if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.Q) {</span>
+<span class="nc" id="L130">        val values = ContentValues().apply {</span>
+<span class="nc" id="L131">            put(MediaStore.Downloads.DISPLAY_NAME, fileName)</span>
+<span class="nc" id="L132">            put(MediaStore.Downloads.MIME_TYPE, mimeType)</span>
+<span class="nc" id="L133">            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + &quot;/MetriK&quot;)</span>
+<span class="nc" id="L134">        }</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">        context.contentResolver.openOutputStream(uri).use { requireNotNull(it).write(bytes) }</span>
+<span class="nc" id="L137">        &quot;Descargas/MetriK/$fileName&quot;</span>
+    } else {
+<span class="nc" id="L139">        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), &quot;MetriK&quot;).apply { mkdirs() }</span>
+<span class="nc" id="L140">        File(dir, fileName).writeBytes(bytes)</span>
+<span class="nc" id="L141">        &quot;${dir.absolutePath}/$fileName&quot;</span>
+<span class="nc" id="L142">    }</span>
+<span class="nc" id="L143">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -1,0 +1,19 @@
+ID:                 FE-01
+Nombre:             E2E: de la app al backend real (login, plano, DXF, ML y validación)
+Tipo:               E2E (frontend)
+Requisito:          CU-01, CU-02, CU-04, CU-06
+Archivo:            com.metrik.app.e2e.FlujoE2ETest :: flujoCompletoContraBackendReal
+Objetivo:           Verificar el flujo completo de un usuario con la app real, el servidor FastAPI y
+                    su base de datos, sin simulaciones de red.
+Precondiciones:     Backend en la PC (127.0.0.1:8000) alcanzado con adb reverse; usuario
+                    e2e-app@metrik.pe; odómetro simulado (aula 5 × 4 m)
+Datos de entrada:   Login real, proyecto nuevo, recorrido de 4 esquinas, guardar, exportar DXF,
+                    analizar ML, lecturas de wincha 5 / 4 / 5 / 4 m
+Resultado esperado: Cada paso responde del backend real; el proyecto y el recorrido (4 vértices)
+                    quedan guardados en el servidor
+Resultado obtenido: login, proyecto 'E2E 91594' (#8), recorrido sincronizado, DXF guardado, ML y
+                    validación mostrados; en el servidor: 1 recorrido 'Aula E2E'
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FE-01_e2e_de_la_app_al_backend_real_login_plano_dxf_ml_y_validacio.png

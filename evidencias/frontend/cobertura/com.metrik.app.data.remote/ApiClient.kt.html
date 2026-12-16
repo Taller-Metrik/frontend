@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApiClient.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.data.remote</a> &gt; <span class="el_source">ApiClient.kt</span></div><h1>ApiClient.kt</h1><pre class="source lang-java linenums">package com.metrik.app.data.remote
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.HttpException
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+<span class="fc" id="L18">val MetrikJson = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }</span>
+
+/**
+ * Crea el cliente Retrofit. El token y la URL se leen en cada llamada, así un cambio en Ajustes
+ * o un nuevo inicio de sesión se aplican sin reiniciar la app.
+ */
+<span class="fc" id="L24">class ApiClient(</span>
+<span class="fc" id="L25">    private val baseUrl: () -&gt; String,</span>
+<span class="fc" id="L26">    private val token: () -&gt; String?,</span>
+<span class="fc" id="L27">    private val logging: Boolean = false,</span>
+<span class="fc" id="L28">) {</span>
+    @Volatile private var cached: Pair&lt;String, MetrikApi&gt;? = null
+
+    fun api(): MetrikApi {
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        val url = baseUrl().let { if (it.endsWith(&quot;/&quot;)) it else &quot;$it/&quot; }</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        cached?.let { (u, api) -&gt; if (u == url) return api }</span>
+<span class="fc" id="L34">        val auth = Interceptor { chain -&gt;</span>
+<span class="fc" id="L35">            val t = token()</span>
+<span class="pc bpc" id="L36" title="1 of 6 branches missed.">            val req = if (t.isNullOrBlank()) chain.request()</span>
+<span class="fc" id="L37">            else chain.request().newBuilder().header(&quot;Authorization&quot;, &quot;Bearer $t&quot;).build()</span>
+<span class="fc" id="L38">            chain.proceed(req)</span>
+        }
+<span class="fc" id="L40">        val client = OkHttpClient.Builder()</span>
+<span class="fc" id="L41">            .addInterceptor(auth)</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            .apply { if (logging) addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BASIC)) }</span>
+<span class="fc" id="L43">            .connectTimeout(10, TimeUnit.SECONDS)</span>
+<span class="fc" id="L44">            .readTimeout(30, TimeUnit.SECONDS)</span>
+<span class="fc" id="L45">            .build()</span>
+<span class="fc" id="L46">        val api = Retrofit.Builder()</span>
+<span class="fc" id="L47">            .baseUrl(url)</span>
+<span class="fc" id="L48">            .client(client)</span>
+<span class="fc" id="L49">            .addConverterFactory(MetrikJson.asConverterFactory(&quot;application/json&quot;.toMediaType()))</span>
+<span class="fc" id="L50">            .build()</span>
+<span class="fc" id="L51">            .create(MetrikApi::class.java)</span>
+<span class="fc" id="L52">        cached = url to api</span>
+<span class="fc" id="L53">        return api</span>
+    }
+}
+
+/** Convierte errores de red/HTTP en mensajes legibles para el usuario. */
+<span class="fc" id="L58">fun Throwable.userMessage(): String = when (this) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">    is HttpException -&gt; {</span>
+        // Se lee una copia del cuerpo: string() lo consumiría y la 2.ª llamada vería un cuerpo vacío.
+<span class="pc bpc" id="L61" title="4 of 8 branches missed.">        val body = response()?.errorBody()?.source()?.let { it.request(Long.MAX_VALUE); it.buffer.clone().readUtf8() }.orEmpty()</span>
+<span class="pc" id="L62">        val detail = runCatching {</span>
+<span class="fc" id="L63">            when (val d = MetrikJson.decodeFromString&lt;ApiErrorDto&gt;(body).detail) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                is JsonPrimitive -&gt; d.content</span>
+<span class="pc bpc" id="L65" title="4 of 10 branches missed.">                is JsonArray -&gt; (d.firstOrNull() as? JsonObject)?.get(&quot;msg&quot;)?.jsonPrimitive?.content</span>
+<span class="fc" id="L66">                else -&gt; null</span>
+<span class="fc" id="L67">            }</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        }.getOrNull()</span>
+<span class="fc bfc" id="L69" title="All 3 branches covered.">        when (code()) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            401 -&gt; detail ?: &quot;Sesión no válida: vuelve a iniciar sesión&quot;</span>
+<span class="fc" id="L71">            404 -&gt; &quot;No encontrado&quot;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            else -&gt; detail ?: &quot;Error del servidor (${code()})&quot;</span>
+        }
+    }
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    is IOException -&gt; &quot;Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido&quot;</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">    else -&gt; message ?: &quot;Error inesperado (${this::class.java.simpleName})&quot;</span>
+<span class="fc" id="L77">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

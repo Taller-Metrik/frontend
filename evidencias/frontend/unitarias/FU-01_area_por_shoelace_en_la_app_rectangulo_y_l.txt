@@ -10,5 +10,5 @@ Resultado esperado: 20.0 m² y 24.0 m²
 Resultado obtenido: rectángulo=20.0 m², L=24.0 m²
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:16:21
+Fecha:              2026-12-16 12:09:29
 Captura:            FU-01_area_por_shoelace_en_la_app_rectangulo_y_l.png

@@ -14,5 +14,5 @@ Resultado esperado: A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) 
 Resultado obtenido: A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:27:17
+Fecha:              2026-12-16 12:20:42
 Captura:            FU-96_sin_lecturas_de_wi_fi_o_red_celular_ni_de_calentamiento_en_l.png

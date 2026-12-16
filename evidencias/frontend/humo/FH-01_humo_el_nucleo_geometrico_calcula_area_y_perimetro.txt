@@ -10,5 +10,5 @@ Resultado esperado: 20 m² y 18 m
 Resultado obtenido: área=20.0 m², perímetro=18.0 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:13:45
+Fecha:              2026-12-16 12:06:33
 Captura:            FH-01_humo_el_nucleo_geometrico_calcula_area_y_perimetro.png

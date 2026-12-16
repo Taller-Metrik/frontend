@@ -15,5 +15,5 @@ Resultado obtenido: rutas=[/api/v1/auth/register, /api/v1/auth/login, /api/v1/au
                     segura-123"}, token='tok9'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:09
+Fecha:              2026-12-16 12:08:03
 Captura:            FI-21_registro_normaliza_correo_y_nombre_y_abre_sesion.png

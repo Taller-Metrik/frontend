@@ -38,4 +38,4 @@ python scripts/pruebas_celular.py -n 5                   # en el celular: humo, 
 ```
 
 Los reportes originales de cada corrida quedan fuera del repo en `../evidencias/`. Detalle en `pruebas/README.md`.
-**Cobertura:** no se mide (no hay JaCoCo configurado); no se reporta ningún porcentaje.
+**Cobertura:** `./gradlew :app:createDebugUnitTestCoverageReport -Pcobertura` (JaCoCo); resultado y reporte en `docs/PRUEBAS.md` y `evidencias/frontend/cobertura/`.

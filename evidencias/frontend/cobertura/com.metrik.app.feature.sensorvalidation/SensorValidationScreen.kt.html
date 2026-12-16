@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SensorValidationScreen.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.sensorvalidation</a> &gt; <span class="el_source">SensorValidationScreen.kt</span></div><h1>SensorValidationScreen.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.sensorvalidation
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.StatRow
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+<span class="nc" id="L47">private fun f(v: Double, unit: String, decimals: Int = 2) = String.format(Locale.US, &quot;%.${decimals}f %s&quot;, v, unit)</span>
+
+<span class="nc" id="L49">private val dateFormat = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy HH:mm:ss&quot;).withZone(ZoneId.systemDefault())</span>
+
+/** Ajustes → Calibración → Validación de sensores: ensayos de GPS (RMSE), pasos y giro, con exportación a CSV. */
+@Composable
+<span class="nc" id="L53">fun SensorValidationScreen(vm: SensorValidationViewModel, onBack: () -&gt; Unit) {</span>
+<span class="nc" id="L54">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L55">    val context = LocalContext.current</span>
+<span class="nc bnc" id="L56" title="All 6 branches missed.">    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -&gt;</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (granted) vm.startGps() else vm.onLocationDenied()</span>
+<span class="nc" id="L58">    }</span>
+<span class="nc bnc" id="L59" title="All 6 branches missed.">    val startGps = {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (vm.gpsInputsValid()) {</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">            if (granted) vm.startGps() else locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)</span>
+        }
+<span class="nc" id="L64">    }</span>
+
+<span class="nc" id="L66">    Scaffold(topBar = { MetrikTopBar(&quot;Validación de sensores&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L67">        Column(Modifier.padding(padding).fillMaxSize()) {</span>
+<span class="nc" id="L68">            TabRow(selectedTabIndex = s.tab.ordinal) {</span>
+<span class="nc" id="L69">                SensorTab.entries.forEach { tab -&gt;</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">                    Tab(selected = s.tab == tab, onClick = { vm.onTab(tab) }, text = { Text(tab.label) }, modifier = Modifier.testTag(&quot;sv_tab_${tab.name}&quot;))</span>
+<span class="nc" id="L71">                }</span>
+<span class="nc" id="L72">            }</span>
+<span class="nc" id="L73">            Column(</span>
+<span class="nc" id="L74">                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),</span>
+<span class="nc" id="L75">                verticalArrangement = Arrangement.spacedBy(14.dp),</span>
+            ) {
+<span class="nc" id="L77">                ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                s.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag(&quot;sv_message&quot;)) }</span>
+<span class="nc bnc" id="L79" title="All 4 branches missed.">                when (s.tab) {</span>
+<span class="nc" id="L80">                    SensorTab.GPS -&gt; GpsTab(s, vm, startGps)</span>
+<span class="nc" id="L81">                    SensorTab.STEPS -&gt; StepsTab(s, vm)</span>
+<span class="nc" id="L82">                    SensorTab.TURN -&gt; TurnTab(s, vm)</span>
+<span class="nc" id="L83">                }</span>
+<span class="nc" id="L84">                History(s.trials.filter { it.kind.name == s.tab.name }, vm)</span>
+<span class="nc" id="L85">            }</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">    }</span>
+<span class="nc" id="L88">}</span>
+
+@Composable
+<span class="nc" id="L91">private fun GpsTab(s: SensorValidationState, vm: SensorValidationViewModel, startGps: () -&gt; Unit) {</span>
+<span class="nc" id="L92">    Panel(&quot;GPS/GNSS — RMSE horizontal&quot;, &quot;Escribe las coordenadas de un punto cuya posición conoces por otra fuente (plano, topografía). No las tomes con este mismo celular.&quot;) {</span>
+<span class="nc" id="L93">        OutlinedTextField(</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            s.refLatText, vm::onRefLat, label = { Text(&quot;Latitud de referencia (°)&quot;) }, singleLine = true, enabled = !s.gpsRunning,</span>
+<span class="nc" id="L95">            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;sv_ref_lat&quot;),</span>
+        )
+<span class="nc" id="L97">        OutlinedTextField(</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            s.refLonText, vm::onRefLon, label = { Text(&quot;Longitud de referencia (°)&quot;) }, singleLine = true, enabled = !s.gpsRunning,</span>
+<span class="nc" id="L99">            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;sv_ref_lon&quot;),</span>
+        )
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (s.gpsRunning) {</span>
+<span class="nc" id="L102">            Text(&quot;Coloca el celular sobre el punto y mantenlo inmóvil.&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L103">            StatRow(&quot;Lecturas válidas&quot;, s.gpsValid.toString())</span>
+<span class="nc" id="L104">            StatRow(&quot;Lecturas descartadas&quot;, s.gpsDiscarded.toString())</span>
+<span class="nc" id="L105">            Actions(&quot;Finalizar&quot;, vm::finishGps, &quot;Cancelar&quot;, vm::cancelGps, &quot;sv_gps_finish&quot;, &quot;sv_gps_cancel&quot;)</span>
+<span class="nc" id="L106">        } else {</span>
+<span class="nc" id="L107">            Button(onClick = startGps, modifier = Modifier.fillMaxWidth().testTag(&quot;sv_gps_start&quot;)) { Text(&quot;Iniciar&quot;) }</span>
+        }
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        s.gpsNotice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(&quot;sv_gps_notice&quot;)) }</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        s.gpsResult?.let { t -&gt;</span>
+<span class="nc" id="L111">            Text(&quot;Resultado&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L112">            StatRow(&quot;RMSE horizontal&quot;, f(t.observed, &quot;m&quot;))</span>
+<span class="nc" id="L113">            StatRow(&quot;Duración&quot;, f(t.durationS, &quot;s&quot;, 1))</span>
+<span class="nc" id="L114">            StatRow(&quot;Lecturas válidas&quot;, t.readings.size.toString())</span>
+<span class="nc" id="L115">            StatRow(&quot;Descartadas (inválidas/repetidas/obsoletas)&quot;, &quot;${t.discardedInvalid}/${t.discardedDuplicate}/${t.discardedStale}&quot;)</span>
+<span class="nc" id="L116">        }</span>
+<span class="nc" id="L117">    }</span>
+<span class="nc" id="L118">}</span>
+
+@Composable
+<span class="nc" id="L121">private fun StepsTab(s: SensorValidationState, vm: SensorValidationViewModel) {</span>
+<span class="nc" id="L122">    Panel(&quot;Acelerómetro — error en el conteo de pasos&quot;, &quot;Camina una cantidad de pasos que cuentes tú mismo y escríbela. Se usa el mismo detector del modo interior por pasos.&quot;) {</span>
+<span class="nc" id="L123">        OutlinedTextField(</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">            s.refStepsText, vm::onRefSteps, label = { Text(&quot;Pasos de referencia&quot;) }, singleLine = true, enabled = !s.stepsRunning,</span>
+<span class="nc" id="L125">            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth().testTag(&quot;sv_ref_steps&quot;),</span>
+        )
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        if (s.stepsRunning) {</span>
+<span class="nc" id="L128">            StatRow(&quot;Pasos detectados&quot;, s.stepsDetected.toString())</span>
+<span class="nc" id="L129">            Actions(&quot;Finalizar&quot;, vm::finishSteps, &quot;Cancelar&quot;, vm::cancelSteps, &quot;sv_steps_finish&quot;, &quot;sv_steps_cancel&quot;)</span>
+<span class="nc" id="L130">        } else {</span>
+<span class="nc" id="L131">            Button(onClick = vm::startSteps, modifier = Modifier.fillMaxWidth().testTag(&quot;sv_steps_start&quot;)) { Text(&quot;Iniciar&quot;) }</span>
+        }
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        s.stepsNotice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(&quot;sv_steps_notice&quot;)) }</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        s.stepsResult?.let { t -&gt;</span>
+<span class="nc" id="L135">            Text(&quot;Resultado&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L136">            StatRow(&quot;Pasos de referencia&quot;, t.reference.toInt().toString())</span>
+<span class="nc" id="L137">            StatRow(&quot;Pasos detectados&quot;, t.observed.toInt().toString())</span>
+<span class="nc" id="L138">            StatRow(&quot;Error relativo absoluto&quot;, f(t.error, &quot;%&quot;))</span>
+<span class="nc" id="L139">        }</span>
+<span class="nc" id="L140">    }</span>
+<span class="nc" id="L141">}</span>
+
+@Composable
+<span class="nc" id="L144">private fun TurnTab(s: SensorValidationState, vm: SensorValidationViewModel) {</span>
+<span class="nc bnc" id="L145" title="All 4 branches missed.">    val active = s.turnWaiting || s.turnMarked</span>
+<span class="nc" id="L146">    Panel(</span>
+<span class="nc" id="L147">        &quot;Giro — error absoluto del ángulo&quot;,</span>
+<span class="nc" id="L148">        &quot;Sostén el celular como al medir en interior. Marca el inicio, gira y marca el fin. Convención: positivo = giro a la derecha (horario), negativo = a la izquierda.&quot;,</span>
+<span class="nc" id="L149">    ) {</span>
+<span class="nc" id="L150">        OutlinedTextField(</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            s.refTurnText, vm::onRefTurn, label = { Text(&quot;Ángulo de referencia (°)&quot;) }, singleLine = true, enabled = !active,</span>
+<span class="nc" id="L152">            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;sv_ref_turn&quot;),</span>
+        )
+<span class="nc" id="L154">        TurnSense.entries.forEach { sense -&gt;</span>
+<span class="nc" id="L155">            Row(</span>
+<span class="nc bnc" id="L156" title="All 4 branches missed.">                Modifier.fillMaxWidth().selectable(s.turnSense == sense, enabled = !active, onClick = { vm.onTurnSense(sense) }).testTag(&quot;sv_sense_${sense.name}&quot;),</span>
+<span class="nc" id="L157">                verticalAlignment = Alignment.CenterVertically,</span>
+            ) {
+<span class="nc bnc" id="L159" title="All 4 branches missed.">                RadioButton(selected = s.turnSense == sense, onClick = null, enabled = !active)</span>
+<span class="nc" id="L160">                Text(sense.label, modifier = Modifier.padding(start = 8.dp))</span>
+<span class="nc" id="L161">            }</span>
+<span class="nc" id="L162">        }</span>
+<span class="nc" id="L163">        when {</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">            s.turnWaiting -&gt; Text(&quot;Esperando la primera lectura de orientación…&quot;)</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">            s.turnMarked -&gt; {</span>
+<span class="nc" id="L166">                Text(&quot;Inicio marcado. Gira y toca «Marcar fin».&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L167">                Actions(&quot;Marcar fin&quot;, vm::markTurnEnd, &quot;Cancelar&quot;, vm::cancelTurn, &quot;sv_turn_end&quot;, &quot;sv_turn_cancel&quot;)</span>
+            }
+<span class="nc" id="L169">            else -&gt; Button(onClick = vm::markTurnStart, modifier = Modifier.fillMaxWidth().testTag(&quot;sv_turn_start&quot;)) { Text(&quot;Marcar inicio&quot;) }</span>
+        }
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        s.turnNotice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(&quot;sv_turn_notice&quot;)) }</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        s.turnResult?.let { t -&gt;</span>
+<span class="nc" id="L173">            Text(&quot;Resultado&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L174">            StatRow(&quot;Giro de referencia&quot;, f(t.reference, &quot;°&quot;))</span>
+<span class="nc" id="L175">            StatRow(&quot;Giro estimado por MetriK&quot;, f(t.observed, &quot;°&quot;))</span>
+<span class="nc" id="L176">            StatRow(&quot;Error absoluto&quot;, f(t.error, &quot;°&quot;))</span>
+<span class="nc" id="L177">            Text(&quot;Fuente de orientación: ${t.source}&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L178">        }</span>
+<span class="nc" id="L179">    }</span>
+<span class="nc" id="L180">}</span>
+
+@Composable
+<span class="nc" id="L183">private fun History(trials: List&lt;SensorTrial&gt;, vm: SensorValidationViewModel) {</span>
+<span class="nc" id="L184">    Panel(&quot;Ensayos guardados en este celular&quot;, &quot;Se guardan solo aquí (no se envían al servidor). El CSV va a Descargas/MetriK.&quot;) {</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (trials.isEmpty()) Text(&quot;Todavía no hay ensayos de este tipo.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L186">        trials.asReversed().forEach { t -&gt;</span>
+<span class="nc" id="L187">            Column(Modifier.fillMaxWidth().testTag(&quot;sv_trial_${t.id}&quot;)) {</span>
+<span class="nc" id="L188">                Text(&quot;${dateFormat.format(Instant.ofEpochMilli(t.createdAtMs))} · ID ${t.id}&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L189">                Text(summary(t), style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L190">                Text(&quot;${t.device} · v${t.appVersion}&quot;, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L191">                Row {</span>
+<span class="nc" id="L192">                    TextButton(onClick = { vm.exportCsv(t.id) }) { Text(&quot;Exportar CSV&quot;) }</span>
+<span class="nc" id="L193">                    TextButton(onClick = { vm.deleteTrial(t.id) }) { Text(&quot;Eliminar&quot;) }</span>
+<span class="nc" id="L194">                }</span>
+<span class="nc" id="L195">            }</span>
+<span class="nc" id="L196">        }</span>
+<span class="nc bnc" id="L197" title="All 4 branches missed.">        if (trials.isNotEmpty()) {</span>
+<span class="nc" id="L198">            OutlinedButton(onClick = { vm.exportCsv(null) }, modifier = Modifier.fillMaxWidth().testTag(&quot;sv_export_all&quot;)) { Text(&quot;Exportar todos los ensayos (CSV)&quot;) }</span>
+<span class="nc" id="L199">        }</span>
+<span class="nc" id="L200">    }</span>
+<span class="nc" id="L201">}</span>
+
+<span class="nc bnc" id="L203" title="All 3 branches missed.">private fun summary(t: SensorTrial): String = when (t.kind) {</span>
+<span class="nc" id="L204">    TrialKind.GPS -&gt; &quot;RMSE ${f(t.observed, &quot;m&quot;)} con ${t.readings.size} lecturas&quot;</span>
+<span class="nc" id="L205">    TrialKind.STEPS -&gt; &quot;Referencia ${t.reference.toInt()} · detectados ${t.observed.toInt()} · error ${f(t.error, &quot;%&quot;)}&quot;</span>
+<span class="nc" id="L206">    TrialKind.TURN -&gt; &quot;Referencia ${f(t.reference, &quot;°&quot;, 1)} · estimado ${f(t.observed, &quot;°&quot;, 1)} · error ${f(t.error, &quot;°&quot;, 1)}&quot;</span>
+<span class="nc" id="L207">}</span>
+
+@Composable
+<span class="nc" id="L210">private fun Actions(primary: String, onPrimary: () -&gt; Unit, secondary: String, onSecondary: () -&gt; Unit, primaryTag: String, secondaryTag: String) {</span>
+<span class="nc" id="L211">    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L212">        Button(onClick = onPrimary, modifier = Modifier.weight(1f).testTag(primaryTag)) { Text(primary) }</span>
+<span class="nc" id="L213">        OutlinedButton(onClick = onSecondary, modifier = Modifier.weight(1f).testTag(secondaryTag)) { Text(secondary) }</span>
+<span class="nc" id="L214">    }</span>
+<span class="nc" id="L215">}</span>
+
+@Composable
+<span class="nc" id="L218">private fun Panel(title: String, help: String, content: @Composable () -&gt; Unit) {</span>
+<span class="nc" id="L219">    Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L220">        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L221">            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L222">            Text(help, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L223">            content()</span>
+<span class="nc" id="L224">        }</span>
+<span class="nc" id="L225">    }</span>
+<span class="nc" id="L226">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

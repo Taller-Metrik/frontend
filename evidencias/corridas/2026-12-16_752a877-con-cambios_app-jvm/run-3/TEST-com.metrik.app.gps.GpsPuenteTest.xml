@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsPuenteTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T16:01:21.442Z" hostname="XINEFDEV" time="0.009">
+  <properties/>
+  <testcase name="puenteNoSeCruza" classname="com.metrik.app.gps.GpsPuenteTest" time="0.007"/>
+  <testcase name="cierreConGpsCorrido" classname="com.metrik.app.gps.GpsPuenteTest" time="0.002"/>
+  <system-out><![CDATA[[FU-99] Un puente angosto no se cruza al cerrar
+  Requisito : RF-08, RF-19, EX-06
+  Entrada   : Puente 50 × 4 m (200 m²); brújula desviada 4° con deriva 0,15°/m; paso real 0,96 del supuesto; GPS de vuelta corrido de 0 a 8 m hacia el otro lado (anclas ±0,6 m); 10 semillas
+  Esperado  : Antes: se cruzaba en las 10 (área 50–90 m²). Ahora: simple y cerrada en las 10, área entre 150 y 250 m²
+  Obtenido  : simples 10/10, cerradas 10/10, cierre 5.4 m, áreas [176, 176, 176, 176, 176, 176, 176, 176, 176, 176] m²
+EVIDENCIA_JSON {"id":"FU-99","nombre":"Un puente angosto no se cruza al cerrar","requisito":"RF-08, RF-19, EX-06","objetivo":"Verificar que, en un lugar más angosto que el error del GPS, el ajuste final no cruza un lado sobre el otro: si el GPS lo cruzaría se le cree menos y manda la forma de los pasos.","precondiciones":"","entrada":"Puente 50 × 4 m (200 m²); brújula desviada 4° con deriva 0,15°/m; paso real 0,96 del supuesto; GPS de vuelta corrido de 0 a 8 m hacia el otro lado (anclas ±0,6 m); 10 semillas","esperado":"Antes: se cruzaba en las 10 (área 50–90 m²). Ahora: simple y cerrada en las 10, área entre 150 y 250 m²","obtenido":"simples 10/10, cerradas 10/10, cierre 5.4 m, áreas [176, 176, 176, 176, 176, 176, 176, 176, 176, 176] m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPuenteTest","metodo":"puenteNoSeCruza"}
+[FU-100] Llegar a la partida cierra aunque el GPS del final esté corrido
+  Requisito : RF-19
+  Entrada   : Rectángulo 20 × 12 m por pasos sin error; lecturas quietas del final a 7,2 m de la partida (±1 m informado)
+  Esperado  : closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 % de 64 m)
+  Obtenido  : cerrado=true, cierre de los pasos=0.00 m, área=240 m²
+EVIDENCIA_JSON {"id":"FU-100","nombre":"Llegar a la partida cierra aunque el GPS del final esté corrido","requisito":"RF-19","objetivo":"Verificar que al volver a la partida y tocar Finalizar no sale «No terminaste en el punto de partida» solo porque el GPS de ese momento está unos metros corrido del de la partida.","precondiciones":"","entrada":"Rectángulo 20 × 12 m por pasos sin error; lecturas quietas del final a 7,2 m de la partida (±1 m informado)","esperado":"closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 % de 64 m)","obtenido":"cerrado=true, cierre de los pasos=0.00 m, área=240 m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPuenteTest","metodo":"cierreConGpsCorrido"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

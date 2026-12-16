@@ -16,5 +16,5 @@ Resultado obtenido: simples 10/10, cerradas 10/10, cierre 5.4 m, áreas [176, 17
                     176, 176, 176, 176, 176] m²
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:27:38
+Fecha:              2026-12-16 12:21:07
 Captura:            FU-99_un_puente_angosto_no_se_cruza_al_cerrar.png

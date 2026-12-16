@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PdrFusion.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">PdrFusion.kt</span></div><h1>PdrFusion.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import com.metrik.app.core.geometry.Point
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Pasos + brújula ajustados con GPS (navegación a pie).
+ *
+ * - **Forma:** cada paso avanza un largo de paso en la dirección de la brújula. Da una línea
+ *   continua que sigue la caminata con detalle de un paso (el GPS solo, con 4–8 m de error, no puede).
+ * - **Escala, giro y ubicación:** los pasos tienen errores sistemáticos (largo de paso mal
+ *   calibrado, brújula desviada por metales). Se calcula la transformación de semejanza
+ *   (escala, giro, traslación) que mejor lleva la figura de los pasos sobre TODAS las lecturas GPS
+ *   (mínimos cuadrados ponderados por 1/precisión²) y se aplica a toda la figura.
+ *
+ * No se corrige punto por punto: eso, con el retraso del GPS, redondeaba las esquinas y achicaba
+ * el área (probado: 23 % de error contra 17 % solo con pasos).
+ *
+ * **Sin saltos en pantalla:** antes el giro y la escala se encendían de golpe cuando las lecturas GPS se abrían lo
+ * suficiente (hasta 20° y 25 %: todo el trazo saltaba 5–6 m). Ahora se estiman desde la primera lectura partiendo de
+ * lo que ya se sabe (brújula ±15°, paso calibrado ±7 %), así que crecen de forma continua a medida que el recorrido
+ * se abre. Además lo que se dibuja ([position], [track]) se acerca al ajuste de a poco ([maxRotationStepRad],
+ * [maxScaleStep] por actualización); el control de rebotes usa siempre el ajuste completo y [settle] lo aplica
+ * entero al terminar.
+ *
+ * **Retraso del GPS:** cada lectura se compara con la posición de los pasos a la hora en que se tomó (interpolada),
+ * no con el último paso: a pie, el ~0,5–1 s de retraso son ~1 m.
+ *
+ * **Partida fija:** la partida es el centro de las lecturas quietas del inicio (el origen). El ajuste solo gira y
+ * escala la figura de los pasos alrededor de ella, sin trasladarla: antes la traslación la corría metros y, al
+ * volver a la partida, la figura no cerraba (29 m en una prueba real).
+ *
+ * Coordenadas locales ENU en metros: x = este, y = norte, origen en el punto de partida.
+ */
+<span class="fc" id="L39">class PdrGpsFusion(</span>
+<span class="fc" id="L40">    private val stepLengthM: Double,</span>
+    startAccuracyM: Double,
+    /** La partida sale del promedio de la calibración: pesa como varias lecturas. */
+<span class="fc" id="L43">    startWeightReadings: Double = 5.0,</span>
+<span class="fc" id="L44">    private val maxScaleError: Double = 0.25,</span>
+<span class="fc" id="L45">    private val maxRotationRad: Double = Math.toRadians(25.0),</span>
+<span class="fc" id="L46">    private val outlierSigmas: Double = 3.0,</span>
+<span class="fc" id="L47">    private val acceptAfterOutliers: Int = 5,</span>
+<span class="fc" id="L48">    private val maxRotationStepRad: Double = Math.toRadians(2.0),</span>
+<span class="fc" id="L49">    private val maxScaleStep: Double = 0.01,</span>
+<span class="fc" id="L50">    private val maxShiftStepM: Double = 0.5,</span>
+<span class="fc" id="L51">) {</span>
+<span class="fc" id="L52">    private data class Pair2(val pdr: Point, val gps: Point, val w: Double)</span>
+
+<span class="fc" id="L54">    private val raw = mutableListOf(Point(0.0, 0.0)) // figura de los pasos (sin ajustar)</span>
+<span class="fc" id="L55">    private val stepTimes = mutableListOf&lt;Double?&gt;(null) // hora de cada punto de [raw] (la partida no tiene)</span>
+<span class="fc" id="L56">    private val pairs = mutableListOf(Pair2(Point(0.0, 0.0), Point(0.0, 0.0), startWeightReadings / (startAccuracyM * startAccuracyM)))</span>
+    // Ajuste completo (objetivo) y el que se dibuja, que lo sigue de a poco
+<span class="fc" id="L58">    private var targetScale = 1.0</span>
+    private var targetRotation = 0.0
+<span class="fc" id="L60">    private var scale = 1.0</span>
+    private var rotation = 0.0
+    private var tx = 0.0
+    private var ty = 0.0
+    // Centros ponderados de los pasos y del GPS: la traslación mantiene uno sobre el otro
+    private var mpx = 0.0
+    private var mpy = 0.0
+    private var mqx = 0.0
+    private var mqy = 0.0
+    private var outliers = 0
+
+    /** Posición actual ajustada. */
+<span class="fc" id="L72">    val position: Point get() = transform(raw.last())</span>
+
+    /** Todo el recorrido con el ajuste más reciente (la figura entera se corrige junta). */
+<span class="fc" id="L75">    fun track(): List&lt;Point&gt; = raw.map(::transform)</span>
+
+    /** Deja el trazo con el último ajuste completo (al terminar la medición). */
+    fun settle() {
+<span class="fc" id="L79">        rotation = targetRotation</span>
+<span class="fc" id="L80">        scale = targetScale</span>
+<span class="fc" id="L81">        updateTranslation()</span>
+<span class="fc" id="L82">    }</span>
+
+    /** Un paso en la dirección [headingRad] (0 = norte, π/2 = este), dado a la hora [atS] (segundos; null = sin hora). */
+<span class="fc" id="L85">    fun onStep(headingRad: Double, atS: Double? = null) {</span>
+<span class="fc" id="L86">        val last = raw.last()</span>
+<span class="fc" id="L87">        raw += Point(last.x + stepLengthM * sin(headingRad), last.y + stepLengthM * cos(headingRad))</span>
+<span class="fc" id="L88">        stepTimes += atS</span>
+<span class="fc" id="L89">        approachTarget()</span>
+<span class="fc" id="L90">    }</span>
+
+    /**
+     * Agrega una lectura GPS (en ENU) tomada a la hora [atS] y reajusta. Devuelve false si se descartó por rebote.
+     * La lectura llega ~0,5–1 s tarde (≈ 1 m a pie): se compara con donde estaban los pasos a la hora del fix,
+     * no con el último paso.
+     */
+<span class="fc" id="L97">    fun onGps(gps: Point, accuracyM: Double, atS: Double? = null): Boolean {</span>
+<span class="fc" id="L98">        val pdr = pdrAt(atS)</span>
+<span class="fc" id="L99">        val predicted = transform(pdr, targetRotation, targetScale)</span>
+<span class="fc" id="L100">        val tolerance = outlierSigmas * sqrt(accuracyM * accuracyM + 4.0) // + ~2 m de error propio de los pasos</span>
+<span class="fc bfc" id="L101" title="All 6 branches covered.">        if (pairs.size &gt;= 5 &amp;&amp; hypot(gps.x - predicted.x, gps.y - predicted.y) &gt; tolerance &amp;&amp; ++outliers &lt; acceptAfterOutliers) {</span>
+<span class="fc" id="L102">            return false</span>
+        }
+<span class="fc" id="L104">        outliers = 0</span>
+<span class="fc" id="L105">        pairs += Pair2(pdr, gps, 1.0 / (accuracyM * accuracyM))</span>
+<span class="fc" id="L106">        refit()</span>
+<span class="fc" id="L107">        return true</span>
+    }
+
+    /** Posición de los pasos a la hora [atS], interpolada entre los dos pasos que la rodean; sin hora o fuera de rango: el último. */
+    private fun pdrAt(atS: Double?): Point {
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (atS == null) return raw.last()</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        val lastT = stepTimes.lastOrNull() ?: return raw.last()</span>
+<span class="pc bpc" id="L114" title="2 of 4 branches missed.">        if (atS &gt;= lastT || lastT - atS &gt; MAX_GPS_LAG_S) return raw.last()</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        for (i in stepTimes.lastIndex downTo 1) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            val t0 = stepTimes[i - 1] ?: return raw[i - 1] // antes del primer paso: seguía en la partida</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">            val t1 = stepTimes[i] ?: return raw.last()</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (atS &gt;= t0) {</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                val k = if (t1 &gt; t0) (atS - t0) / (t1 - t0) else 1.0</span>
+<span class="fc" id="L120">                return Point(raw[i - 1].x + (raw[i].x - raw[i - 1].x) * k, raw[i - 1].y + (raw[i].y - raw[i - 1].y) * k)</span>
+            }
+        }
+<span class="nc" id="L123">        return raw.last()</span>
+    }
+
+<span class="fc" id="L126">    private fun transform(p: Point): Point = transform(p, rotation, scale)</span>
+
+    /** Semejanza con [rot] y [sc] que lleva el centro de los pasos al centro del GPS. */
+    private fun transform(p: Point, rot: Double, sc: Double): Point {
+<span class="fc" id="L130">        val c = cos(rot)</span>
+<span class="fc" id="L131">        val s = sin(rot)</span>
+<span class="fc" id="L132">        val ox = mqx - sc * (c * mpx - s * mpy)</span>
+<span class="fc" id="L133">        val oy = mqy - sc * (s * mpx + c * mpy)</span>
+<span class="fc" id="L134">        return Point(sc * (c * p.x - s * p.y) + ox, sc * (s * p.x + c * p.y) + oy)</span>
+    }
+
+    /** Lo que se dibuja avanza hacia el ajuste completo, con un tope por actualización (giro, escala y desplazamiento). */
+    private fun approachTarget() {
+<span class="fc" id="L139">        rotation += (targetRotation - rotation).coerceIn(-maxRotationStepRad, maxRotationStepRad)</span>
+<span class="fc" id="L140">        scale += (targetScale - scale).coerceIn(-maxScaleStep, maxScaleStep)</span>
+<span class="fc" id="L141">        val (wantX, wantY) = translationFor(rotation, scale)</span>
+<span class="fc" id="L142">        val dx = wantX - tx</span>
+<span class="fc" id="L143">        val dy = wantY - ty</span>
+<span class="fc" id="L144">        val d = hypot(dx, dy)</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        val k = if (d &gt; maxShiftStepM) maxShiftStepM / d else 1.0</span>
+<span class="fc" id="L146">        tx += dx * k</span>
+<span class="fc" id="L147">        ty += dy * k</span>
+<span class="fc" id="L148">    }</span>
+
+    private fun updateTranslation() {
+<span class="fc" id="L151">        val (x, y) = translationFor(rotation, scale)</span>
+<span class="fc" id="L152">        tx = x</span>
+<span class="fc" id="L153">        ty = y</span>
+<span class="fc" id="L154">    }</span>
+
+    private fun translationFor(rot: Double, sc: Double): kotlin.Pair&lt;Double, Double&gt; {
+<span class="fc" id="L157">        val c = cos(rot)</span>
+<span class="fc" id="L158">        val s = sin(rot)</span>
+<span class="fc" id="L159">        return (mqx - sc * (c * mpx - s * mpy)) to (mqy - sc * (s * mpx + c * mpy))</span>
+    }
+
+    /** Semejanza de mínimos cuadrados ponderados (Umeyama 2D) anclada en la partida, regularizada y con límites razonables. */
+    private fun refit() {
+        // Giro y escala alrededor de la partida (fija en el origen): sumas sin centrar. Antes se encendían de golpe
+        // cuando las lecturas se abrían 2 × su error (salto de todo el trazo). Ahora se estiman siempre, con lo que se
+        // sabe de antemano (brújula ±15°, paso calibrado ±7 %): con pocas lecturas cerca de la partida casi no giran
+        // ni escalan, y a medida que el recorrido se abre el GPS manda, sin saltos.
+<span class="fc" id="L168">        var a0 = 0.0; var b0 = 0.0; var p0 = 0.0</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (p in pairs) {</span>
+<span class="fc" id="L170">            a0 += p.w * (p.pdr.x * p.gps.x + p.pdr.y * p.gps.y)</span>
+<span class="fc" id="L171">            b0 += p.w * (p.pdr.x * p.gps.y - p.pdr.y * p.gps.x)</span>
+<span class="fc" id="L172">            p0 += p.w * (p.pdr.x * p.pdr.x + p.pdr.y * p.pdr.y)</span>
+        }
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (p0 &gt; 0) {</span>
+            // Información del ajuste (lecturas seguidas del GPS están correlacionadas: valen menos que independientes)
+<span class="fc" id="L176">            val info = p0 / GPS_CORRELATION_FACTOR</span>
+<span class="fc" id="L177">            val kRot = info / (info + 1 / (PRIOR_ROTATION_SIGMA_RAD * PRIOR_ROTATION_SIGMA_RAD))</span>
+<span class="fc" id="L178">            val kScale = info / (info + 1 / (PRIOR_SCALE_SIGMA * PRIOR_SCALE_SIGMA))</span>
+<span class="fc" id="L179">            targetRotation = (kRot * atan2(b0, a0)).coerceIn(-maxRotationRad, maxRotationRad)</span>
+<span class="fc" id="L180">            targetScale = (1 + kScale * (hypot(a0, b0) / p0 - 1)).coerceIn(1 - maxScaleError, 1 + maxScaleError)</span>
+        } else {
+<span class="fc" id="L182">            targetRotation = 0.0</span>
+<span class="fc" id="L183">            targetScale = 1.0</span>
+        }
+        // Sin traslación: la partida queda en el origen
+<span class="fc" id="L186">        this.mpx = 0.0; this.mpy = 0.0; this.mqx = 0.0; this.mqy = 0.0</span>
+<span class="fc" id="L187">        approachTarget()</span>
+<span class="fc" id="L188">    }</span>
+
+    private companion object {
+        /** Retraso máximo del GPS que se corrige interpolando los pasos (más que esto: lectura vieja, se usa el último). */
+        const val MAX_GPS_LAG_S = 3.0
+        /** Error típico de la brújula antes de corregirla con GPS. */
+<span class="pc" id="L194">        val PRIOR_ROTATION_SIGMA_RAD = Math.toRadians(15.0)</span>
+        /** Error típico del largo de paso calibrado. */
+        const val PRIOR_SCALE_SIGMA = 0.07
+        /** Las lecturas GPS seguidas comparten error (decenas de segundos): cada una vale ~1/3 de una independiente. */
+        const val GPS_CORRELATION_FACTOR = 3.0
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

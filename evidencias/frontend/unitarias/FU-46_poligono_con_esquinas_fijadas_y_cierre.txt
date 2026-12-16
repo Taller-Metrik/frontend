@@ -12,5 +12,5 @@ Resultado esperado: 4 vértices, área 6000 m² ± 3 %, cierre informado y área
 Resultado obtenido: vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:28
+Fecha:              2026-12-16 12:17:23
 Captura:            FU-46_poligono_con_esquinas_fijadas_y_cierre.png

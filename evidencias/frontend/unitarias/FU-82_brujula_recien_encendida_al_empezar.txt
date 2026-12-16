@@ -14,5 +14,5 @@ Resultado esperado: Salto por lectura GPS < 1,5 m; la partida no se mueve
 Resultado obtenido: salto máx=1.10 m, partida movida máx=0.000 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:26:35
+Fecha:              2026-12-16 12:19:53
 Captura:            FU-82_brujula_recien_encendida_al_empezar.png

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GpsPrecision.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">GpsPrecision.kt</span></div><h1>GpsPrecision.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.GeometryException
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.domain.GpsSample
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.ln
+import kotlin.math.sqrt
+
+/**
+ * Calidad de la señal GNSS en un instante (RF-20): satélites usados en la solución (usedInFix) y
+ * C/N0 medio de los 4 usados más fuertes. Se usa el promedio de los más fuertes porque en un celular
+ * (antena pequeña) los satélites bajos arrastran la media de todos por debajo de 30 dB-Hz aunque el
+ * cielo esté despejado.
+ */
+<span class="fc" id="L18">data class GnssQuality(val satellites: Int, val cn0DbHz: Double?) {</span>
+    companion object {
+        fun fromUsedCn0(usedCn0DbHz: List&lt;Double&gt;): GnssQuality {
+<span class="fc" id="L21">            val strongest = usedCn0DbHz.sortedDescending().take(4)</span>
+<span class="fc bfc" id="L22" title="All 6 branches covered.">            return GnssQuality(usedCn0DbHz.size, strongest.takeIf { it.isNotEmpty() }?.average())</span>
+        }
+    }
+}
+
+/**
+ * Esquinas fijadas (stop-and-go) e incertidumbre del área en el celular (RF-18 a RF-21).
+ *
+ * Es la versión ligera de `backend/app/services/gps_precision.py` y `uncertainty.py`, con las mismas
+ * constantes, para mostrar &quot;Área ± U95&quot; sin conexión (RF-17). Al sincronizar, el backend recalcula y su
+ * resultado es el oficial.
+ */
+object GpsPrecision {
+    /** Android informa `accuracy` como el radio del 68 %: R = σ·√(−2·ln 0,32). */
+<span class="fc" id="L36">    val ACCURACY_TO_SIGMA = sqrt(-2 * ln(0.32))</span>
+    const val MIN_SIGMA_M = 0.3
+    /** σ_b: error que no se reduce al promediar (multitrayecto, ionosfera). Piso de un vértice. */
+    const val NON_AVERAGING_SIGMA_M = 0.5
+    const val MIN_SATELLITES = 6
+    const val MIN_CN0_DBHZ = 30.0
+    const val OUTLIER_SIGMAS = 3.0
+<span class="pc" id="L43">    val RAYLEIGH_MEDIAN = sqrt(2 * ln(2.0))</span>
+<span class="pc" id="L44">    val RAYLEIGH_P95 = sqrt(-2 * ln(0.05))</span>
+    const val CORRELATION_TIME_S = 30.0
+    const val MIN_READINGS_PER_VERTEX = 3
+    const val COVERAGE_FACTOR = 2.0
+    /** Si la σ sale de una sola muestra (el cierre), se amplía k para mantener el 95 %. */
+    const val CLOSURE_COVERAGE_FACTOR = 2.5
+
+<span class="fc" id="L51">    fun sigmaFromAccuracy(accuracyM: Double) = maxOf(MIN_SIGMA_M, accuracyM / ACCURACY_TO_SIGMA)</span>
+
+    /** true si la lectura no trae datos de señal o si su señal es suficiente. */
+    fun acceptsSignal(s: GpsSample) =
+<span class="pc bpc" id="L55" title="2 of 8 branches missed.">        (s.satellites == null || s.satellites &gt;= MIN_SATELLITES) &amp;&amp; (s.cn0DbHz == null || s.cn0DbHz &gt;= MIN_CN0_DBHZ)</span>
+
+<span class="fc" id="L57">    data class CornerFix(val point: Point, val sigmaM: Double, val used: Int, val rejected: Int)</span>
+
+    /**
+     * Fija una esquina: centro robusto (mediana), descarte a más de 3σ, promedio ponderado 1/σ² y
+     * σ_v² = máx(dispersión, σ reportada)² / n_ef + σ_b², con n_ef = duración / 30 s.
+     */
+    fun fixCorner(points: List&lt;Point&gt;, sigmasM: List&lt;Double&gt;, durationS: Double): CornerFix {
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (points.isEmpty()) throw GeometryException(&quot;No hay lecturas para fijar la esquina&quot;)</span>
+<span class="fc" id="L65">        val center = Point(median(points.map { it.x }), median(points.map { it.y }))</span>
+<span class="fc" id="L66">        val radial = points.map { Geometry.euclidean(it, center) }</span>
+<span class="fc" id="L67">        val robustSigma = maxOf(MIN_SIGMA_M, median(radial) / RAYLEIGH_MEDIAN)</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        var keep = radial.indices.filter { radial[it] &lt;= OUTLIER_SIGMAS * robustSigma }</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (keep.size &lt; MIN_READINGS_PER_VERTEX) keep = points.indices.toList()</span>
+<span class="fc" id="L70">        val sigmas = keep.map { maxOf(MIN_SIGMA_M, sigmasM[it]) }</span>
+<span class="fc" id="L71">        val weights = sigmas.map { 1 / (it * it) }</span>
+<span class="fc" id="L72">        val wSum = weights.sum()</span>
+<span class="fc" id="L73">        val point = Point(</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            keep.indices.sumOf { points[keep[it]].x * weights[it] } / wSum,</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            keep.indices.sumOf { points[keep[it]].y * weights[it] } / wSum,</span>
+        )
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        val spread = sqrt(keep.indices.sumOf { weights[it] * Geometry.euclidean(points[keep[it]], point).let { d -&gt; d * d } } / (2 * wSum))</span>
+<span class="fc" id="L78">        val nEff = minOf(keep.size.toDouble(), maxOf(1.0, durationS / CORRELATION_TIME_S))</span>
+<span class="fc" id="L79">        val base = maxOf(spread, sigmas.average())</span>
+<span class="fc" id="L80">        val sigma = sqrt(base * base / nEff + NON_AVERAGING_SIGMA_M * NON_AVERAGING_SIGMA_M)</span>
+<span class="fc" id="L81">        return CornerFix(point, sigma, keep.size, points.size - keep.size)</span>
+    }
+
+<span class="fc" id="L84">    data class CornerPolygon(</span>
+<span class="fc" id="L85">        val vertices: List&lt;Point&gt;,</span>
+<span class="fc" id="L86">        val sigmasM: List&lt;Double&gt;,</span>
+<span class="fc" id="L87">        val closureM: Double?,</span>
+<span class="pc" id="L88">        val closureConsistent: Boolean?,</span>
+<span class="fc" id="L89">        val k: Double,</span>
+    )
+
+    /** Cantidad de esquinas distintas fijadas en el recorrido. */
+<span class="nc" id="L93">    fun fixedCorners(samples: List&lt;GpsSample&gt;) = samples.mapNotNull { it.vertexId }.toSet().size</span>
+
+    /**
+     * Polígono a partir de las esquinas fijadas, en el orden de visita (coordenadas locales respecto de la
+     * primera lectura). Si la última visita vuelve a la primera esquina, se mide el cierre: d / √π es el
+     * piso de σ y, si d supera el percentil 95 esperado, el cierre no es coherente.
+     */
+<span class="fc" id="L100">    fun cornerPolygon(samples: List&lt;GpsSample&gt;, origin: GpsSample? = null): CornerPolygon {</span>
+<span class="fc" id="L101">        val valid = samples.filter(::acceptsSignal)</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (valid.isEmpty()) throw GeometryException(&quot;No hay lecturas con señal suficiente (EX-04)&quot;)</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        val origin = origin ?: valid.first()</span>
+<span class="fc" id="L104">        val visits = mutableListOf&lt;Pair&lt;Int, MutableList&lt;GpsSample&gt;&gt;&gt;()</span>
+<span class="fc" id="L105">        var previous: Int? = null</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (s in valid) {</span>
+<span class="fc" id="L107">            val id = s.vertexId</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (id == null) { previous = null; continue }</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">            if (id == previous) visits.last().second += s else visits += id to mutableListOf(s)</span>
+<span class="fc" id="L110">            previous = id</span>
+        }
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">        val closureVisit = if (visits.size &gt; 2 &amp;&amp; visits.last().first == visits.first().first) visits.removeAt(visits.lastIndex).second else null</span>
+<span class="fc" id="L113">        val groups = LinkedHashMap&lt;Int, MutableList&lt;List&lt;GpsSample&gt;&gt;&gt;()</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for ((id, visit) in visits) groups.getOrPut(id) { mutableListOf() } += visit</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        if (groups.size &lt; 3) throw GeometryException(&quot;Solo ${groups.size} esquinas fijadas; se necesitan al menos 3 (EX-05)&quot;)</span>
+
+        fun fix(group: List&lt;List&lt;GpsSample&gt;&gt;): CornerFix {
+<span class="fc" id="L118">            val readings = group.flatten()</span>
+<span class="fc" id="L119">            return fixCorner(</span>
+<span class="fc" id="L120">                GpsMath.toEnu(readings, origin.lat, origin.lon),</span>
+<span class="fc" id="L121">                readings.map { sigmaFromAccuracy(it.accuracyM) },</span>
+<span class="pc bpc" id="L122" title="1 of 4 branches missed.">                group.sumOf { visit -&gt; if (visit.size &gt; 1) visit.last().timestampS - visit.first().timestampS + 1 else visit.size.toDouble() },</span>
+            )
+        }
+
+<span class="fc" id="L126">        val fixes = groups.values.map(::fix).toMutableList()</span>
+<span class="fc" id="L127">        var closureM: Double? = null</span>
+<span class="fc" id="L128">        var consistent: Boolean? = null</span>
+<span class="fc" id="L129">        var floor = 0.0</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        if (closureVisit != null) {</span>
+<span class="fc" id="L131">            val first = fixes[0]</span>
+<span class="fc" id="L132">            val last = fix(listOf(closureVisit))</span>
+<span class="fc" id="L133">            closureM = Geometry.euclidean(first.point, last.point)</span>
+<span class="fc" id="L134">            floor = closureM / sqrt(Math.PI)</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">            consistent = closureM &lt;= RAYLEIGH_P95 * hypot(first.sigmaM, last.sigmaM)</span>
+<span class="fc" id="L136">            val w1 = 1 / (first.sigmaM * first.sigmaM)</span>
+<span class="fc" id="L137">            val w2 = 1 / (last.sigmaM * last.sigmaM)</span>
+<span class="fc" id="L138">            val merged = Point((first.point.x * w1 + last.point.x * w2) / (w1 + w2), (first.point.y * w1 + last.point.y * w2) / (w1 + w2))</span>
+<span class="fc" id="L139">            fixes[0] = CornerFix(merged, 1 / sqrt(w1 + w2), first.used + last.used, first.rejected + last.rejected)</span>
+        }
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        val dominated = fixes.any { floor &gt; it.sigmaM }</span>
+<span class="fc" id="L142">        return CornerPolygon(</span>
+<span class="fc" id="L143">            vertices = fixes.map { it.point },</span>
+<span class="fc" id="L144">            sigmasM = fixes.map { maxOf(it.sigmaM, floor) },</span>
+<span class="fc" id="L145">            closureM = closureM,</span>
+<span class="fc" id="L146">            closureConsistent = consistent,</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            k = if (dominated) CLOSURE_COVERAGE_FACTOR else COVERAGE_FACTOR,</span>
+        )
+    }
+
+<span class="fc" id="L151">    data class AreaUncertainty(</span>
+<span class="fc" id="L152">        val areaU95M2: Double,</span>
+<span class="fc" id="L153">        val areaU95Pct: Double,</span>
+<span class="fc" id="L154">        val perimeterU95M: Double,</span>
+<span class="pc" id="L155">        val perimeterU95Pct: Double,</span>
+<span class="fc" id="L156">        val k: Double,</span>
+    )
+
+    /** σ_A² = ¼ Σ σᵢ² dᵢ² y σ_P² = Σ σᵢ² |u_in − u_out|²; se informa U = k·σ. */
+<span class="fc" id="L160">    fun uncertainty(vertices: List&lt;Point&gt;, sigmasM: List&lt;Double&gt;, k: Double = COVERAGE_FACTOR): AreaUncertainty {</span>
+<span class="fc" id="L161">        val n = vertices.size</span>
+<span class="pc bpc" id="L162" title="2 of 4 branches missed.">        if (n &lt; 3 || sigmasM.size != n) throw GeometryException(&quot;Se necesitan al menos 3 vértices con su σ&quot;)</span>
+<span class="fc" id="L163">        var varArea = 0.0</span>
+<span class="fc" id="L164">        var varPerimeter = 0.0</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (i in 0 until n) {</span>
+<span class="fc" id="L166">            val prev = vertices[(i - 1 + n) % n]</span>
+<span class="fc" id="L167">            val cur = vertices[i]</span>
+<span class="fc" id="L168">            val next = vertices[(i + 1) % n]</span>
+<span class="fc" id="L169">            val s2 = sigmasM[i] * sigmasM[i]</span>
+<span class="fc" id="L170">            val dx = next.x - prev.x</span>
+<span class="fc" id="L171">            val dy = next.y - prev.y</span>
+<span class="fc" id="L172">            varArea += s2 * (dx * dx + dy * dy) / 4</span>
+<span class="fc" id="L173">            val (ix, iy) = unit(prev, cur)</span>
+<span class="fc" id="L174">            val (ox, oy) = unit(cur, next)</span>
+<span class="fc" id="L175">            varPerimeter += s2 * ((ix - ox) * (ix - ox) + (iy - oy) * (iy - oy))</span>
+        }
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        val area = abs((0 until n).sumOf { vertices[it].x * vertices[(it + 1) % n].y - vertices[(it + 1) % n].x * vertices[it].y }) / 2</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        val perimeter = (0 until n).sumOf { Geometry.euclidean(vertices[it], vertices[(it + 1) % n]) }</span>
+<span class="pc bpc" id="L179" title="2 of 4 branches missed.">        if (area &lt;= 0 || perimeter &lt;= 0) throw GeometryException(&quot;El polígono no tiene área (EX-05)&quot;)</span>
+<span class="fc" id="L180">        val ua = k * sqrt(varArea)</span>
+<span class="fc" id="L181">        val up = k * sqrt(varPerimeter)</span>
+<span class="fc" id="L182">        return AreaUncertainty(ua, 100 * ua / area, up, 100 * up / perimeter, k)</span>
+    }
+
+    private fun unit(a: Point, b: Point): Pair&lt;Double, Double&gt; {
+<span class="fc" id="L186">        val d = Geometry.euclidean(a, b)</span>
+<span class="pc bpc" id="L187" title="2 of 4 branches missed.">        return if (d == 0.0) 0.0 to 0.0 else (b.x - a.x) / d to (b.y - a.y) / d</span>
+    }
+
+    private fun median(values: List&lt;Double&gt;): Double {
+<span class="fc" id="L191">        val s = values.sorted()</span>
+<span class="fc" id="L192">        val m = s.size / 2</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        return if (s.size % 2 == 1) s[m] else (s[m - 1] + s[m]) / 2</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -13,5 +13,5 @@ Resultado esperado: Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3;
 Resultado obtenido: primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:33
+Fecha:              2026-12-16 12:16:20
 Captura:            FU-38_gps_se_recupera_de_un_ancla_falsa_rebote_de_senal.png

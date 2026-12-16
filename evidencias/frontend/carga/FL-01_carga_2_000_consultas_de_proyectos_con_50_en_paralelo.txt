@@ -7,9 +7,9 @@ Objetivo:           Medir fallas y tiempo del cliente ante muchas consultas simu
 Precondiciones:     Ninguna.
 Datos de entrada:   2 000 × GET /projects, 50 corrutinas en paralelo, servidor simulado local
 Resultado esperado: 0 fallas; se registra el tiempo total y el rendimiento (consultas/s)
-Resultado obtenido: 2000 consultas, 0 fallaron, 2000 recibidas por el servidor, 406 ms (4926
+Resultado obtenido: 2000 consultas, 0 fallaron, 2000 recibidas por el servidor, 402 ms (4975
                     consultas/s)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:16:06
+Fecha:              2026-12-16 12:09:11
 Captura:            FL-01_carga_2_000_consultas_de_proyectos_con_50_en_paralelo.png

@@ -12,5 +12,5 @@ Resultado obtenido: 1:50=[100.0, 80.0, 100.0, 80.0], 1:100=[50.0, 40.0, 50.0, 40
                     archivo=metrik_aula_nandu_2_1-100.dxf
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:21:44
+Fecha:              2026-12-16 12:14:21
 Captura:            FU-21_plano_medidas_en_papel_y_nombre_del_dxf.png

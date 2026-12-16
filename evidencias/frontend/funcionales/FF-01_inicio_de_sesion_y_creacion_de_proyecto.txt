@@ -1,0 +1,18 @@
+ID:                 FF-01
+Nombre:             Inicio de sesión y creación de proyecto
+Tipo:               Funcional (frontend)
+Requisito:          CU-01 (RF-16)
+Archivo:            com.metrik.app.functional.FlujoFuncionalTest :: loginYProyecto
+Objetivo:           Verificar el flujo de entrada: contraseña errónea → mensaje; correcta →
+                    proyectos; crear proyecto.
+Precondiciones:     App recién abierta, sin sesión; backend simulado
+Datos de entrada:   ana@metrik.pe con 'incorrecta' y luego 'clave-segura-123'; proyecto 'Pabellón A'
+Resultado esperado: Mensaje 'Correo o contraseña incorrectos'; pantalla Proyectos con 'Pabellón A'
+                    en la lista
+Resultado obtenido: error mostrado con contraseña incorrecta; proyecto 'Pabellón A' creado y
+                    abierto; peticiones=[POST /auth/login, POST /auth/login, GET /auth/me, GET
+                    /projects, POST /projects, GET /projects, GET /projects/1/surveys]
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FF-01_inicio_de_sesion_y_creacion_de_proyecto.png

@@ -1,0 +1,16 @@
+ID:                 FI-08
+Nombre:             Room guarda y recupera el recorrido sin pérdida
+Tipo:               Integración (frontend)
+Requisito:          RF-17, RNF-04
+Archivo:            com.metrik.app.data.RoomIntegrationTest :: guardarYLeer
+Objetivo:           Verificar que trazo, GPS y metadatos de captura se guardan en SQLite y se leen
+                    idénticos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido con 3 puntos, 1 lectura GPS y captura ARCore
+Resultado esperado: Objeto leído igual al guardado; la consulta por proyecto filtra
+Resultado obtenido: leído='Aula 201', puntos=3, gps=1, captura=CaptureInfo(odometry=arcore,
+                    trackingLossS=1.25, durationS=21.0, transport=null), en proyecto 1=1
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FI-08_room_guarda_y_recupera_el_recorrido_sin_perdida.png

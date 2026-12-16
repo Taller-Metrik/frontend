@@ -21,5 +21,5 @@ Resultado obtenido: tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m d
                     vuelve a tocar «Esquina» aquí.»); confirmado: 4
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:19:32
+Fecha:              2026-12-16 12:11:53
 Captura:            FU-111_al_volver_a_la_partida_esquina_pide_finalizar_y_un_doble_toq.png

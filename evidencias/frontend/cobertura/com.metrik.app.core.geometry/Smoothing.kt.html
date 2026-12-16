@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Smoothing.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.core.geometry</a> &gt; <span class="el_source">Smoothing.kt</span></div><h1>Smoothing.kt</h1><pre class="source lang-java linenums">package com.metrik.app.core.geometry
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/**
+ * Suavizado del trazo para obtener un plano rectangular.
+ * Port de backend/app/services/smoothing.py (docs/03-algoritmos.md §3).
+ */
+object Smoothing {
+
+<span class="fc" id="L19">    data class Result(</span>
+<span class="fc" id="L20">        val vertices: List&lt;Point&gt;,</span>
+<span class="pc" id="L21">        val inputPoints: Int,</span>
+<span class="fc" id="L22">        val closed: Boolean,</span>
+<span class="fc" id="L23">        val closureErrorM: Double,</span>
+<span class="pc" id="L24">        val dominantAngleDeg: Double,</span>
+<span class="pc" id="L25">        val snappedEdges: Int,</span>
+<span class="pc" id="L26">        val totalEdges: Int,</span>
+    )
+
+<span class="fc" id="L29">    private data class Edge(val v: Point, val dir: Int?)</span>
+
+    /** Ajusta un giro del giroscopio al múltiplo de 90° más cercano si está dentro de la tolerancia. */
+<span class="fc" id="L32">    fun snapTurnAngle(angleDeg: Double, toleranceDeg: Double = 15.0): Double {</span>
+<span class="fc" id="L33">        val nearest = (angleDeg / 90.0).roundToInt() * 90.0</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        return if (abs(angleDeg - nearest) &lt;= toleranceDeg) nearest else angleDeg</span>
+    }
+
+    private fun perpendicularDistance(p: Point, a: Point, b: Point): Double {
+<span class="fc" id="L38">        val len = Geometry.euclidean(a, b)</span>
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (len == 0.0) return Geometry.euclidean(p, a)</span>
+<span class="fc" id="L40">        return abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / len</span>
+    }
+
+    /** Ramer-Douglas-Peucker iterativo. */
+    fun rdp(points: List&lt;Point&gt;, epsilon: Double): List&lt;Point&gt; {
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (points.size &lt; 3) return points</span>
+<span class="fc" id="L46">        val keep = BooleanArray(points.size).also { it[0] = true; it[points.lastIndex] = true }</span>
+<span class="fc" id="L47">        val stack = ArrayDeque&lt;Pair&lt;Int, Int&gt;&gt;().apply { add(0 to points.lastIndex) }</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">        while (stack.isNotEmpty()) {</span>
+<span class="fc" id="L49">            val (start, end) = stack.removeLast()</span>
+<span class="fc" id="L50">            var maxDist = 0.0</span>
+<span class="fc" id="L51">            var index = -1</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            for (i in start + 1 until end) {</span>
+<span class="fc" id="L53">                val d = perpendicularDistance(points[i], points[start], points[end])</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                if (d &gt; maxDist) { maxDist = d; index = i }</span>
+            }
+<span class="fc bfc" id="L56" title="All 4 branches covered.">            if (index != -1 &amp;&amp; maxDist &gt; epsilon) {</span>
+<span class="fc" id="L57">                keep[index] = true</span>
+<span class="fc" id="L58">                stack.add(start to index)</span>
+<span class="fc" id="L59">                stack.add(index to end)</span>
+            }
+        }
+<span class="fc" id="L62">        return points.filterIndexed { i, _ -&gt; keep[i] }</span>
+    }
+
+    fun movingAverage(points: List&lt;Point&gt;, window: Int): List&lt;Point&gt; {
+<span class="pc bpc" id="L66" title="1 of 4 branches missed.">        if (window &lt;= 1 || points.size &lt;= window) return points</span>
+<span class="fc" id="L67">        val half = window / 2</span>
+<span class="fc" id="L68">        val out = mutableListOf(points.first())</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (i in 1 until points.lastIndex) {</span>
+<span class="fc" id="L70">            val lo = max(0, i - half)</span>
+<span class="fc" id="L71">            val hi = min(points.size, i + half + 1)</span>
+<span class="fc" id="L72">            val chunk = points.subList(lo, hi)</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">            out += Point(chunk.sumOf { it.x } / chunk.size, chunk.sumOf { it.y } / chunk.size)</span>
+        }
+<span class="fc" id="L75">        out += points.last()</span>
+<span class="fc" id="L76">        return out</span>
+    }
+
+    /** Ángulo dominante (radianes) módulo 90°: media circular de 4θ ponderada por longitud. */
+    fun dominantOrientation(edges: List&lt;Point&gt;): Double {
+<span class="fc" id="L81">        var sx = 0.0</span>
+<span class="fc" id="L82">        var sy = 0.0</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (e in edges) {</span>
+<span class="fc" id="L84">            val theta = atan2(e.y, e.x)</span>
+<span class="fc" id="L85">            sx += e.norm * cos(4 * theta)</span>
+<span class="fc" id="L86">            sy += e.norm * sin(4 * theta)</span>
+        }
+<span class="pc bpc" id="L88" title="3 of 4 branches missed.">        return if (abs(sx) &lt; 1e-12 &amp;&amp; abs(sy) &lt; 1e-12) 0.0 else atan2(sy, sx) / 4.0</span>
+    }
+
+<span class="fc" id="L91">    private fun rotate(p: Point, a: Double) = Point(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a))</span>
+
+    /**
+     * Fusiona lados de igual dirección y quita los menores a una pared mínima. Si el recorrido
+     * empezó a mitad de una pared, el último tramo se une al primero y la primera esquina se
+     * corre al comienzo de ese tramo: se devuelve ese desplazamiento del origen.
+     */
+    private fun mergeAndPrune(edges: List&lt;Edge&gt;, minWallM: Double): Pair&lt;List&lt;Edge&gt;, Point&gt; {
+<span class="fc" id="L99">        var current = edges</span>
+<span class="fc" id="L100">        var shift = Point(0.0, 0.0)</span>
+<span class="fc" id="L101">        while (true) {</span>
+<span class="fc" id="L102">            val merged = mutableListOf&lt;Edge&gt;()</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            for (e in current) {</span>
+<span class="fc" id="L104">                val last = merged.lastOrNull()</span>
+<span class="fc bfc" id="L105" title="All 8 branches covered.">                if (last != null &amp;&amp; e.dir != null &amp;&amp; last.dir == e.dir) merged[merged.lastIndex] = Edge(last.v + e.v, e.dir)</span>
+<span class="fc" id="L106">                else merged += e</span>
+            }
+<span class="pc bpc" id="L108" title="1 of 6 branches missed.">            if (merged.size &gt; 1 &amp;&amp; merged.first().dir != null &amp;&amp; merged.first().dir == merged.last().dir) {</span>
+<span class="fc" id="L109">                val last = merged.removeAt(merged.lastIndex)</span>
+<span class="fc" id="L110">                merged[0] = Edge(last.v + merged[0].v, last.dir)</span>
+<span class="fc" id="L111">                shift = shift - last.v</span>
+            }
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            fun weight(i: Int) = merged[i].v.norm / (if (merged[i].dir != null) 1.0 else 2.0)</span>
+<span class="fc" id="L114">            val shortest = merged.indices.minBy(::weight)</span>
+<span class="fc bfc" id="L115" title="All 4 branches covered.">            if (merged.size &gt; 4 &amp;&amp; weight(shortest) &lt; minWallM) merged.removeAt(shortest)</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (merged == current) return merged to shift</span>
+<span class="fc" id="L117">            current = merged</span>
+        }
+    }
+
+    private fun pointSegmentDistance(p: Point, a: Point, b: Point): Double {
+<span class="fc" id="L122">        val ab = b - a</span>
+<span class="fc" id="L123">        val den = ab.x * ab.x + ab.y * ab.y</span>
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">        val t = if (den == 0.0) 0.0 else (((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / den).coerceIn(0.0, 1.0)</span>
+<span class="fc" id="L125">        return hypot(p.x - (a.x + t * ab.x), p.y - (a.y + t * ab.y))</span>
+    }
+
+    /** Reubica cada pared ortogonal en la media de los puntos crudos más cercanos. */
+    private fun leastSquaresWalls(vertices: List&lt;Point&gt;, dirs: List&lt;Int&gt;, raw: List&lt;Point&gt;): List&lt;Point&gt; {
+<span class="fc" id="L130">        val n = vertices.size</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">        val offsets = DoubleArray(n) { if (dirs[it] % 2 == 0) vertices[it].y else vertices[it].x }</span>
+<span class="fc" id="L132">        val sums = DoubleArray(n)</span>
+<span class="fc" id="L133">        val counts = IntArray(n)</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (p in raw) {</span>
+<span class="fc" id="L135">            val k = (0 until n).minBy { pointSegmentDistance(p, vertices[it], vertices[(it + 1) % n]) }</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            sums[k] += if (dirs[k] % 2 == 0) p.y else p.x</span>
+<span class="fc" id="L137">            counts[k]++</span>
+        }
+<span class="pc bpc" id="L139" title="1 of 4 branches missed.">        for (i in 0 until n) if (counts[i] &gt; 0) offsets[i] = sums[i] / counts[i]</span>
+<span class="fc" id="L140">        return (0 until n).map { i -&gt;</span>
+<span class="fc" id="L141">            val prev = (i - 1 + n) % n</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (dirs[i] % 2 == 0) Point(offsets[prev], offsets[i]) else Point(offsets[i], offsets[prev])</span>
+        }
+    }
+
+<span class="fc bfc" id="L146" title="All 2 branches covered.">    fun pathLength(points: List&lt;Point&gt;): Double = (0 until points.lastIndex).sumOf { Geometry.euclidean(points[it], points[it + 1]) }</span>
+
+    /** Tolerancia de cierre: 5 % de lo recorrido, mínimo [baseM], máximo 3 m (igual que el backend). */
+<span class="fc" id="L149">    fun closureTolerance(pathLengthM: Double, baseM: Double = 1.0): Double =</span>
+<span class="fc" id="L150">        minOf(maxOf(baseM, 0.05 * pathLengthM), maxOf(baseM, 3.0))</span>
+
+    /** Si se pasó del inicio, corta el trazo en el punto (del último 40 %) más cercano al inicio. */
+    fun trimLoop(walk: List&lt;Point&gt;, toleranceM: Double): List&lt;Point&gt; {
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        if (walk.size &lt; 6) return walk</span>
+<span class="fc" id="L155">        val start = walk.first()</span>
+<span class="fc" id="L156">        val k = (walk.size * 6 / 10 until walk.size).minBy { Geometry.euclidean(start, walk[it]) }</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        return if (Geometry.euclidean(start, walk[k]) &lt;= toleranceM) walk.subList(0, k + 1) else walk</span>
+    }
+
+    /**
+     * Convierte el trazo crudo (o las esquinas marcadas) en un polígono ortogonal cerrado.
+     * Si el recorrido termina lejos del inicio, el hueco se agrega como un lado (closed = false, EX-01).
+     */
+<span class="fc" id="L164">    fun smoothTrack(</span>
+        points: List&lt;Point&gt;,
+<span class="fc" id="L166">        corners: List&lt;Point&gt;? = null,</span>
+<span class="fc" id="L167">        epsilon: Double = 0.10,</span>
+<span class="fc" id="L168">        snapToleranceDeg: Double = 15.0,</span>
+<span class="fc" id="L169">        closureToleranceM: Double = 1.0,</span>
+<span class="fc" id="L170">        minEdgeM: Double = 0.05,</span>
+<span class="fc" id="L171">        minWallM: Double = 0.30,</span>
+<span class="fc" id="L172">        smoothingWindow: Int = 5,</span>
+    ): Result {
+<span class="pc bpc" id="L174" title="1 of 6 branches missed.">        val source = if (!corners.isNullOrEmpty()) corners else points</span>
+<span class="fc" id="L175">        val walk = mutableListOf&lt;Point&gt;()</span>
+<span class="fc bfc" id="L176" title="All 6 branches covered.">        for (p in source) if (walk.isEmpty() || Geometry.euclidean(walk.last(), p) &gt; 1e-9) walk += p</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (walk.size &lt; 3) throw GeometryException(&quot;El recorrido necesita al menos 3 puntos distintos&quot;)</span>
+
+<span class="pc bpc" id="L179" title="1 of 6 branches missed.">        val useCorners = !corners.isNullOrEmpty()</span>
+        // Con esquinas marcadas no se agranda: la última esquina es real y el hueco se agrega como lado (EX-01)
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        val tolerance = if (useCorners) closureToleranceM else closureTolerance(pathLength(walk), closureToleranceM)</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        val path = if (useCorners) walk else trimLoop(walk, tolerance)</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        var simplified = if (useCorners) path else rdp(movingAverage(path, smoothingWindow), epsilon)</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        val closed = Geometry.euclidean(simplified.first(), simplified.last()) &lt;= tolerance</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (!closed) simplified = simplified + simplified.first()</span>
+
+<span class="fc" id="L187">        val edges = (0 until simplified.lastIndex)</span>
+<span class="fc" id="L188">            .map { simplified[it + 1] - simplified[it] }</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            .filter { it.norm &gt;= minEdgeM }</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (edges.size &lt; 3) throw GeometryException(&quot;El recorrido es demasiado corto para formar un polígono&quot;)</span>
+<span class="fc bfc" id="L191" title="All 4 branches covered.">        val closureError = hypot(edges.sumOf { it.x }, edges.sumOf { it.y })</span>
+
+<span class="fc" id="L193">        val alpha = dominantOrientation(edges)</span>
+<span class="fc" id="L194">        val tol = Math.toRadians(snapToleranceDeg)</span>
+<span class="fc" id="L195">        var snapped = 0</span>
+<span class="fc" id="L196">        val local = edges.map { e -&gt;</span>
+<span class="fc" id="L197">            val r = rotate(e, -alpha)</span>
+<span class="fc" id="L198">            val phi = atan2(r.y, r.x)</span>
+<span class="fc" id="L199">            val k = (phi / (PI / 2)).roundToInt()</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">            if (abs(phi - k * PI / 2) &lt;= tol) {</span>
+<span class="fc" id="L201">                snapped++</span>
+<span class="fc" id="L202">                Edge(Point(r.norm * cos(k * PI / 2), r.norm * sin(k * PI / 2)), Math.floorMod(k, 4))</span>
+<span class="fc" id="L203">            } else Edge(r, null)</span>
+        }
+
+<span class="fc" id="L206">        val (merged, shift) = mergeAndPrune(local, minWallM)</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">        if (merged.size &lt; 3) throw GeometryException(&quot;El recorrido suavizado tiene menos de 3 lados&quot;)</span>
+
+        // Regla del tránsito: reparte el error de cierre por eje
+<span class="fc" id="L210">        val vecs = merged.map { it.v }</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        val ex = vecs.sumOf { it.x }</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        val ey = vecs.sumOf { it.y }</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        val sx = vecs.sumOf { abs(it.x) }</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        val sy = vecs.sumOf { abs(it.y) }</span>
+<span class="fc" id="L215">        val corrected = vecs.map {</span>
+<span class="pc bpc" id="L216" title="2 of 4 branches missed.">            Point(it.x - if (sx &gt; 0) ex * abs(it.x) / sx else 0.0, it.y - if (sy &gt; 0) ey * abs(it.y) / sy else 0.0)</span>
+        }
+
+<span class="fc" id="L219">        var current = shift // primera esquina (antes del inicio si se empezó a mitad de una pared)</span>
+<span class="fc" id="L220">        var localVertices = mutableListOf(current)</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (v in corrected.dropLast(1)) { current += v; localVertices += current }</span>
+
+<span class="fc" id="L223">        val origin = simplified.first()</span>
+<span class="fc" id="L224">        val dirs = merged.map { it.dir }</span>
+<span class="fc bfc" id="L225" title="All 4 branches covered.">        val alternating = dirs.all { it != null } &amp;&amp;</span>
+<span class="pc bpc" id="L226" title="2 of 4 branches missed.">            dirs.indices.all { dirs[it]!! % 2 != dirs[(it + 1) % dirs.size]!! % 2 }</span>
+<span class="pc bpc" id="L227" title="1 of 8 branches missed.">        if (corners.isNullOrEmpty() &amp;&amp; alternating) {</span>
+<span class="fc" id="L228">            val raw = walk.map { rotate(it - origin, -alpha) }</span>
+<span class="fc" id="L229">            localVertices = leastSquaresWalls(localVertices, dirs.map { it!! }, raw).toMutableList()</span>
+        }
+
+<span class="fc" id="L232">        val vertices = localVertices.map { rotate(it, alpha) + origin }</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">        if (vertices.size &lt; 3) throw GeometryException(&quot;El recorrido suavizado tiene menos de 3 vértices&quot;)</span>
+<span class="fc" id="L234">        return Result(</span>
+<span class="fc" id="L235">            vertices = vertices,</span>
+<span class="fc" id="L236">            inputPoints = source.size,</span>
+<span class="fc" id="L237">            closed = closed,</span>
+<span class="fc" id="L238">            closureErrorM = closureError,</span>
+<span class="fc" id="L239">            dominantAngleDeg = Math.toDegrees(alpha),</span>
+<span class="fc" id="L240">            snappedEdges = snapped,</span>
+<span class="fc" id="L241">            totalEdges = edges.size,</span>
+        )
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>
