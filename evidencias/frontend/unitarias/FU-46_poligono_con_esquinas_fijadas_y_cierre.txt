@@ -1,0 +1,16 @@
+ID:                 FU-46
+Nombre:             Polígono con esquinas fijadas y cierre
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18 / RF-19
+Archivo:            com.metrik.app.gps.GpsPrecisionTest :: poligonoEsquinasFijadas
+Objetivo:           Verificar que el celular arma el terreno con las esquinas fijadas y mide el
+                    error de cierre.
+Precondiciones:     Ninguna.
+Datos de entrada:   Terreno 100×60 m: 60 lecturas quietas por esquina (σ=1,5 m) y la primera esquina
+                    vuelta a fijar al final
+Resultado esperado: 4 vértices, área 6000 m² ± 3 %, cierre informado y área real dentro de ± U95
+Resultado obtenido: vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:28
+Captura:            FU-46_poligono_con_esquinas_fijadas_y_cierre.png

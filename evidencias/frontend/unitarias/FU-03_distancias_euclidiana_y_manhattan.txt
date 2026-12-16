@@ -1,0 +1,14 @@
+ID:                 FU-03
+Nombre:             Distancias Euclidiana y Manhattan
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: distancias
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   A=(0,0), B=(3,4)
+Resultado esperado: 5.0 m y 7.0 m
+Resultado obtenido: Euclidiana=5.0, Manhattan=7.0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:16:33
+Captura:            FU-03_distancias_euclidiana_y_manhattan.png

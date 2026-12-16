@@ -1,0 +1,14 @@
+ID:                 FU-22
+Nombre:             Validadores de entrada (correo, contraseña, lecturas, modo)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-13, RF-16
+Archivo:            com.metrik.app.feature.ViewModelsTest :: validadores
+Objetivo:           Verificar las reglas puras que usan las pantallas.
+Precondiciones:     Ninguna.
+Datos de entrada:   Varios valores válidos e inválidos
+Resultado esperado: Cada regla acepta/rechaza según la partición
+Resultado obtenido: 10/10 reglas correctas
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:51
+Captura:            FU-22_validadores_de_entrada_correo_contrasena_lecturas_modo.png

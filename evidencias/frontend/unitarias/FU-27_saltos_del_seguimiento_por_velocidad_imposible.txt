@@ -1,0 +1,15 @@
+ID:                 FU-27
+Nombre:             Saltos del seguimiento por velocidad imposible
+Tipo:               Unitaria (frontend)
+Requisito:          EX-02
+Archivo:            com.metrik.app.sensors.SensorsTest :: saltoPorVelocidad
+Objetivo:           Verificar que un salto de posición imposible al caminar (piso liso, ARCore se
+                    relocaliza) no suma distancia.
+Precondiciones:     Ninguna.
+Datos de entrada:   Camina 1 m en 1 s; luego salta 0,8 m en 0,1 s (8 m/s); luego sigue 1 m en 1 s
+Resultado esperado: Total 2,0 m, 1 salto y trazo continuo 0 → 1 → 2 m (sin línea cruzada)
+Resultado obtenido: total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:23
+Captura:            FU-27_saltos_del_seguimiento_por_velocidad_imposible.png

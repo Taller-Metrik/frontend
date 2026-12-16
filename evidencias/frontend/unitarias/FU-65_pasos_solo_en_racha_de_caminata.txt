@@ -1,0 +1,17 @@
+ID:                 FU-65
+Nombre:             Pasos solo en racha de caminata
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.gps.GpsQuietoTest :: pasosEnRacha
+Objetivo:           Verificar que un movimiento aislado del celular (mirar la pantalla, girar la
+                    muñeca) no cuenta como paso y que una caminata real no pierde sus primeros
+                    pasos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Picos aislados cada 2 s; luego 5 pasos cada 0,5 s
+Resultado esperado: 0 pasos por los picos aislados; los 5 pasos de la caminata (los 3 primeros al
+                    confirmarse la racha)
+Resultado obtenido: aislados=0, caminata por paso=[0, 0, 3, 1, 1]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:25:07
+Captura:            FU-65_pasos_solo_en_racha_de_caminata.png

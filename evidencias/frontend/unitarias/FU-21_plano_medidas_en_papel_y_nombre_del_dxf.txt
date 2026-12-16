@@ -1,0 +1,16 @@
+ID:                 FU-21
+Nombre:             Plano: medidas en papel y nombre del DXF
+Tipo:               Unitaria (frontend)
+Requisito:          RF-10, RF-12
+Archivo:            com.metrik.app.feature.ViewModelsTest :: planEscalas
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Aula 5×4 m guardada; escala 1:50 → 1:100; nombre 'Aula Ñandú 2'
+Resultado esperado: 1:50 → [100, 80, 100, 80] mm; 1:100 → [50, 40, 50, 40] mm; archivo
+                    metrik_aula_nandu_2_1-100.dxf
+Resultado obtenido: 1:50=[100.0, 80.0, 100.0, 80.0], 1:100=[50.0, 40.0, 50.0, 40.0],
+                    archivo=metrik_aula_nandu_2_1-100.dxf
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:44
+Captura:            FU-21_plano_medidas_en_papel_y_nombre_del_dxf.png

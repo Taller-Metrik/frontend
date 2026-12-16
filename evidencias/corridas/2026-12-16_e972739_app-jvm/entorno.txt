@@ -1,0 +1,7 @@
+fecha: 2026-12-16T00:05:58-05:00
+commit: e97273929abede879395aaade57281eab985d189 (docs/evidencias-pruebas)
+grupo: todas · corridas: 3
+python: Python 3.10.0
+java: java version "17.0.12" 2024-07-16 LTS
+gradle: Gradle 9.8.2
+so: MINGW64_NT-10.0-26300

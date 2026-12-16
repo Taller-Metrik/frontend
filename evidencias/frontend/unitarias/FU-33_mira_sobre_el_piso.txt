@@ -1,0 +1,16 @@
+ID:                 FU-33
+Nombre:             Mira sobre el piso
+Tipo:               Unitaria (frontend)
+Requisito:          RF-01
+Archivo:            com.metrik.app.sensors.SensorsTest :: miraSobreElPiso
+Objetivo:           Verificar dónde toca el piso el rayo de la mira y que se descarta si apunta al
+                    horizonte o muy lejos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Celular a 1,40 m del piso mirando 45° hacia abajo hacia −Z; luego horizontal;
+                    luego 12° (punto a 6,6 m)
+Resultado esperado: Punto a 1,40 m adelante: (0; 1,40); null; null
+Resultado obtenido: punto=(0.000; 1.400), horizontal=null, lejos=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:02
+Captura:            FU-33_mira_sobre_el_piso.png

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsArranqueGateTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:06:41.929Z" hostname="XINEFDEV" time="0.039">
+  <properties/>
+  <testcase name="calentamientoYSinSatelites" classname="com.metrik.app.gps.GpsArranqueGateTest" time="0.004"/>
+  <testcase name="reboteNoMueveLaPartida" classname="com.metrik.app.gps.GpsArranqueGateTest" time="0.002"/>
+  <testcase name="dibujoConGpsAtrasado" classname="com.metrik.app.gps.GpsArranqueGateTest" time="0.021"/>
+  <testcase name="partidaSinArranque" classname="com.metrik.app.gps.GpsArranqueGateTest" time="0.012"/>
+  <system-out><![CDATA[[FU-96] Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida
+  Requisito : RF-08, RF-20
+  Entrada   : A) lecturas buenas en t = 0..4 s; B) lecturas sin satélites en t = 5..30 s; C) las mismas hasta t = 61 s
+  Esperado  : A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) al llegar a 60 s cuentan y queda «sin estabilizar»
+  Obtenido  : A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)
+EVIDENCIA_JSON {"id":"FU-96","nombre":"Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida","requisito":"RF-08, RF-20","objetivo":"Verificar que las lecturas de los primeros 5 s y las que no traen datos de satélites (Wi-Fi o red celular) no cuentan para la partida, salvo que se agote el tope de 60 s.","precondiciones":"","entrada":"A) lecturas buenas en t = 0..4 s; B) lecturas sin satélites en t = 5..30 s; C) las mismas hasta t = 61 s","esperado":"A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) al llegar a 60 s cuentan y queda «sin estabilizar»","obtenido":"A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"calentamientoYSinSatelites"}
+[FU-97] Un rebote en la medición de precisión no mueve la partida
+  Requisito : RF-08
+  Entrada   : 15 lecturas en (0, 0) con ruido ±0,7 m y precisión 3 m, una de ellas a 15 m con precisión 2 m
+  Esperado  : Antes (promedio 1/precisión²): la partida se corre > 1,5 m; ahora < 0,5 m
+  Obtenido  : antes 2.16 m, ahora 0.12 m
+EVIDENCIA_JSON {"id":"FU-97","nombre":"Un rebote en la medición de precisión no mueve la partida","requisito":"RF-08","objetivo":"Verificar que la partida es un centro robusto: un rebote de 15 m entre lecturas buenas se descarta.","precondiciones":"","entrada":"15 lecturas en (0, 0) con ruido ±0,7 m y precisión 3 m, una de ellas a 15 m con precisión 2 m","esperado":"Antes (promedio 1/precisión²): la partida se corre > 1,5 m; ahora < 0,5 m","obtenido":"antes 2.16 m, ahora 0.12 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"reboteNoMueveLaPartida"}
+[FU-98] El dibujo sigue la caminata aunque el GPS llegue atrasado
+  Requisito : RF-07, RF-08
+  Entrada   : Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS σ 1,5 m cada 2 pasos con 1 s de atraso; 10 semillas
+  Esperado  : Con la hora del fix el error medio de la posición dibujada es menor que sin ella; salto por lectura < 1,5 m
+  Obtenido  : error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m
+EVIDENCIA_JSON {"id":"FU-98","nombre":"El dibujo sigue la caminata aunque el GPS llegue atrasado","requisito":"RF-07, RF-08","objetivo":"Verificar que cada lectura GPS se compara con donde estaban los pasos cuando se tomó (no con el último paso) y que el giro y la escala se corrigen sin saltos desde la primera lectura.","precondiciones":"","entrada":"Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS σ 1,5 m cada 2 pasos con 1 s de atraso; 10 semillas","esperado":"Con la hora del fix el error medio de la posición dibujada es menor que sin ella; salto por lectura < 1,5 m","obtenido":"error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"dibujoConGpsAtrasado"}
+[FU-95] La partida no se corre con el arranque del GPS
+  Requisito : RF-08, RF-09
+  Entrada   : Celular quieto; el GPS arranca corrido 12 m y se acerca solo (τ = 8 s), ruido σ 1 m, precisión 3,5 m; 20 semillas
+  Esperado  : Antes (promedio de las 15 primeras): error de la partida > 4 m; ahora < 2,5 m en promedio y < 4 m en el peor caso
+  Obtenido  : antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s
+EVIDENCIA_JSON {"id":"FU-95","nombre":"La partida no se corre con el arranque del GPS","requisito":"RF-08, RF-09","objetivo":"Verificar que las primeras lecturas tras encender el GPS (corridas aunque informen buena precisión) no se usan para la partida: se espera a que la posición se estabilice.","precondiciones":"","entrada":"Celular quieto; el GPS arranca corrido 12 m y se acerca solo (τ = 8 s), ruido σ 1 m, precisión 3,5 m; 20 semillas","esperado":"Antes (promedio de las 15 primeras): error de la partida > 4 m; ahora < 2,5 m en promedio y < 4 m en el peor caso","obtenido":"antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"partidaSinArranque"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

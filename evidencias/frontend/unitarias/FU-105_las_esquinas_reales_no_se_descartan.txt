@@ -1,0 +1,17 @@
+ID:                 FU-105
+Nombre:             Las esquinas reales no se descartan
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18, RF-21
+Archivo:            com.metrik.app.gps.GpsCornerCleanupTest :: esquinasRealesSeConservan
+Objetivo:           Verificar que la limpieza no toca esquinas reales: el escalón de 4,62 m del
+                    rectángulo del video (giros de 90° opuestos que dejan las rectas corridas), una
+                    L, una figura cóncava y rectángulos normales o angostos.
+Precondiciones:     Ninguna.
+Datos de entrada:   5 figuras recorridas por pasos exactos y con brújula desviada ±4° y paso
+                    0,95–1,05
+Resultado esperado: Se conservan todas las esquinas en todas las figuras y variantes
+Resultado obtenido: todas las esquinas conservadas en 18 recorridos
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:18:29
+Captura:            FU-105_las_esquinas_reales_no_se_descartan.png

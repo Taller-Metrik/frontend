@@ -1,0 +1,15 @@
+ID:                 FI-25
+Nombre:             Reporte de validación: 409 significa «aún sin medidas»
+Tipo:               Integración (frontend)
+Requisito:          RF-13
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: validacionSinMedidas
+Objetivo:           Verificar que un 409 del servidor se interpreta como 'sin reporte' y que otro
+                    error HTTP sí se propaga.
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /surveys/55/validation → 409, luego → 500
+Resultado esperado: primer get() = null; segundo lanza HttpException 500
+Resultado obtenido: 409 → null; 500 → HttpException: 'fallo interno'
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:37
+Captura:            FI-25_reporte_de_validacion_409_significa_aun_sin_medidas.png

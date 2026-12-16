@@ -1,0 +1,18 @@
+ID:                 FU-95
+Nombre:             La partida no se corre con el arranque del GPS
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-09
+Archivo:            com.metrik.app.gps.GpsArranqueGateTest :: partidaSinArranque
+Objetivo:           Verificar que las primeras lecturas tras encender el GPS (corridas aunque
+                    informen buena precisión) no se usan para la partida: se espera a que la
+                    posición se estabilice.
+Precondiciones:     Ninguna.
+Datos de entrada:   Celular quieto; el GPS arranca corrido 12 m y se acerca solo (τ = 8 s), ruido σ
+                    1 m, precisión 3,5 m; 20 semillas
+Resultado esperado: Antes (promedio de las 15 primeras): error de la partida > 4 m; ahora < 2,5 m en
+                    promedio y < 4 m en el peor caso
+Resultado obtenido: antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:27:11
+Captura:            FU-95_la_partida_no_se_corre_con_el_arranque_del_gps.png

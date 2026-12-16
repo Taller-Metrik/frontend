@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.screenshots.DesignScreenshotsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:08:28.630Z" hostname="XINEFDEV" time="48.077">
+  <properties/>
+  <testcase name="p11_dashboard" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="36.886"/>
+  <testcase name="p08_plano_y_ml" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.406"/>
+  <testcase name="p15_renombrar" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="1.06"/>
+  <testcase name="p02_registro" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.804"/>
+  <testcase name="p06_plano_suavizado" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.687"/>
+  <testcase name="p03_proyectos" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.445"/>
+  <testcase name="p10_ajustes" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.436"/>
+  <testcase name="p01_login" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.401"/>
+  <testcase name="p14_referencia_gps" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.686"/>
+  <testcase name="p13_gps_transporte" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.417"/>
+  <testcase name="p04_detalle_proyecto" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.627"/>
+  <testcase name="p12_calibracion" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.652"/>
+  <testcase name="p03b_proyectos_vacio" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.402"/>
+  <testcase name="p07_gps" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.607"/>
+  <testcase name="p09_validacion" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.944"/>
+  <testcase name="p05_midiendo" classname="com.metrik.app.screenshots.DesignScreenshotsTest" time="0.5"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

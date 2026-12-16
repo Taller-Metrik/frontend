@@ -1,0 +1,16 @@
+ID:                 FI-10
+Nombre:             Abrir una medición del servidor con sus vértices
+Tipo:               Integración (frontend)
+Requisito:          RF-17
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: descargaDetalleDeMedicion
+Objetivo:           Verificar que al abrir una medición guardada en el servidor se descarga el
+                    detalle completo (la lista es un resumen sin vértices) y que una copia vacía se
+                    repara.
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /surveys/18 con 5 vértices; copia local previa sin vértices
+Resultado esperado: La copia local queda con 5 vértices y el mismo id local
+Resultado obtenido: petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:02
+Captura:            FI-10_abrir_una_medicion_del_servidor_con_sus_vertices.png

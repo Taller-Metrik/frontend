@@ -1,0 +1,23 @@
+ID:                 FU-106
+Nombre:             El cierre se corrige donde la brújula se desvió (al final)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-19
+Archivo:            com.metrik.app.gps.GpsCierreRepartoTest :: cierreSeAbsorbeAlFinal
+Objetivo:           Verificar que, cuando la brújula se desvía cada vez más con lo caminado (vuelta
+                    por el puente al final), el error de cierre se absorbe en los tramos del final y
+                    no mueve el inicio ni el cuerpo de la medición.
+Precondiciones:     Ninguna.
+Datos de entrada:   Ida por un puente de 35 m, rectángulo 33 × 25 m y vuelta por el puente a 3 m
+                    (930 m², 9 vértices, 186 m); rumbo desviado 8°·(s/186)² y 6°·s/186; solo pasos
+                    y, aparte, con GPS (σ 3 m, anclas en el rectángulo, 10 semillas)
+Resultado esperado: Antes (sin estimar la deriva) contra ahora: los vértices del inicio se mueven
+                    menos, el cierre se absorbe en el final y el área queda más cerca de 930 m²
+Resultado obtenido: deriva 8°·(s/L)^2: cierre 5.24 m; inicio movido 2.22 → 1.24 m, final movido 5.20
+                    m; error máx. inicio+cuerpo 3.62 → 0.67 m; área 978.7 → 940.1 m²; deriva
+                    6°·(s/L)^1: cierre 3.98 m; inicio movido 1.68 → 0.89 m, final movido 3.96 m;
+                    error máx. inicio+cuerpo 3.86 → 0.77 m; área 967.0 → 937.5 m²; con GPS (10
+                    semillas): |error de área| medio 34.3 → 28.8 m², error del final 1.16 → 0.76 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:18:53
+Captura:            FU-106_el_cierre_se_corrige_donde_la_brujula_se_desvio_al_final.png

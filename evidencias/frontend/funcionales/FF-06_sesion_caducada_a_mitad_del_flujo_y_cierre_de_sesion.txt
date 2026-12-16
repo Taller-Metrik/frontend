@@ -1,0 +1,15 @@
+ID:                 FF-06
+Nombre:             Sesión caducada a mitad del flujo y cierre de sesión
+Tipo:               Funcional (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.functional.FlujoUsuarioTest :: sesionCaducada
+Objetivo:           Verificar que un 401 con sesión iniciada da un mensaje claro, que el recorrido
+                    local no se pierde y que cerrar sesión borra el token.
+Precondiciones:     Ninguna.
+Datos de entrada:   Login correcto; saveLocal; sync → 401; logout()
+Resultado esperado: Mensaje de sesión no válida; recorrido sigue pendiente; token nulo tras logout
+Resultado obtenido: mensaje='Token expirado'; pendientes=1; token tras logout=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:34
+Captura:            FF-06_sesion_caducada_a_mitad_del_flujo_y_cierre_de_sesion.png

@@ -1,0 +1,15 @@
+ID:                 FU-43
+Nombre:             Resumen de la calidad de señal GNSS
+Tipo:               Unitaria (frontend)
+Requisito:          RF-20
+Archivo:            com.metrik.app.gps.GpsPrecisionTest :: resumenCalidadSenal
+Objetivo:           Verificar que se cuentan los satélites usados en la solución y se promedia el
+                    C/N0 de los 4 más fuertes.
+Precondiciones:     Ninguna.
+Datos de entrada:   C/N0 de los satélites usados: 40, 38, 35, 33, 20 y 15 dB-Hz; y una lista vacía
+Resultado esperado: 6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 nulo
+Resultado obtenido: satélites=6, C/N0=36.5; vacía: 0, null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:05
+Captura:            FU-43_resumen_de_la_calidad_de_senal_gnss.png

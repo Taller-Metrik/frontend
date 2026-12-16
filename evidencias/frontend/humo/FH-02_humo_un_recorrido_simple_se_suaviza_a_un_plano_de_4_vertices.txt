@@ -1,0 +1,14 @@
+ID:                 FH-02
+Nombre:             Humo: un recorrido simple se suaviza a un plano de 4 vértices
+Tipo:               Humo (frontend)
+Requisito:          RF-03
+Archivo:            com.metrik.app.smoke.HumoTest :: suavizadoBasico
+Objetivo:           Comprobar que el suavizado arranca y termina sin error.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido simulado de un rectángulo 5×4 m con ruido
+Resultado esperado: Plano cerrado de 4 vértices
+Resultado obtenido: vértices=4, cerrado=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:55
+Captura:            FH-02_humo_un_recorrido_simple_se_suaviza_a_un_plano_de_4_vertices.png

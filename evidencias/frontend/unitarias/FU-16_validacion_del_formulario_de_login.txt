@@ -1,0 +1,16 @@
+ID:                 FU-16
+Nombre:             Validación del formulario de login
+Tipo:               Unitaria (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.feature.ViewModelsTest :: loginValidacion
+Objetivo:           Verificar que el ViewModel no llama al servidor si el correo o la contraseña son
+                    inválidos.
+Precondiciones:     Ninguna.
+Datos de entrada:   Correo 'ana@' y contraseña vacía; luego datos válidos
+Resultado esperado: Errores en ambos campos y 0 llamadas; luego 1 llamada y success
+Resultado obtenido: errores=(Correo no válido, Ingresa tu contraseña),
+                    llamadas=[login:ana@metrik.pe], success=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:21:09
+Captura:            FU-16_validacion_del_formulario_de_login.png

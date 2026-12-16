@@ -1,0 +1,15 @@
+ID:                 FU-35
+Nombre:             Cortes breves del seguimiento no traban la calibración
+Tipo:               Unitaria (frontend)
+Requisito:          EX-02
+Archivo:            com.metrik.app.sensors.SensorsTest :: cortesBrevesNoTraban
+Objetivo:           Verificar que cortes del seguimiento de un instante (< 0,3 s) no reinician la
+                    espera de calibración.
+Precondiciones:     Ninguna.
+Datos de entrada:   Seguimiento desde 0 s con cortes de 0,1 s cada 0,5 s; consulta a 1,6 s
+Resultado esperado: Calibración lista a 1,6 s
+Resultado obtenido: listo=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:14
+Captura:            FU-35_cortes_breves_del_seguimiento_no_traban_la_calibracion.png

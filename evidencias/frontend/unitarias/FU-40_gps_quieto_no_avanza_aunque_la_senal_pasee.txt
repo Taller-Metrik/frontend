@@ -1,0 +1,17 @@
+ID:                 FU-40
+Nombre:             GPS: quieto no avanza aunque la señal pasee
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.sensors.SensorsTest :: gpsQuietoNoAvanza
+Objetivo:           Verificar que, quieto, las lecturas que 'pasean' varios metros no agregan
+                    recorrido: a pie por falta de pasos y en vehículo por el avance mínimo.
+Precondiciones:     Ninguna.
+Datos de entrada:   Partida en el origen; 60 lecturas (1 por s) paseando hasta 2,5 m del origen con
+                    precisión 5 m
+Resultado esperado: 0 puntos agregados a pie sin pasos y 0 en carro (el paseo no supera la precisión
+                    de 5 m)
+Resultado obtenido: a pie=0, carro=0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:46
+Captura:            FU-40_gps_quieto_no_avanza_aunque_la_senal_pasee.png

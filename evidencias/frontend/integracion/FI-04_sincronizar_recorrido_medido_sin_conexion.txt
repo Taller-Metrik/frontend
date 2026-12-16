@@ -1,0 +1,16 @@
+ID:                 FI-04
+Nombre:             Sincronizar recorrido medido sin conexión
+Tipo:               Integración (frontend)
+Requisito:          RF-17
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: sincronizarRecorrido
+Objetivo:           Verificar que el recorrido guardado localmente se envía con su trazo y metadatos
+                    de captura, y se marca sincronizado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido local (3 puntos, ARCore 20 s) y respuesta 201 con id 55
+Resultado esperado: POST con points/capture, remoteId=55 y 0 pendientes en la BD local
+Resultado obtenido: POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, body con points y
+                    capture=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:34
+Captura:            FI-04_sincronizar_recorrido_medido_sin_conexion.png

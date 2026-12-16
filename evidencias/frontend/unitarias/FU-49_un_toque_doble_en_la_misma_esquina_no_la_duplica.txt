@@ -1,0 +1,15 @@
+ID:                 FU-49
+Nombre:             Un toque doble en la misma esquina no la duplica
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18
+Archivo:            com.metrik.app.feature.GpsCornersViewModelTest :: toqueDoble
+Objetivo:           Verificar que tocar «Esquina» dos veces sin haber caminado solo cuenta una
+                    esquina.
+Precondiciones:     Ninguna.
+Datos de entrada:   Caminar un lado, tocar «Esquina» dos veces seguidas
+Resultado esperado: 1 esquina marcada
+Resultado obtenido: esquinas=1, puntos de esquina=1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:51
+Captura:            FU-49_un_toque_doble_en_la_misma_esquina_no_la_duplica.png

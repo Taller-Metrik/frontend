@@ -1,0 +1,25 @@
+ID:                 FU-111
+Nombre:             Al volver a la partida, «Esquina» pide Finalizar y un doble toque no suma
+                    esquinas
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18, RF-19
+Archivo:            com.metrik.app.feature.GpsCornerTapTest :: finalEnLaPartida
+Objetivo:           Prevenir el final en zigzag del video del puente (esquinas 8, 9 y 10 a pocos
+                    metros entre sí y de la partida): tocar «Esquina» ya en la partida no marca una
+                    esquina sino que pide Finalizar, y un toque a menos de 2 m de la última esquina
+                    no suma sin confirmar (aviso «Lado corto»). Tocar de nuevo en el mismo lugar
+                    confirma una esquina real.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 40 × 25 m a pie: esquina 1, toque a 1,4 m de ella, esquinas 2 y 3,
+                    vuelta a la partida y «Esquina» dos veces allí (la segunda en el mismo lugar)
+Resultado esperado: Toque a 1,4 m: sin sumar, aviso «Lado corto»; en la partida: 3 esquinas y aviso
+                    «Estás en la partida: toca Finalizar»; el segundo toque en el mismo lugar sí
+                    marca (4)
+Resultado obtenido: tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m de la esquina 1. Si de
+                    verdad es una esquina, vuelve a tocar «Esquina» aquí.»); en la partida: 3
+                    esquinas («Estás en la partida: toca Finalizar. Si de verdad es una esquina,
+                    vuelve a tocar «Esquina» aquí.»); confirmado: 4
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:32
+Captura:            FU-111_al_volver_a_la_partida_esquina_pide_finalizar_y_un_doble_toq.png

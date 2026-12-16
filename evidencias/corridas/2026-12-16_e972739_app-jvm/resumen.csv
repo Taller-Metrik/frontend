@@ -1,0 +1,187 @@
+id,tipo,clase,metodo,estado_corrida_1,estado_corrida_2,estado_corrida_3,tiempo_medio_s,tiempo_de_s,estable
+FB-01,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,snapTurnAngle,aprobada,aprobada,aprobada,0.001,0.0,True
+FB-02,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,closureTolerance,aprobada,aprobada,aprobada,0.003,0.001,True
+FB-03,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,trimLoop,aprobada,aprobada,aprobada,0.002,0.0,True
+FB-04,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,normalize,aprobada,aprobada,aprobada,0.001,0.0,True
+FB-05,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,isSimple,aprobada,aprobada,aprobada,0.001,0.0,True
+FB-06,Caja blanca,com.metrik.app.whitebox.CajaBlancaGeometriaTest,smoothTrackErrores,aprobada,aprobada,aprobada,0.001,0.0,True
+FF-04,Funcional,com.metrik.app.functional.FlujoUsuarioTest,flujoPrincipal,aprobada,aprobada,aprobada,0.029,0.001,True
+FF-05,Funcional,com.metrik.app.functional.FlujoUsuarioTest,sinConexionYReintento,aprobada,aprobada,aprobada,0.0427,0.015,True
+FF-06,Funcional,com.metrik.app.functional.FlujoUsuarioTest,sesionCaducada,aprobada,aprobada,aprobada,0.0367,0.0067,True
+FH-01,Humo,com.metrik.app.smoke.HumoTest,geometriaBasica,aprobada,aprobada,aprobada,0.001,0.0,True
+FH-02,Humo,com.metrik.app.smoke.HumoTest,suavizadoBasico,aprobada,aprobada,aprobada,0.0043,0.0012,True
+FH-03,Humo,com.metrik.app.smoke.HumoTest,clienteHttp,aprobada,aprobada,aprobada,0.1147,0.009,True
+FI-01,Integración,com.metrik.app.data.ApiIntegrationTest,loginGuardaTokenYLoUsa,aprobada,aprobada,aprobada,0.0137,0.0021,True
+FI-02,Integración,com.metrik.app.data.ApiIntegrationTest,erroresLegibles,aprobada,aprobada,aprobada,0.0243,0.0084,True
+FI-03,Integración,com.metrik.app.data.ApiIntegrationTest,proyectos,aprobada,aprobada,aprobada,0.0233,0.0068,True
+FI-04,Integración,com.metrik.app.data.ApiIntegrationTest,sincronizarRecorrido,aprobada,aprobada,aprobada,0.031,0.002,True
+FI-05,Integración,com.metrik.app.data.ApiIntegrationTest,dxfYMl,aprobada,aprobada,aprobada,0.0387,0.0081,True
+FI-06,Integración,com.metrik.app.data.ApiIntegrationTest,enviarWincha,aprobada,aprobada,aprobada,0.0277,0.0055,True
+FI-07,Integración,com.metrik.app.data.ApiIntegrationTest,cambioDeUrl,aprobada,aprobada,aprobada,0.0303,0.0095,True
+FI-10,Integración,com.metrik.app.data.ApiIntegrationTest,descargaDetalleDeMedicion,aprobada,aprobada,aprobada,0.0207,0.0072,True
+FI-21,Integración,com.metrik.app.data.ApiAreasIntegrationTest,registroNormalizaYAbreSesion,aprobada,aprobada,aprobada,0.0417,0.0075,True
+FI-22,Integración,com.metrik.app.data.ApiAreasIntegrationTest,renombrarYEliminarProyecto,aprobada,aprobada,aprobada,0.079,0.0108,True
+FI-23,Integración,com.metrik.app.data.ApiAreasIntegrationTest,listarRecorridosRemotos,aprobada,aprobada,aprobada,0.0283,0.0067,True
+FI-24,Integración,com.metrik.app.data.ApiAreasIntegrationTest,referenciaGps,aprobada,aprobada,aprobada,0.0283,0.0068,True
+FI-25,Integración,com.metrik.app.data.ApiAreasIntegrationTest,validacionSinMedidas,aprobada,aprobada,aprobada,0.0287,0.007,True
+FI-26,Integración,com.metrik.app.data.ApiAreasIntegrationTest,calibracion,aprobada,aprobada,aprobada,0.0387,0.0049,True
+FI-27,Integración,com.metrik.app.data.ApiAreasIntegrationTest,mensajesDeError,aprobada,aprobada,aprobada,0.0667,0.0055,True
+FI-28,Integración,com.metrik.app.data.ApiAreasIntegrationTest,userMessageEsRepetible,fallida,fallida,fallida,0.7883,0.0166,True
+FL-01,Carga,com.metrik.app.load.CargaApiTest,consultasEnParalelo,aprobada,aprobada,aprobada,0.4057,0.03,True
+FL-02,Carga,com.metrik.app.load.CargaApiTest,iniciosDeSesion,aprobada,aprobada,aprobada,0.7293,0.094,True
+FU-01,Unitaria,com.metrik.app.core.geometry.GeometryTest,areaShoelace,aprobada,aprobada,aprobada,0.014,0.0035,True
+FU-02,Unitaria,com.metrik.app.core.geometry.GeometryTest,angulosConcavo,aprobada,aprobada,aprobada,0.0017,0.0006,True
+FU-03,Unitaria,com.metrik.app.core.geometry.GeometryTest,distancias,aprobada,aprobada,aprobada,0.0637,0.0218,True
+FU-04,Unitaria,com.metrik.app.core.geometry.GeometryTest,casosInvalidos,aprobada,aprobada,aprobada,0.0053,0.0012,True
+FU-05,Unitaria,com.metrik.app.core.geometry.GeometryTest,suavizadoRectangulo,aprobada,aprobada,aprobada,0.0373,0.005,True
+FU-06,Unitaria,com.metrik.app.core.geometry.GeometryTest,suavizadoConcavos,aprobada,aprobada,aprobada,0.0137,0.0038,True
+FU-07,Unitaria,com.metrik.app.core.geometry.GeometryTest,recorridoNoCerrado,aprobada,aprobada,aprobada,0.0063,0.0012,True
+FU-08,Unitaria,com.metrik.app.core.geometry.GeometryTest,ajusteGiro,aprobada,aprobada,aprobada,0.0023,0.0006,True
+FU-09,Unitaria,com.metrik.app.core.geometry.GeometryTest,escalas,aprobada,aprobada,aprobada,0.033,0.0046,True
+FU-10,Unitaria,com.metrik.app.sensors.SensorsTest,odometroAcumula,aprobada,aprobada,aprobada,0.0027,0.0006,True
+FU-100,Unitaria,com.metrik.app.gps.GpsPuenteTest,cierreConGpsCorrido,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-101,Unitaria,com.metrik.app.feature.ScaledMapTest,escalaDelPlano,aprobada,aprobada,aprobada,0.0043,0.0006,True
+FU-103,Unitaria,com.metrik.app.gps.GpsIdaVueltaTest,lineaBaseIdaYVuelta,aprobada,aprobada,aprobada,0.046,0.005,True
+FU-104,Unitaria,com.metrik.app.gps.GpsCornerCleanupTest,esquinasEspuriasAlFinal,aprobada,aprobada,aprobada,0.022,0.0017,True
+FU-105,Unitaria,com.metrik.app.gps.GpsCornerCleanupTest,esquinasRealesSeConservan,aprobada,aprobada,aprobada,0.003,0.0,True
+FU-106,Unitaria,com.metrik.app.gps.GpsCierreRepartoTest,cierreSeAbsorbeAlFinal,aprobada,aprobada,aprobada,0.0137,0.0023,True
+FU-107,Unitaria,com.metrik.app.gps.GpsCierreRepartoTest,sinDerivaNoCambia,aprobada,aprobada,aprobada,0.0173,0.0012,True
+FU-108,Unitaria,com.metrik.app.gps.GpsCorridorTest,vueltaPorElPuenteSinZigzag,aprobada,aprobada,aprobada,0.007,0.001,True
+FU-109,Unitaria,com.metrik.app.gps.GpsCorridorTest,sinCorredorNoCambia,aprobada,aprobada,aprobada,0.0077,0.0006,True
+FU-11,Unitaria,com.metrik.app.sensors.SensorsTest,perdidaDeSeguimiento,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-110,Unitaria,com.metrik.app.gps.GpsRegresionTest,resultadosFijados,aprobada,aprobada,aprobada,0.0147,0.0012,True
+FU-111,Unitaria,com.metrik.app.feature.GpsCornerTapTest,finalEnLaPartida,aprobada,aprobada,aprobada,0.0593,0.0015,True
+FU-112,Unitaria,com.metrik.app.gps.GpsFinalPipelineTest,finalLimpio,aprobada,aprobada,aprobada,0.0453,0.0049,True
+FU-113,Unitaria,com.metrik.app.feature.GpsCornerTapTest,ladosCortosDelPuente,aprobada,aprobada,aprobada,0.0343,0.0023,True
+FU-114,Unitaria,com.metrik.app.feature.GpsCornerTapTest,deshacerUltimaEsquina,aprobada,aprobada,aprobada,0.0347,0.0006,True
+FU-115,Unitaria,com.metrik.app.gps.GpsCornerCleanupTest,esquinasConfirmadasSeConservan,aprobada,aprobada,aprobada,0.0017,0.0006,True
+FU-12,Unitaria,com.metrik.app.sensors.SensorsTest,giroConCruce,aprobada,aprobada,aprobada,0.0007,0.0006,True
+FU-120,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,rectangulo,aprobada,aprobada,aprobada,0.018,0.0044,True
+FU-121,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,ele,aprobada,aprobada,aprobada,0.0293,0.0021,True
+FU-122,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,u,aprobada,aprobada,aprobada,0.042,0.0053,True
+FU-123,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,triangulo,aprobada,aprobada,aprobada,0.017,0.0026,True
+FU-124,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,trapecio,aprobada,aprobada,aprobada,0.0197,0.0087,True
+FU-125,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,hexagono,aprobada,aprobada,aprobada,0.0537,0.0505,True
+FU-126,Unitaria,com.metrik.app.core.geometry.PoligonosValidacionTest,estrella,aprobada,aprobada,aprobada,0.0663,0.007,True
+FU-13,Unitaria,com.metrik.app.sensors.SensorsTest,detectorDePasos,aprobada,aprobada,aprobada,0.002,0.0,True
+FU-14,Unitaria,com.metrik.app.sensors.SensorsTest,gpsMath,aprobada,aprobada,aprobada,0.0023,0.0006,True
+FU-15,Unitaria,com.metrik.app.sensors.SensorsTest,gpsArea,aprobada,aprobada,aprobada,0.0017,0.0012,True
+FU-16,Unitaria,com.metrik.app.feature.ViewModelsTest,loginValidacion,aprobada,aprobada,aprobada,0.0033,0.0006,True
+FU-17,Unitaria,com.metrik.app.feature.ViewModelsTest,loginErrorServidor,aprobada,aprobada,aprobada,0.0067,0.0006,True
+FU-18,Unitaria,com.metrik.app.feature.ViewModelsTest,medicionDemo,aprobada,aprobada,aprobada,0.1703,0.0107,True
+FU-19,Unitaria,com.metrik.app.feature.ViewModelsTest,recorridoCorto,aprobada,aprobada,aprobada,0.002,0.0,True
+FU-20,Unitaria,com.metrik.app.feature.ViewModelsTest,gpsViewModel,aprobada,aprobada,aprobada,0.0183,0.0021,True
+FU-21,Unitaria,com.metrik.app.feature.ViewModelsTest,planEscalas,aprobada,aprobada,aprobada,0.0107,0.0021,True
+FU-22,Unitaria,com.metrik.app.feature.ViewModelsTest,validadores,aprobada,aprobada,aprobada,0.01,0.001,True
+FU-23,Unitaria,com.metrik.app.feature.CalibrationAndTransportTest,filtroTransporte,aprobada,aprobada,aprobada,0.0077,0.0015,True
+FU-24,Unitaria,com.metrik.app.feature.CalibrationAndTransportTest,largoDePaso,aprobada,aprobada,aprobada,0.0683,0.0199,True
+FU-25,Unitaria,com.metrik.app.core.geometry.GeometryTest,cierreAdaptativo,aprobada,aprobada,aprobada,0.02,0.001,True
+FU-26,Unitaria,com.metrik.app.core.geometry.GeometryTest,inicioAMitadDePared,aprobada,aprobada,aprobada,0.0043,0.0012,True
+FU-27,Unitaria,com.metrik.app.sensors.SensorsTest,saltoPorVelocidad,aprobada,aprobada,aprobada,0.0007,0.0006,True
+FU-28,Unitaria,com.metrik.app.sensors.SensorsTest,derivaAlRecuperar,aprobada,aprobada,aprobada,0.0023,0.0006,True
+FU-29,Unitaria,com.metrik.app.sensors.SensorsTest,compuertaDeCalibracion,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-30,Unitaria,com.metrik.app.sensors.SensorsTest,avisosSinParpadeo,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-31,Unitaria,com.metrik.app.sensors.SensorsTest,quietoConBalanceo,aprobada,aprobada,aprobada,0.001,0.0,True
+FU-32,Unitaria,com.metrik.app.sensors.SensorsTest,alturaDelPiso,aprobada,aprobada,aprobada,0.003,0.001,True
+FU-33,Unitaria,com.metrik.app.sensors.SensorsTest,miraSobreElPiso,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-34,Unitaria,com.metrik.app.sensors.SensorsTest,miraQuietaYBarrido,aprobada,aprobada,aprobada,0.0013,0.0015,True
+FU-35,Unitaria,com.metrik.app.sensors.SensorsTest,cortesBrevesNoTraban,aprobada,aprobada,aprobada,0.0003,0.0006,True
+FU-36,Unitaria,com.metrik.app.sensors.SensorsTest,pisoEstimado,aprobada,aprobada,aprobada,0.0027,0.0006,True
+FU-37,Unitaria,com.metrik.app.sensors.SensorsTest,saltoDeMiraNoFrena,aprobada,aprobada,aprobada,0.002,0.0,True
+FU-38,Unitaria,com.metrik.app.sensors.SensorsTest,gpsAnclaFalsa,aprobada,aprobada,aprobada,0.0003,0.0006,True
+FU-39,Unitaria,com.metrik.app.sensors.SensorsTest,gpsPuntoDePartida,aprobada,aprobada,aprobada,0.0007,0.0006,True
+FU-40,Unitaria,com.metrik.app.sensors.SensorsTest,gpsQuietoNoAvanza,aprobada,aprobada,aprobada,0.001,0.001,True
+FU-41,Unitaria,com.metrik.app.sensors.SensorsTest,gpsPasosYBrujula,aprobada,aprobada,aprobada,0.002,0.0026,True
+FU-42,Unitaria,com.metrik.app.feature.ViewModelsTest,gpsAPieConPasos,aprobada,aprobada,aprobada,0.016,0.002,True
+FU-43,Unitaria,com.metrik.app.gps.GpsPrecisionTest,resumenCalidadSenal,aprobada,aprobada,aprobada,0.0057,0.0015,True
+FU-44,Unitaria,com.metrik.app.gps.GpsPrecisionTest,fijarEsquina,aprobada,aprobada,aprobada,0.007,0.0026,True
+FU-45,Unitaria,com.metrik.app.gps.GpsPrecisionTest,incertidumbreCuadrado,aprobada,aprobada,aprobada,0.001,0.0,True
+FU-46,Unitaria,com.metrik.app.gps.GpsPrecisionTest,poligonoEsquinasFijadas,aprobada,aprobada,aprobada,0.0043,0.0006,True
+FU-47,Unitaria,com.metrik.app.gps.GpsPrecisionTest,jsonDeLecturaGps,aprobada,aprobada,aprobada,0.0033,0.0006,True
+FU-48,Unitaria,com.metrik.app.feature.GpsCornersViewModelTest,esquinasAlToque,aprobada,aprobada,aprobada,0.104,0.0121,True
+FU-49,Unitaria,com.metrik.app.feature.GpsCornersViewModelTest,toqueDoble,aprobada,aprobada,aprobada,0.0207,0.0035,True
+FU-50,Unitaria,com.metrik.app.feature.GpsCornersViewModelTest,sinEsquinas,aprobada,aprobada,aprobada,0.07,0.0046,True
+FU-65,Unitaria,com.metrik.app.gps.GpsQuietoTest,pasosEnRacha,aprobada,aprobada,aprobada,0.001,0.0,True
+FU-66,Unitaria,com.metrik.app.gps.GpsQuietoTest,quietoAPie,aprobada,aprobada,aprobada,0.0107,0.0015,True
+FU-67,Unitaria,com.metrik.app.gps.GpsQuietoTest,quietoSoloGps,aprobada,aprobada,aprobada,0.006,0.0017,True
+FU-70,Unitaria,com.metrik.app.gps.GpsSenalTest,esperaSenalDeExterior,aprobada,aprobada,aprobada,0.0043,0.0006,True
+FU-71,Unitaria,com.metrik.app.gps.GpsSenalTest,recorridoMuyPequeno,aprobada,aprobada,aprobada,0.0063,0.0012,True
+FU-72,Unitaria,com.metrik.app.gps.GpsSenalTest,terrenoCruzado,aprobada,aprobada,aprobada,0.0097,0.0012,True
+FU-73,Unitaria,com.metrik.app.gps.GpsCierreTest,colaNoCruza,aprobada,aprobada,aprobada,0.0047,0.0012,True
+FU-74,Unitaria,com.metrik.app.gps.GpsCierreTest,cierreExacto,aprobada,aprobada,aprobada,0.002,0.0,True
+FU-75,Unitaria,com.metrik.app.gps.GpsTraverseTest,poligonalAjustada,aprobada,aprobada,aprobada,0.004,0.0,True
+FU-76,Unitaria,com.metrik.app.gps.GpsTraverseTest,sinCierreForzado,aprobada,aprobada,aprobada,0.0013,0.0006,True
+FU-77,Unitaria,com.metrik.app.gps.GpsTraverseTest,mediaCircular,aprobada,aprobada,aprobada,0.0017,0.0006,True
+FU-79,Unitaria,com.metrik.app.feature.GpsCornersViewModelTest,soloGps,aprobada,aprobada,aprobada,0.026,0.0026,True
+FU-81,Unitaria,com.metrik.app.gps.GpsInicioTest,inicioSinSaltos,aprobada,aprobada,aprobada,0.0407,0.0049,True
+FU-82,Unitaria,com.metrik.app.gps.GpsInicioTest,brujulaRecienEncendida,aprobada,aprobada,aprobada,0.037,0.0062,True
+FU-83,Unitaria,com.metrik.app.feature.GpsArranqueViewModelTest,brujulaEncendidaDesdeLaPrecision,aprobada,aprobada,aprobada,0.0603,0.0121,True
+FU-84,Unitaria,com.metrik.app.feature.GpsArranqueViewModelTest,lecturaViejaDescartada,aprobada,aprobada,aprobada,0.0167,0.0046,True
+FU-85,Unitaria,com.metrik.app.gps.GpsInicioTest,partidaFija,aprobada,aprobada,aprobada,0.0123,0.005,True
+FU-86,Unitaria,com.metrik.app.feature.GpsCornersViewModelTest,brujulaTorcidaAlEmpezar,aprobada,aprobada,aprobada,0.1187,0.0142,True
+FU-95,Unitaria,com.metrik.app.gps.GpsArranqueGateTest,partidaSinArranque,aprobada,aprobada,aprobada,0.0117,0.0015,True
+FU-96,Unitaria,com.metrik.app.gps.GpsArranqueGateTest,calentamientoYSinSatelites,aprobada,aprobada,aprobada,0.004,0.001,True
+FU-97,Unitaria,com.metrik.app.gps.GpsArranqueGateTest,reboteNoMueveLaPartida,aprobada,aprobada,aprobada,0.002,0.0,True
+FU-98,Unitaria,com.metrik.app.gps.GpsArranqueGateTest,dibujoConGpsAtrasado,aprobada,aprobada,aprobada,0.0223,0.0023,True
+FU-99,Unitaria,com.metrik.app.gps.GpsPuenteTest,puenteNoSeCruza,aprobada,aprobada,aprobada,0.006,0.0017,True
+,Unitaria,com.metrik.app.feature.GpsCornerTapTest,decisionPura,aprobada,aprobada,aprobada,0.001,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_colector_calcula_la_distancia_con_las_coordenadas_y_no_con_accuracy,aprobada,aprobada,aprobada,0.0053,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_colector_clasifica_lecturas_invalidas_repetidas_y_obsoletas,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_colector_sin_lecturas_validas_no_tiene_rmse,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_csv_de_pasos_y_giro_tiene_una_fila_resumen_con_referencia_observado_error_y_unidad,aprobada,aprobada,aprobada,0.03,0.0026,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_csv_no_redondea_los_numeros,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_csv_permite_recalcular_el_rmse_de_gps,aprobada,aprobada,aprobada,0.0047,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_giro_se_mide_en_crudo_sin_ajustar_a_90,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,el_sentido_cambia_el_signo_de_la_referencia,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,error_de_pasos_es_absoluto_y_con_cero_detectados_es_100,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,giro_a_la_derecha_que_cruza_180_no_da_salto,aprobada,aprobada,aprobada,0.0027,0.0012,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,giro_a_la_izquierda_que_cruza_180_conserva_el_sentido,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,giro_de_90_con_estimado_86_da_error_de_4_grados,aprobada,aprobada,aprobada,0.0023,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,giro_estimado_de_86_se_mide_desde_la_marca_de_inicio,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,la_referencia_acepta_signos_menos_unicode_y_espacios,aprobada,aprobada,aprobada,0.0023,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,los_ensayos_se_guardan_y_se_leen_del_archivo_local,aprobada,aprobada,aprobada,0.0623,0.0021,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,los_pasos_de_referencia_son_solo_enteros_positivos,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,referencia_100_con_96_detectados_da_4_por_ciento,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,referencia_de_pasos_cero_no_se_acepta,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,rmse_con_una_lectura_es_su_distancia,aprobada,aprobada,aprobada,0.0023,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,rmse_de_3_y_4_metros_es_3_54,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,rmse_sin_distancias_es_nulo,aprobada,aprobada,aprobada,0.0083,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,un_archivo_dañado_no_rompe_la_lectura,aprobada,aprobada,aprobada,0.017,0.001,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,validacion_de_la_referencia_gps,aprobada,aprobada,aprobada,0.0023,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorMetricsTest,validacion_del_angulo_de_referencia,aprobada,aprobada,aprobada,0.0027,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,exportar_genera_el_csv_y_eliminar_quita_el_ensayo,aprobada,aprobada,aprobada,0.0107,0.0015,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,finalizar_con_cero_pasos_es_un_ensayo_valido_con_error_100,aprobada,aprobada,aprobada,0.0257,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_90_de_referencia_con_86_estimados_da_error_de_4,aprobada,aprobada,aprobada,0.0013,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_a_la_izquierda_usa_referencia_negativa,aprobada,aprobada,aprobada,0.0027,0.0012,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_cancelado_no_guarda_y_sin_sensor_avisa,aprobada,aprobada,aprobada,0.0033,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_que_cruza_180_se_mide_con_el_sentido_correcto,aprobada,aprobada,aprobada,0.002,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_rechaza_angulos_de_referencia_invalidos,aprobada,aprobada,aprobada,0.0007,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,giro_sin_lecturas_nuevas_entre_marcas_no_inventa_un_resultado,aprobada,aprobada,aprobada,0.0007,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,gps_cancelado_no_guarda_y_detiene_la_captura,aprobada,aprobada,aprobada,0.0037,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,gps_con_distancias_de_3_y_4_m_da_rmse_de_3_54_y_se_guarda,aprobada,aprobada,aprobada,0.0023,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,gps_con_referencia_invalida_no_empieza,aprobada,aprobada,aprobada,0.001,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,gps_sin_lecturas_validas_muestra_sin_datos_y_no_guarda,aprobada,aprobada,aprobada,0.0013,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,iniciar_reinicia_el_contador_del_ensayo,aprobada,aprobada,aprobada,0.001,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,pasos_100_de_referencia_con_96_detectados_da_4_por_ciento,aprobada,aprobada,aprobada,0.0033,0.0012,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,pasos_cancelado_no_se_confunde_con_cero_pasos,aprobada,aprobada,aprobada,0.0013,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,pasos_rechaza_referencias_que_no_son_enteros_positivos,aprobada,aprobada,aprobada,0.001,0.0,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,pasos_sin_acelerometro_avisa,aprobada,aprobada,aprobada,0.0007,0.0006,True
+,Unitaria,com.metrik.app.feature.sensorvalidation.SensorValidationViewModelTest,permiso_de_ubicacion_denegado_muestra_el_aviso,aprobada,aprobada,aprobada,0.001,0.0,True
+,Unitaria,com.metrik.app.gps.GpsIdaVueltaTest,finalLimpioEnIdaYVuelta,omitida,omitida,omitida,0.0003,0.0006,True
+,Unitaria,com.metrik.app.gps.GpsRegresionTest,laGuardiaDistingueMejoraDeEmpeoro,aprobada,aprobada,aprobada,0.001,0.0,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p01_login,aprobada,aprobada,aprobada,0.5527,0.2644,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p02_registro,aprobada,aprobada,aprobada,1.1303,0.4612,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p03_proyectos,aprobada,aprobada,aprobada,0.522,0.1412,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p03b_proyectos_vacio,aprobada,aprobada,aprobada,0.5583,0.2596,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p04_detalle_proyecto,aprobada,aprobada,aprobada,0.7517,0.157,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p05_midiendo,aprobada,aprobada,aprobada,0.9013,0.7619,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p06_plano_suavizado,aprobada,aprobada,aprobada,0.7993,0.166,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p07_gps,aprobada,aprobada,aprobada,0.669,0.1811,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p08_plano_y_ml,aprobada,aprobada,aprobada,1.6127,0.5264,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p09_validacion,aprobada,aprobada,aprobada,1.229,0.3959,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p10_ajustes,aprobada,aprobada,aprobada,0.654,0.3767,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p11_dashboard,aprobada,aprobada,aprobada,22.682,12.5609,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p12_calibracion,aprobada,aprobada,aprobada,0.7513,0.1887,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p13_gps_transporte,aprobada,aprobada,aprobada,1.4687,1.7853,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p14_referencia_gps,aprobada,aprobada,aprobada,0.7483,0.2299,True
+,Sin clasificar,com.metrik.app.screenshots.DesignScreenshotsTest,p15_renombrar,aprobada,aprobada,aprobada,1.577,0.7946,True

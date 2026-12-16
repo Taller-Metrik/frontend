@@ -1,0 +1,15 @@
+ID:                 FU-121
+Nombre:             Error de área y perímetro: ambiente en L (cóncavo)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.PoligonosValidacionTest :: ele
+Objetivo:           Medir el error en un polígono cóncavo ortogonal.
+Precondiciones:     Ninguna.
+Datos de entrada:   L de 20 m², 24 m
+Resultado esperado: Se registra el error
+Resultado obtenido: Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio área: antes 0.100% →
+                    después 0.135% · perímetro: antes 39.429% → después 0.085% · suavizado OK 10/10
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:14
+Captura:            FU-121_error_de_area_y_perimetro_ambiente_en_l_concavo.png

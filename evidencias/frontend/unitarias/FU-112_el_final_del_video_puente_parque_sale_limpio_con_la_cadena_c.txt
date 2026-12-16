@@ -1,0 +1,23 @@
+ID:                 FU-112
+Nombre:             El final del video «puente parque» sale limpio con la cadena completa
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08, RF-19
+Archivo:            com.metrik.app.gps.GpsFinalPipelineTest :: finalLimpio
+Objetivo:           Verificar que, con las esquinas de más marcadas al volver por el puente, la
+                    figura final no tiene zigzag, no se cruza, cierra, y el inicio y el cuerpo de la
+                    medición no empeoran.
+Precondiciones:     Ninguna.
+Datos de entrada:   Escenario del video (puente 35 m ida y vuelta + rectángulo con escalón de 4,62
+                    m, M7..M10 de más), 10 semillas
+Resultado esperado: 10/10 simples y cerradas, 0 giros > 120° en el final, error de área medio ≤ al
+                    de antes, cuerpo no peor (+0,5 m)
+Resultado obtenido: antes: giros>120 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], cortos [2, 2, 2, 2, 2, 2, 2, 2,
+                    2, 2], err. área 10.0 %, cuerpo 5.4 m | ahora: simples 10/10, cerradas 10/10,
+                    giros>120 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cortos [0, 0, 0, 0, 0, 1, 0, 1, 1, 0],
+                    err. área 5.7 %, cuerpo 2.3 m, cruza ida 0/10 | semilla 1: simple=true
+                    cerrada=true cierre=5.4 área=930 (err 3.3 %) cuerpo=1.8 m cortos=0 giros>120=0
+                    largo×0.98 sobran=0 sep=4.6 m cruza=false
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:38
+Captura:            FU-112_el_final_del_video_puente_parque_sale_limpio_con_la_cadena_c.png

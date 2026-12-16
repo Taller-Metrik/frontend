@@ -1,0 +1,14 @@
+ID:                 FU-06
+Nombre:             Suavizado de ambientes cóncavos (L y U)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-05
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: suavizadoConcavos
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Trazos simulados de L y U (24 m² cada uno), ruido σ=3 cm
+Resultado esperado: L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); área 24 m² ± 2 %
+Resultado obtenido: L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:17:07
+Captura:            FU-06_suavizado_de_ambientes_concavos_l_y_u.png

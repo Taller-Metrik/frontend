@@ -1,0 +1,16 @@
+ID:                 FU-70
+Nombre:             La medición de precisión espera señal de exterior
+Tipo:               Unitaria (frontend)
+Requisito:          RF-09
+Archivo:            com.metrik.app.gps.GpsSenalTest :: esperaSenalDeExterior
+Objetivo:           Verificar que, bajo techo (precisión peor que 6 m), las lecturas no cuentan para
+                    la medición de precisión ni para el punto de partida, y que la pantalla avisa
+                    que hay que salir al aire libre.
+Precondiciones:     Ninguna.
+Datos de entrada:   5 lecturas con precisión 15 m (interior) y luego 3 con 4 m (exterior)
+Resultado esperado: Con 15 m: 0 lecturas contadas y aviso de señal débil; con 4 m: READY sin aviso
+Resultado obtenido: interior: contadas=0, aviso=15.0; exterior: fase=READY, aviso=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:25:27
+Captura:            FU-70_la_medicion_de_precision_espera_senal_de_exterior.png

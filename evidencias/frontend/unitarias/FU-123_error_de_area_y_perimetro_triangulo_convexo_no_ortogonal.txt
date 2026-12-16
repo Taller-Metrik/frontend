@@ -1,0 +1,16 @@
+ID:                 FU-123
+Nombre:             Error de área y perímetro: triángulo (convexo no ortogonal)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.PoligonosValidacionTest :: triangulo
+Objetivo:           Medir el error en un polígono con ángulos distintos de 90°.
+Precondiciones:     Ninguna.
+Datos de entrada:   Triángulo 3-4-5 m: 6 m², 12 m
+Resultado esperado: Se registra el error
+Resultado obtenido: Triángulo 3-4-5 m (exacto 6.000 m², 12.000 m) · |error| medio área: antes 0.282%
+                    → después 14.233% · perímetro: antes 39.746% → después 4.527% · suavizado OK
+                    10/10
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:26
+Captura:            FU-123_error_de_area_y_perimetro_triangulo_convexo_no_ortogonal.png

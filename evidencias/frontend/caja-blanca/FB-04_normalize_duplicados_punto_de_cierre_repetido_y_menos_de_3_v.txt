@@ -1,0 +1,16 @@
+ID:                 FB-04
+Nombre:             normalize: duplicados, punto de cierre repetido y menos de 3 vértices
+Tipo:               Caja blanca (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.whitebox.CajaBlancaGeometriaTest :: normalize
+Objetivo:           Cubrir las ramas de limpieza de vértices y el error por polígono degenerado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Cuadrado con un vértice repetido y con el primer punto repetido al final; dos
+                    puntos; tres puntos iguales
+Resultado esperado: 4 vértices en los dos primeros; GeometryException en los dos últimos
+Resultado obtenido: repetido→4 vértices, cierre→4 vértices, 2 puntos→GeometryException, 3
+                    iguales→GeometryException
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:12:43
+Captura:            FB-04_normalize_duplicados_punto_de_cierre_repetido_y_menos_de_3_v.png

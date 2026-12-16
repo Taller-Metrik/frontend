@@ -1,0 +1,16 @@
+ID:                 FU-44
+Nombre:             Fijación de una esquina con descarte de saltos
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18
+Archivo:            com.metrik.app.gps.GpsPrecisionTest :: fijarEsquina
+Objetivo:           Verificar el promedio ponderado y el descarte de lecturas a más de 3σ (mismo
+                    algoritmo que el backend).
+Precondiciones:     Ninguna.
+Datos de entrada:   30 lecturas quietas en (10, 20) con σ=1,5 m y 3 saltos de 25 m
+Resultado esperado: Esquina a menos de 0,8 m del punto real, al menos los 3 saltos descartados (≥ 28
+                    lecturas usadas) y σ ≥ 0,5 m
+Resultado obtenido: error=0.52 m, σ=1.52 m, descartadas=4
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:12
+Captura:            FU-44_fijacion_de_una_esquina_con_descarte_de_saltos.png

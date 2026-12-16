@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsRegresionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T05:07:28.827Z" hostname="XINEFDEV" time="0.015">
+  <properties/>
+  <testcase name="resultadosFijados" classname="com.metrik.app.gps.GpsRegresionTest" time="0.014"/>
+  <testcase name="laGuardiaDistingueMejoraDeEmpeoro" classname="com.metrik.app.gps.GpsRegresionTest" time="0.001"/>
+  <system-out><![CDATA[REGRESION "rectangulo" to Base(listOf(p(0.0000, 0.0000), p(30.6345, 0.6914), p(29.1748, 20.5672), p(-1.0803, 19.7885)), 604.7197, true, 1.5104),
+REGRESION "L" to Base(listOf(p(0.0000, 0.0000), p(40.5374, -0.4492), p(40.1385, 15.4394), p(19.8813, 14.7237), p(18.8254, 35.4299), p(-0.5364, 34.4695)), 1011.5271, true, 2.1250),
+REGRESION "U" to Base(listOf(p(0.0000, 0.0000), p(36.6108, -0.0550), p(35.8455, 30.0518), p(25.9669, 30.0178), p(26.0126, 9.6875), p(9.8538, 10.3830), p(10.4037, 29.5612), p(0.5221, 30.1572)), 762.3844, true, 1.5732),
+REGRESION "triangulo" to Base(listOf(p(0.0000, 0.0000), p(40.1413, -0.2911), p(13.9565, 29.7918)), 599.9726, true, 4.1638),
+REGRESION "notch" to Base(listOf(p(0.0000, 0.0000), p(33.5125, 0.9144), p(32.6403, 26.1383), p(16.2323, 25.0491), p(16.3630, 21.0132), p(0.0787, 19.7256)), 745.8848, true, 3.9997),
+REGRESION "puente_FU99_s1" to Base(listOf(p(0.0000, 0.0000), p(0.3172, -4.0091), p(-46.9384, -11.1238), p(-47.4749, -7.5066), p(-9.4365, -1.8009)), 176.3999, true, 5.3723),
+REGRESION "cierre_FU100" to Base(listOf(p(0.0000, 0.0000), p(20.0000, 0.0000), p(20.0000, 12.0000), p(-0.0000, 12.0000)), 240.0000, true, 0.0000),
+REGRESION "sin_gps" to Base(listOf(p(0.0000, 0.0000), p(23.3262, 2.5156), p(21.4378, 16.9080), p(-2.3721, 13.7728)), 337.9189, true, 1.9031),
+[FU-110] El ajuste GPS no empeora las mediciones que ya salen bien
+  Requisito : RF-08, RF-19, RF-20
+  Entrada   : 8 recorridos deterministas por pasos con brújula desviada y GPS simulado con semilla fija: rectángulo, L, U cóncava, triángulo, rectángulo con escalón, puente FU-99 (semilla 1), cierre FU-100 y recorrido sin GPS
+  Esperado  : Cada escenario igual al valor fijado (vértices ±5 cm, área ±0,5 %, cierre ±5 cm, closed igual) o más cerca de la verdad (error de forma y de área no peores, alguno mejor) sin dejar de cerrar ni cruzarse
+  Obtenido  : rectangulo: igual; L: igual; U: igual; triangulo: mejoró; notch: mejoró; puente_FU99_s1: mejoró; cierre_FU100: igual; sin_gps: mejoró
+EVIDENCIA_JSON {"id":"FU-110","nombre":"El ajuste GPS no empeora las mediciones que ya salen bien","requisito":"RF-08, RF-19, RF-20","objetivo":"Guardia de regresión: fijar el resultado actual del ajuste final (vértices, área, cierre) en recorridos representativos para que un arreglo del final de la medición no cambie lo que ya sale bien.","precondiciones":"","entrada":"8 recorridos deterministas por pasos con brújula desviada y GPS simulado con semilla fija: rectángulo, L, U cóncava, triángulo, rectángulo con escalón, puente FU-99 (semilla 1), cierre FU-100 y recorrido sin GPS","esperado":"Cada escenario igual al valor fijado (vértices ±5 cm, área ±0,5 %, cierre ±5 cm, closed igual) o más cerca de la verdad (error de forma y de área no peores, alguno mejor) sin dejar de cerrar ni cruzarse","obtenido":"rectangulo: igual; L: igual; U: igual; triangulo: mejoró; notch: mejoró; puente_FU99_s1: mejoró; cierre_FU100: igual; sin_gps: mejoró","estado":"APROBADO","clase":"com.metrik.app.gps.GpsRegresionTest","metodo":"resultadosFijados"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

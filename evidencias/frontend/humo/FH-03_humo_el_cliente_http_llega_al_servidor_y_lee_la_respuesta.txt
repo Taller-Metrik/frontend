@@ -1,0 +1,14 @@
+ID:                 FH-03
+Nombre:             Humo: el cliente HTTP llega al servidor y lee la respuesta
+Tipo:               Humo (frontend)
+Requisito:          RNF-09
+Archivo:            com.metrik.app.smoke.HumoTest :: clienteHttp
+Objetivo:           Comprobar que la app puede hablar con la API.
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /projects contra un servidor simulado que responde []
+Resultado esperado: Lista vacía, 1 petición recibida
+Resultado obtenido: proyectos=0, peticiones=1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:04
+Captura:            FH-03_humo_el_cliente_http_llega_al_servidor_y_lee_la_respuesta.png

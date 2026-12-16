@@ -1,0 +1,15 @@
+ID:                 FI-06
+Nombre:             Enviar lecturas de wincha
+Tipo:               Integración (frontend)
+Requisito:          RF-13, RF-14
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: enviarWincha
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20
+Resultado esperado: PUT con muros ordenados por índice; reporte deserializado
+Resultado obtenido: body={"walls":[{"wall_index":0,"readings_m":[5.0,5.002]},{"wall_index":1,"readin
+                    gs_m":[4.0,4.001]}],"real_area_m2":20.0} → MAE=0.02, cumple=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:48
+Captura:            FI-06_enviar_lecturas_de_wincha.png

@@ -1,0 +1,16 @@
+ID:                 FU-125
+Nombre:             Error de área y perímetro: hexágono regular (convexo)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.core.geometry.PoligonosValidacionTest :: hexagono
+Objetivo:           Medir el error en un polígono regular de 6 lados.
+Precondiciones:     Ninguna.
+Datos de entrada:   Hexágono de lado 3 m
+Resultado esperado: Se registra el error
+Resultado obtenido: Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) · |error| medio área:
+                    antes 0.063% → después 4.617% · perímetro: antes 38.911% → después 2.083% ·
+                    suavizado OK 10/10
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:20:39
+Captura:            FU-125_error_de_area_y_perimetro_hexagono_regular_convexo.png

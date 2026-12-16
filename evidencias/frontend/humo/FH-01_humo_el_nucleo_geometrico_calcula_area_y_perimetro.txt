@@ -1,0 +1,14 @@
+ID:                 FH-01
+Nombre:             Humo: el núcleo geométrico calcula área y perímetro
+Tipo:               Humo (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.smoke.HumoTest :: geometriaBasica
+Objetivo:           Comprobar que el cálculo básico responde.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 5×4 m
+Resultado esperado: 20 m² y 18 m
+Resultado obtenido: área=20.0 m², perímetro=18.0 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:45
+Captura:            FH-01_humo_el_nucleo_geometrico_calcula_area_y_perimetro.png

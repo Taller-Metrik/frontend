@@ -1,0 +1,16 @@
+ID:                 FI-28
+Nombre:             userMessage() da el mismo texto cada vez que se llama
+Tipo:               Integración (frontend)
+Requisito:          RNF-09
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: userMessageEsRepetible
+Objetivo:           Verificar que mostrar el mensaje de un error no lo cambia si se pide otra vez
+                    (p. ej. al registrarlo y luego mostrarlo).
+Precondiciones:     Ninguna.
+Datos de entrada:   Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre
+                    la misma excepción
+Resultado esperado: Las dos llamadas devuelven 'Altura fuera de rango'
+Resultado obtenido: 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Error del servidor (422)'
+Estado:             FALLIDO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:59
+Captura:            FI-28_usermessage_da_el_mismo_texto_cada_vez_que_se_llama.png

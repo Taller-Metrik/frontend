@@ -1,0 +1,18 @@
+ID:                 FU-115
+Nombre:             La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18, RF-19
+Archivo:            com.metrik.app.gps.GpsCornerCleanupTest :: esquinasConfirmadasSeConservan
+Objetivo:           En el puente del profesor (franja de 1,4 m de ancho) la última esquina queda a
+                    1,4 m de la partida: la regla «en la partida al final» la borraba aunque la
+                    persona la hubiera confirmado tocando dos veces. Una esquina confirmada no se
+                    descarta por ninguna regla.
+Precondiciones:     Ninguna.
+Datos de entrada:   Franja 20 × 1,4 m caminada con esquinas en (20, 0), (20, 1,4) y (0, 1,4);
+                    limpieza sin y con las 3 confirmadas
+Resultado esperado: Con las esquinas confirmadas se conservan las 3
+Resultado obtenido: sin confirmar: [0, 2]; confirmadas: [0, 1, 2]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:56
+Captura:            FU-115_la_limpieza_final_respeta_las_esquinas_confirmadas_lados_de_.png

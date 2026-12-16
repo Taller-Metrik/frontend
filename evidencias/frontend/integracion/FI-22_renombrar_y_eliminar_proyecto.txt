@@ -1,0 +1,16 @@
+ID:                 FI-22
+Nombre:             Renombrar y eliminar proyecto
+Tipo:               Integración (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: renombrarYEliminarProyecto
+Objetivo:           Verificar los métodos HTTP, rutas y cuerpo de renombrar (PATCH) y eliminar
+                    (DELETE, respuesta 204 sin cuerpo).
+Precondiciones:     Ninguna.
+Datos de entrada:   rename(7, '  Pabellón B  ') y delete(7)
+Resultado esperado: PATCH /projects/7 con {"name":"Pabellón B"} y DELETE /projects/7
+Resultado obtenido: PATCH /api/v1/projects/7 {"name":"Pabellón B"} → 'Pabellón B'; DELETE
+                    /api/v1/projects/7
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:15
+Captura:            FI-22_renombrar_y_eliminar_proyecto.png

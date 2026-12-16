@@ -1,0 +1,15 @@
+ID:                 FI-23
+Nombre:             Listar los recorridos de un proyecto en el servidor
+Tipo:               Integración (frontend)
+Requisito:          RF-17
+Archivo:            com.metrik.app.data.ApiAreasIntegrationTest :: listarRecorridosRemotos
+Objetivo:           Verificar que la lista resumen (sin vértices) se deserializa con sus valores por
+                    defecto.
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /projects/3/surveys con dos recorridos sin vértices
+Resultado esperado: 2 recorridos con nombre, área y perímetro; vértices vacíos
+Resultado obtenido: Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:15:22
+Captura:            FI-23_listar_los_recorridos_de_un_proyecto_en_el_servidor.png

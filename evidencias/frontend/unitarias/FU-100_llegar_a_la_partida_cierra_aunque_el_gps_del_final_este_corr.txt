@@ -1,0 +1,17 @@
+ID:                 FU-100
+Nombre:             Llegar a la partida cierra aunque el GPS del final esté corrido
+Tipo:               Unitaria (frontend)
+Requisito:          RF-19
+Archivo:            com.metrik.app.gps.GpsPuenteTest :: cierreConGpsCorrido
+Objetivo:           Verificar que al volver a la partida y tocar Finalizar no sale «No terminaste en
+                    el punto de partida» solo porque el GPS de ese momento está unos metros corrido
+                    del de la partida.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 20 × 12 m por pasos sin error; lecturas quietas del final a 7,2 m de
+                    la partida (±1 m informado)
+Resultado esperado: closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 % de 64 m)
+Resultado obtenido: cerrado=true, cierre de los pasos=0.00 m, área=240 m²
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:17:48
+Captura:            FU-100_llegar_a_la_partida_cierra_aunque_el_gps_del_final_este_corr.png

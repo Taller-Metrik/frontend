@@ -1,0 +1,1452 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+
+> Task :app:testDebugUnitTest
+
+GeometryTest > distancias STANDARD_OUT
+    [FU-03] Distancias Euclidiana y Manhattan
+      Requisito : RF-07
+      Entrada   : A=(0,0), B=(3,4)
+      Esperado  : 5.0 m y 7.0 m
+      Obtenido  : Euclidiana=5.0, Manhattan=7.0
+    EVIDENCIA_JSON {"id":"FU-03","nombre":"Distancias Euclidiana y Manhattan","requisito":"RF-07","objetivo":"","precondiciones":"","entrada":"A=(0,0), B=(3,4)","esperado":"5.0 m y 7.0 m","obtenido":"Euclidiana=5.0, Manhattan=7.0","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"distancias"}
+
+GeometryTest > distancias PASSED
+
+GeometryTest > escalas STANDARD_OUT
+    [FU-09] Escalas y sugerencia para A3
+      Requisito : RF-10
+      Entrada   : 5 m a 1:50 y 1:500; aula 6×5 m; terreno 120×80 m
+      Esperado  : 100 mm y 10 mm; aula 1:25; terreno 1:500
+      Obtenido  : 1:50?100.0 mm, 1:500?10.0 mm, aula 1:25, terreno 1:500
+    EVIDENCIA_JSON {"id":"FU-09","nombre":"Escalas y sugerencia para A3","requisito":"RF-10","objetivo":"","precondiciones":"","entrada":"5 m a 1:50 y 1:500; aula 6×5 m; terreno 120×80 m","esperado":"100 mm y 10 mm; aula 1:25; terreno 1:500","obtenido":"1:50?100.0 mm, 1:500?10.0 mm, aula 1:25, terreno 1:500","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"escalas"}
+
+GeometryTest > escalas PASSED
+
+GeometryTest > areaShoelace STANDARD_OUT
+    [FU-01] Área por Shoelace en la app (rectángulo y L)
+      Requisito : RF-06
+      Entrada   : Rectángulo 5×4 m y ambiente en L de 24 m²
+      Esperado  : 20.0 m² y 24.0 m²
+      Obtenido  : rectángulo=20.0 m², L=24.0 m²
+    EVIDENCIA_JSON {"id":"FU-01","nombre":"Área por Shoelace en la app (rectángulo y L)","requisito":"RF-06","objetivo":"Verificar que el cálculo offline de la app coincide con el del backend.","precondiciones":"","entrada":"Rectángulo 5×4 m y ambiente en L de 24 m²","esperado":"20.0 m² y 24.0 m²","obtenido":"rectángulo=20.0 m², L=24.0 m²","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"areaShoelace"}
+
+GeometryTest > areaShoelace PASSED
+
+GeometryTest > suavizadoRectangulo STANDARD_OUT
+    [FU-05] Suavizado de un recorrido rectangular con ruido
+      Requisito : RF-05
+      Entrada   : Trazo simulado 5×4 m, paso 5 cm, ruido ?=3 cm, rotado 20°
+      Esperado  : 4 vértices, ángulos de 90°, área 20 m² ± 2 %
+      Obtenido  : 4 vértices, área=19.993 m², ángulos=[90, 90, 90, 90]
+    EVIDENCIA_JSON {"id":"FU-05","nombre":"Suavizado de un recorrido rectangular con ruido","requisito":"RF-05","objetivo":"Verificar que el trazo ruidoso de un aula queda como rectángulo con ángulos de 90°.","precondiciones":"","entrada":"Trazo simulado 5×4 m, paso 5 cm, ruido ?=3 cm, rotado 20°","esperado":"4 vértices, ángulos de 90°, área 20 m² ± 2 %","obtenido":"4 vértices, área=19.993 m², ángulos=[90, 90, 90, 90]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"suavizadoRectangulo"}
+
+GeometryTest > suavizadoRectangulo PASSED
+
+GeometryTest > cierreAdaptativo STANDARD_OUT
+    [FU-25] Cierre del recorrido con tolerancia adaptativa
+      Requisito : RF-05
+      Entrada   : Cuadrado 15×15 m terminando a 2 m; rectángulo 5×4 m pasándose 1,5 m; cuadrado con hueco de 6 m
+      Esperado  : Los dos primeros cerrados; el del hueco de 6 m abierto
+      Obtenido  : deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, área=20.0 m²; hueco 6 m: cerrado=false
+    EVIDENCIA_JSON {"id":"FU-25","nombre":"Cierre del recorrido con tolerancia adaptativa","requisito":"RF-05","objetivo":"Verificar que la app reconoce la vuelta al inicio con deriva o pasándose del inicio, igual que el backend.","precondiciones":"","entrada":"Cuadrado 15×15 m terminando a 2 m; rectángulo 5×4 m pasándose 1,5 m; cuadrado con hueco de 6 m","esperado":"Los dos primeros cerrados; el del hueco de 6 m abierto","obtenido":"deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, área=20.0 m²; hueco 6 m: cerrado=false","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"cierreAdaptativo"}
+
+GeometryTest > cierreAdaptativo PASSED
+
+GeometryTest > angulosConcavo STANDARD_OUT
+    [FU-02] Ángulos interiores y vértice cóncavo
+      Requisito : RF-06
+      Entrada   : Ambiente en L antihorario y horario
+      Esperado  : Cinco de 90°, uno de 270°, suma 720°
+      Obtenido  : antihorario=[90, 90, 90, 270, 90, 90], horario=[90, 90, 270, 90, 90, 90]
+    EVIDENCIA_JSON {"id":"FU-02","nombre":"Ángulos interiores y vértice cóncavo","requisito":"RF-06","objetivo":"Verificar la detección del vértice cóncavo en ambos sentidos de recorrido.","precondiciones":"","entrada":"Ambiente en L antihorario y horario","esperado":"Cinco de 90°, uno de 270°, suma 720°","obtenido":"antihorario=[90, 90, 90, 270, 90, 90], horario=[90, 90, 270, 90, 90, 90]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"angulosConcavo"}
+
+GeometryTest > angulosConcavo PASSED
+
+GeometryTest > suavizadoConcavos STANDARD_OUT
+    [FU-06] Suavizado de ambientes cóncavos (L y U)
+      Requisito : RF-05
+      Entrada   : Trazos simulados de L y U (24 m² cada uno), ruido ?=3 cm
+      Esperado  : L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); área 24 m² ± 2 %
+      Obtenido  : L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968
+    EVIDENCIA_JSON {"id":"FU-06","nombre":"Suavizado de ambientes cóncavos (L y U)","requisito":"RF-05","objetivo":"","precondiciones":"","entrada":"Trazos simulados de L y U (24 m² cada uno), ruido ?=3 cm","esperado":"L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); área 24 m² ± 2 %","obtenido":"L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"suavizadoConcavos"}
+
+GeometryTest > suavizadoConcavos PASSED
+
+GeometryTest > ajusteGiro STANDARD_OUT
+    [FU-08] Ajuste de giro del giroscopio a 90°
+      Requisito : RF-02
+      Entrada   : 87°, 93.5°, -88°, 178°, 60° con tolerancia 15°
+      Esperado  : 90°, 90°, -90°, 180°, 60°
+      Obtenido  : [90.0, 90.0, -90.0, 180.0, 60.0]
+    EVIDENCIA_JSON {"id":"FU-08","nombre":"Ajuste de giro del giroscopio a 90°","requisito":"RF-02","objetivo":"","precondiciones":"","entrada":"87°, 93.5°, -88°, 178°, 60° con tolerancia 15°","esperado":"90°, 90°, -90°, 180°, 60°","obtenido":"[90.0, 90.0, -90.0, 180.0, 60.0]","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"ajusteGiro"}
+
+GeometryTest > ajusteGiro PASSED
+
+GeometryTest > inicioAMitadDePared STANDARD_OUT
+    [FU-26] Recorrido que empieza a mitad de una pared
+      Requisito : RF-05
+      Entrada   : Cuadro de 6×4 m recorrido desde la mitad del lado de 6 m
+      Esperado  : Muros 6, 4, 6, 4 y área ? 24 m² (Muro 1 = pared donde se empezó)
+      Obtenido  : muros=[6.00, 4.00, 6.00, 4.00], área=23.99
+    EVIDENCIA_JSON {"id":"FU-26","nombre":"Recorrido que empieza a mitad de una pared","requisito":"RF-05","objetivo":"Verificar que el plano de la app no se deforma si se empieza a caminar a mitad de una pared.","precondiciones":"","entrada":"Cuadro de 6×4 m recorrido desde la mitad del lado de 6 m","esperado":"Muros 6, 4, 6, 4 y área ? 24 m² (Muro 1 = pared donde se empezó)","obtenido":"muros=[6.00, 4.00, 6.00, 4.00], área=23.99","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"inicioAMitadDePared"}
+
+GeometryTest > inicioAMitadDePared PASSED
+
+GeometryTest > recorridoNoCerrado STANDARD_OUT
+    [FU-07] Recorrido que no se cierra
+      Requisito : EX-01
+      Entrada   : Esquinas (0,0),(5,0),(5,4),(0,4),(0,2) — termina a 2 m del inicio
+      Esperado  : closed=false y polígono de 4 vértices con 20 m²
+      Obtenido  : closed=false, vértices=4, área=20.0
+    EVIDENCIA_JSON {"id":"FU-07","nombre":"Recorrido que no se cierra","requisito":"EX-01","objetivo":"","precondiciones":"","entrada":"Esquinas (0,0),(5,0),(5,4),(0,4),(0,2) — termina a 2 m del inicio","esperado":"closed=false y polígono de 4 vértices con 20 m²","obtenido":"closed=false, vértices=4, área=20.0","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"recorridoNoCerrado"}
+
+GeometryTest > recorridoNoCerrado PASSED
+
+GeometryTest > casosInvalidos STANDARD_OUT
+    [FU-04] Polígono autointersectado y menos de 3 vértices
+      Requisito : EX-05, EX-06
+      Entrada   : Moño (0,0),(4,4),(4,0),(0,4) y dos vértices
+      Esperado  : isSimple=false y GeometryException
+      Obtenido  : moño simple=false; Se necesitan al menos 3 vértices distintos para formar un polígono
+    EVIDENCIA_JSON {"id":"FU-04","nombre":"Polígono autointersectado y menos de 3 vértices","requisito":"EX-05, EX-06","objetivo":"","precondiciones":"","entrada":"Moño (0,0),(4,4),(4,0),(0,4) y dos vértices","esperado":"isSimple=false y GeometryException","obtenido":"moño simple=false; Se necesitan al menos 3 vértices distintos para formar un polígono","estado":"APROBADO","clase":"com.metrik.app.core.geometry.GeometryTest","metodo":"casosInvalidos"}
+
+GeometryTest > casosInvalidos PASSED
+
+PoligonosValidacionTest > estrella STANDARD_OUT
+    [FU-126] Error de área y perímetro: estrella de 5 puntas (cóncavo)
+      Requisito : RF-06
+      Entrada   : Estrella regular R=3 m
+      Esperado  : Se registra el error (puede ser grande o el suavizado puede fallar)
+      Obtenido  : Estrella de 5 puntas (R=3 m) (exacto 10.103 m², 21.796 m) · |error| medio área: antes 0.200% ? después 5.330% · perímetro: antes 38.480% ? después 3.104% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-126","nombre":"Error de área y perímetro: estrella de 5 puntas (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en el caso más adverso pedido: estrella de 5 puntas.","precondiciones":"","entrada":"Estrella regular R=3 m","esperado":"Se registra el error (puede ser grande o el suavizado puede fallar)","obtenido":"Estrella de 5 puntas (R=3 m) (exacto 10.103 m², 21.796 m) · |error| medio área: antes 0.200% ? después 5.330% · perímetro: antes 38.480% ? después 3.104% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"estrella"}
+
+PoligonosValidacionTest > estrella PASSED
+
+PoligonosValidacionTest > triangulo STANDARD_OUT
+    [FU-123] Error de área y perímetro: triángulo (convexo no ortogonal)
+      Requisito : RF-06
+      Entrada   : Triángulo 3-4-5 m: 6 m², 12 m
+      Esperado  : Se registra el error
+      Obtenido  : Triángulo 3-4-5 m (exacto 6.000 m², 12.000 m) · |error| medio área: antes 0.282% ? después 14.233% · perímetro: antes 39.746% ? después 4.527% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-123","nombre":"Error de área y perímetro: triángulo (convexo no ortogonal)","requisito":"RF-06","objetivo":"Medir el error en un polígono con ángulos distintos de 90°.","precondiciones":"","entrada":"Triángulo 3-4-5 m: 6 m², 12 m","esperado":"Se registra el error","obtenido":"Triángulo 3-4-5 m (exacto 6.000 m², 12.000 m) · |error| medio área: antes 0.282% ? después 14.233% · perímetro: antes 39.746% ? después 4.527% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"triangulo"}
+
+PoligonosValidacionTest > triangulo PASSED
+
+PoligonosValidacionTest > hexagono STANDARD_OUT
+    [FU-125] Error de área y perímetro: hexágono regular (convexo)
+      Requisito : RF-06
+      Entrada   : Hexágono de lado 3 m
+      Esperado  : Se registra el error
+      Obtenido  : Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) · |error| medio área: antes 0.063% ? después 4.617% · perímetro: antes 38.911% ? después 2.083% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-125","nombre":"Error de área y perímetro: hexágono regular (convexo)","requisito":"RF-06","objetivo":"Medir el error en un polígono regular de 6 lados.","precondiciones":"","entrada":"Hexágono de lado 3 m","esperado":"Se registra el error","obtenido":"Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) · |error| medio área: antes 0.063% ? después 4.617% · perímetro: antes 38.911% ? después 2.083% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"hexagono"}
+
+PoligonosValidacionTest > hexagono PASSED
+
+PoligonosValidacionTest > u STANDARD_OUT
+    [FU-122] Error de área y perímetro: ambiente en U (cóncavo)
+      Requisito : RF-06
+      Entrada   : U de 24 m², 28 m
+      Esperado  : Se registra el error
+      Obtenido  : Ambiente en U (exacto 24.000 m², 28.000 m) · |error| medio área: antes 0.121% ? después 0.131% · perímetro: antes 39.147% ? después 0.107% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-122","nombre":"Error de área y perímetro: ambiente en U (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en un polígono cóncavo ortogonal con dos entrantes.","precondiciones":"","entrada":"U de 24 m², 28 m","esperado":"Se registra el error","obtenido":"Ambiente en U (exacto 24.000 m², 28.000 m) · |error| medio área: antes 0.121% ? después 0.131% · perímetro: antes 39.147% ? después 0.107% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"u"}
+
+PoligonosValidacionTest > u PASSED
+
+PoligonosValidacionTest > ele STANDARD_OUT
+    [FU-121] Error de área y perímetro: ambiente en L (cóncavo)
+      Requisito : RF-06
+      Entrada   : L de 20 m², 24 m
+      Esperado  : Se registra el error
+      Obtenido  : Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio área: antes 0.100% ? después 0.135% · perímetro: antes 39.429% ? después 0.085% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-121","nombre":"Error de área y perímetro: ambiente en L (cóncavo)","requisito":"RF-06","objetivo":"Medir el error en un polígono cóncavo ortogonal.","precondiciones":"","entrada":"L de 20 m², 24 m","esperado":"Se registra el error","obtenido":"Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio área: antes 0.100% ? después 0.135% · perímetro: antes 39.429% ? después 0.085% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"ele"}
+
+PoligonosValidacionTest > ele PASSED
+
+PoligonosValidacionTest > rectangulo STANDARD_OUT
+    [FU-120] Error de área y perímetro: rectángulo (antes y después de suavizar)
+      Requisito : RF-06
+      Entrada   : Rectángulo 5×4 m
+      Esperado  : Se registra el error; la geometría exacta coincide con la fórmula
+      Obtenido  : Rectángulo 5×4 (exacto 20.000 m², 18.000 m) · |error| medio área: antes 0.115% ? después 0.077% · perímetro: antes 38.943% ? después 0.039% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-120","nombre":"Error de área y perímetro: rectángulo (antes y después de suavizar)","requisito":"RF-06","objetivo":"Medir el error contra el valor exacto antes y después del suavizado.","precondiciones":"","entrada":"Rectángulo 5×4 m","esperado":"Se registra el error; la geometría exacta coincide con la fórmula","obtenido":"Rectángulo 5×4 (exacto 20.000 m², 18.000 m) · |error| medio área: antes 0.115% ? después 0.077% · perímetro: antes 38.943% ? después 0.039% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"rectangulo"}
+
+PoligonosValidacionTest > rectangulo PASSED
+
+PoligonosValidacionTest > trapecio STANDARD_OUT
+    [FU-124] Error de área y perímetro: trapecio (convexo)
+      Requisito : RF-06
+      Entrada   : Trapecio: 15 m²
+      Esperado  : Se registra el error
+      Obtenido  : Trapecio (exacto 15.000 m², 16.325 m) · |error| medio área: antes 0.127% ? después 6.027% · perímetro: antes 39.188% ? después 2.859% · suavizado OK 10/10
+    EVIDENCIA_JSON {"id":"FU-124","nombre":"Error de área y perímetro: trapecio (convexo)","requisito":"RF-06","objetivo":"Medir el error en un polígono convexo con lados oblicuos.","precondiciones":"","entrada":"Trapecio: 15 m²","esperado":"Se registra el error","obtenido":"Trapecio (exacto 15.000 m², 16.325 m) · |error| medio área: antes 0.127% ? después 6.027% · perímetro: antes 39.188% ? después 2.859% · suavizado OK 10/10","estado":"APROBADO","clase":"com.metrik.app.core.geometry.PoligonosValidacionTest","metodo":"trapecio"}
+
+PoligonosValidacionTest > trapecio PASSED
+
+ApiAreasIntegrationTest > userMessageEsRepetible STANDARD_OUT
+    [FI-28] userMessage() da el mismo texto cada vez que se llama
+      Requisito : RNF-09
+      Entrada   : Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre la misma excepción
+      Esperado  : Las dos llamadas devuelven 'Altura fuera de rango'
+      Obtenido  : 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Error del servidor (422)'
+    EVIDENCIA_JSON {"id":"FI-28","nombre":"userMessage() da el mismo texto cada vez que se llama","requisito":"RNF-09","objetivo":"Verificar que mostrar el mensaje de un error no lo cambia si se pide otra vez (p. ej. al registrarlo y luego mostrarlo).","precondiciones":"","entrada":"Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre la misma excepción","esperado":"Las dos llamadas devuelven 'Altura fuera de rango'","obtenido":"1.ª llamada='Altura fuera de rango'; 2.ª llamada='Error del servidor (422)'","estado":"FALLIDO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"userMessageEsRepetible"}
+
+ApiAreasIntegrationTest > userMessageEsRepetible FAILED
+    org.junit.ComparisonFailure at ApiAreasIntegrationTest.kt:194
+
+ApiAreasIntegrationTest > renombrarYEliminarProyecto STANDARD_OUT
+    [FI-22] Renombrar y eliminar proyecto
+      Requisito : RF-16
+      Entrada   : rename(7, '  Pabellón B  ') y delete(7)
+      Esperado  : PATCH /projects/7 con {"name":"Pabellón B"} y DELETE /projects/7
+      Obtenido  : PATCH /api/v1/projects/7 {"name":"Pabellón B"} ? 'Pabellón B'; DELETE /api/v1/projects/7
+    EVIDENCIA_JSON {"id":"FI-22","nombre":"Renombrar y eliminar proyecto","requisito":"RF-16","objetivo":"Verificar los métodos HTTP, rutas y cuerpo de renombrar (PATCH) y eliminar (DELETE, respuesta 204 sin cuerpo).","precondiciones":"","entrada":"rename(7, '  Pabellón B  ') y delete(7)","esperado":"PATCH /projects/7 con {\"name\":\"Pabellón B\"} y DELETE /projects/7","obtenido":"PATCH /api/v1/projects/7 {\"name\":\"Pabellón B\"} ? 'Pabellón B'; DELETE /api/v1/projects/7","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"renombrarYEliminarProyecto"}
+
+ApiAreasIntegrationTest > renombrarYEliminarProyecto PASSED
+
+ApiAreasIntegrationTest > validacionSinMedidas STANDARD_OUT
+    [FI-25] Reporte de validación: 409 significa «aún sin medidas»
+      Requisito : RF-13
+      Entrada   : GET /surveys/55/validation ? 409, luego ? 500
+      Esperado  : primer get() = null; segundo lanza HttpException 500
+      Obtenido  : 409 ? null; 500 ? HttpException: 'fallo interno'
+    EVIDENCIA_JSON {"id":"FI-25","nombre":"Reporte de validación: 409 significa «aún sin medidas»","requisito":"RF-13","objetivo":"Verificar que un 409 del servidor se interpreta como 'sin reporte' y que otro error HTTP sí se propaga.","precondiciones":"","entrada":"GET /surveys/55/validation ? 409, luego ? 500","esperado":"primer get() = null; segundo lanza HttpException 500","obtenido":"409 ? null; 500 ? HttpException: 'fallo interno'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"validacionSinMedidas"}
+
+ApiAreasIntegrationTest > validacionSinMedidas PASSED
+
+ApiAreasIntegrationTest > mensajesDeError STANDARD_OUT
+    [FI-27] Mensajes de error: sin conexión, 404, 500 y 401 sin detalle
+      Requisito : RNF-09
+      Entrada   : Servidor apagado; 404; 500 sin detail; 401 sin detail
+      Esperado  : 'Sin conexión…', 'No encontrado', 'Error del servidor (500)', 'Sesión no válida…'
+      Obtenido  : 404 ? 'No encontrado' | 500 ? 'Error del servidor (500)' | 401 ? 'Sesión no válida: vuelve a iniciar sesión' | sin red ? 'Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'
+    EVIDENCIA_JSON {"id":"FI-27","nombre":"Mensajes de error: sin conexión, 404, 500 y 401 sin detalle","requisito":"RNF-09","objetivo":"Verificar los textos que ve el usuario ante cada tipo de fallo de red o de servidor.","precondiciones":"","entrada":"Servidor apagado; 404; 500 sin detail; 401 sin detail","esperado":"'Sin conexión…', 'No encontrado', 'Error del servidor (500)', 'Sesión no válida…'","obtenido":"404 ? 'No encontrado' | 500 ? 'Error del servidor (500)' | 401 ? 'Sesión no válida: vuelve a iniciar sesión' | sin red ? 'Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"mensajesDeError"}
+
+ApiAreasIntegrationTest > mensajesDeError PASSED
+
+ApiAreasIntegrationTest > listarRecorridosRemotos STANDARD_OUT
+    [FI-23] Listar los recorridos de un proyecto en el servidor
+      Requisito : RF-17
+      Entrada   : GET /projects/3/surveys con dos recorridos sin vértices
+      Esperado  : 2 recorridos con nombre, área y perímetro; vértices vacíos
+      Obtenido  : Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0
+    EVIDENCIA_JSON {"id":"FI-23","nombre":"Listar los recorridos de un proyecto en el servidor","requisito":"RF-17","objetivo":"Verificar que la lista resumen (sin vértices) se deserializa con sus valores por defecto.","precondiciones":"","entrada":"GET /projects/3/surveys con dos recorridos sin vértices","esperado":"2 recorridos con nombre, área y perímetro; vértices vacíos","obtenido":"Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"listarRecorridosRemotos"}
+
+ApiAreasIntegrationTest > listarRecorridosRemotos PASSED
+
+ApiAreasIntegrationTest > calibracion STANDARD_OUT
+    [FI-26] Calibración: se envía el tipo y los parámetros
+      Requisito : RF-05
+      Entrada   : save('step_length', {longitud_paso_m: 0.72})
+      Esperado  : POST /calibrations con kind 'step_length' y params con longitud_paso_m 0.72
+      Obtenido  : POST /api/v1/calibrations {"kind":"step_length","params":{"longitud_paso_m":0.72}}
+    EVIDENCIA_JSON {"id":"FI-26","nombre":"Calibración: se envía el tipo y los parámetros","requisito":"RF-05","objetivo":"Verificar el cuerpo de POST /calibrations.","precondiciones":"","entrada":"save('step_length', {longitud_paso_m: 0.72})","esperado":"POST /calibrations con kind 'step_length' y params con longitud_paso_m 0.72","obtenido":"POST /api/v1/calibrations {\"kind\":\"step_length\",\"params\":{\"longitud_paso_m\":0.72}}","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"calibracion"}
+
+ApiAreasIntegrationTest > calibracion PASSED
+
+ApiAreasIntegrationTest > referenciaGps STANDARD_OUT
+    [FI-24] Terreno GPS: referencia externa omite los campos nulos
+      Requisito : RF-14
+      Entrada   : submitGpsReference(55, 'catastro', área real 410.0, perímetro real null)
+      Esperado  : PUT /surveys/55/gps-reference con reference_type y real_area_m2 (sin real_perimeter_m); error de área leído
+      Obtenido  : PUT /api/v1/surveys/55/gps-reference {"reference_type":"catastro","real_area_m2":410.0} ? error de área 2.0%, cumple=true
+    EVIDENCIA_JSON {"id":"FI-24","nombre":"Terreno GPS: referencia externa omite los campos nulos","requisito":"RF-14","objetivo":"Verificar que la referencia GPS envía solo los datos reales indicados y deserializa el error medido.","precondiciones":"","entrada":"submitGpsReference(55, 'catastro', área real 410.0, perímetro real null)","esperado":"PUT /surveys/55/gps-reference con reference_type y real_area_m2 (sin real_perimeter_m); error de área leído","obtenido":"PUT /api/v1/surveys/55/gps-reference {\"reference_type\":\"catastro\",\"real_area_m2\":410.0} ? error de área 2.0%, cumple=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"referenciaGps"}
+
+ApiAreasIntegrationTest > referenciaGps PASSED
+
+ApiAreasIntegrationTest > registroNormalizaYAbreSesion STANDARD_OUT
+    [FI-21] Registro: normaliza correo y nombre, y abre sesión
+      Requisito : RF-16
+      Entrada   : register(' ANA@MetriK.pe ', '  Ana Pérez ', clave) con respuestas simuladas de /auth/register, /auth/login y /auth/me
+      Esperado  : POST /auth/register con email 'ana@metrik.pe' y full_name 'Ana Pérez'; después login y /me; sesión con token
+      Obtenido  : rutas=[/api/v1/auth/register, /api/v1/auth/login, /api/v1/auth/me], body={"email":"ana@metrik.pe","full_name":"Ana Pérez","password":"clave-segura-123"}, token='tok9'
+    EVIDENCIA_JSON {"id":"FI-21","nombre":"Registro: normaliza correo y nombre, y abre sesión","requisito":"RF-16","objetivo":"Verificar que el registro envía el correo en minúsculas y sin espacios, el nombre recortado, y luego inicia sesión.","precondiciones":"","entrada":"register(' ANA@MetriK.pe ', '  Ana Pérez ', clave) con respuestas simuladas de /auth/register, /auth/login y /auth/me","esperado":"POST /auth/register con email 'ana@metrik.pe' y full_name 'Ana Pérez'; después login y /me; sesión con token","obtenido":"rutas=[/api/v1/auth/register, /api/v1/auth/login, /api/v1/auth/me], body={\"email\":\"ana@metrik.pe\",\"full_name\":\"Ana Pérez\",\"password\":\"clave-segura-123\"}, token='tok9'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"registroNormalizaYAbreSesion"}
+
+ApiAreasIntegrationTest > registroNormalizaYAbreSesion PASSED
+
+ApiIntegrationTest > dxfYMl STANDARD_OUT
+    [FI-05] Descarga del DXF y análisis ML
+      Requisito : RF-12, RF-15
+      Entrada   : GET /surveys/55/export/dxf?scale=100 y GET /surveys/55/ml simulados
+      Esperado  : Bytes del DXF recibidos completos; probabilidad y muros corregidos deserializados
+      Obtenido  : /api/v1/surveys/55/export/dxf?scale=100 ? 34 bytes; P=0.93, muro 1 4.94?5.0
+    EVIDENCIA_JSON {"id":"FI-05","nombre":"Descarga del DXF y análisis ML","requisito":"RF-12, RF-15","objetivo":"","precondiciones":"","entrada":"GET /surveys/55/export/dxf?scale=100 y GET /surveys/55/ml simulados","esperado":"Bytes del DXF recibidos completos; probabilidad y muros corregidos deserializados","obtenido":"/api/v1/surveys/55/export/dxf?scale=100 ? 34 bytes; P=0.93, muro 1 4.94?5.0","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"dxfYMl"}
+
+ApiIntegrationTest > dxfYMl PASSED
+
+ApiIntegrationTest > proyectos STANDARD_OUT
+    [FI-03] Crear y listar proyectos
+      Requisito : RF-16
+      Entrada   : POST /projects (descripción en blanco) y GET /projects simulados
+      Esperado  : JSON {"name":"Pabellón A"} (nombre recortado, descripción vacía omitida) y lista deserializada
+      Obtenido  : body={"name":"Pabellón A"}, creado=#7, lista=[Pabellón A]
+    EVIDENCIA_JSON {"id":"FI-03","nombre":"Crear y listar proyectos","requisito":"RF-16","objetivo":"","precondiciones":"","entrada":"POST /projects (descripción en blanco) y GET /projects simulados","esperado":"JSON {\"name\":\"Pabellón A\"} (nombre recortado, descripción vacía omitida) y lista deserializada","obtenido":"body={\"name\":\"Pabellón A\"}, creado=#7, lista=[Pabellón A]","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"proyectos"}
+
+ApiIntegrationTest > proyectos PASSED
+
+ApiIntegrationTest > sincronizarRecorrido STANDARD_OUT
+    [FI-04] Sincronizar recorrido medido sin conexión
+      Requisito : RF-17
+      Entrada   : Recorrido local (3 puntos, ARCore 20 s) y respuesta 201 con id 55
+      Esperado  : POST con points/capture, remoteId=55 y 0 pendientes en la BD local
+      Obtenido  : POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, body con points y capture=true
+    EVIDENCIA_JSON {"id":"FI-04","nombre":"Sincronizar recorrido medido sin conexión","requisito":"RF-17","objetivo":"Verificar que el recorrido guardado localmente se envía con su trazo y metadatos de captura, y se marca sincronizado.","precondiciones":"","entrada":"Recorrido local (3 puntos, ARCore 20 s) y respuesta 201 con id 55","esperado":"POST con points/capture, remoteId=55 y 0 pendientes en la BD local","obtenido":"POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, body con points y capture=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"sincronizarRecorrido"}
+
+ApiIntegrationTest > sincronizarRecorrido PASSED
+
+ApiIntegrationTest > enviarWincha STANDARD_OUT
+    [FI-06] Enviar lecturas de wincha
+      Requisito : RF-13, RF-14
+      Entrada   : Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20
+      Esperado  : PUT con muros ordenados por índice; reporte deserializado
+      Obtenido  : body={"walls":[{"wall_index":0,"readings_m":[5.0,5.002]},{"wall_index":1,"readings_m":[4.0,4.001]}],"real_area_m2":20.0} ? MAE=0.02, cumple=true
+    EVIDENCIA_JSON {"id":"FI-06","nombre":"Enviar lecturas de wincha","requisito":"RF-13, RF-14","objetivo":"","precondiciones":"","entrada":"Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20","esperado":"PUT con muros ordenados por índice; reporte deserializado","obtenido":"body={\"walls\":[{\"wall_index\":0,\"readings_m\":[5.0,5.002]},{\"wall_index\":1,\"readings_m\":[4.0,4.001]}],\"real_area_m2\":20.0} ? MAE=0.02, cumple=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"enviarWincha"}
+
+ApiIntegrationTest > enviarWincha PASSED
+
+ApiIntegrationTest > descargaDetalleDeMedicion STANDARD_OUT
+    [FI-10] Abrir una medición del servidor con sus vértices
+      Requisito : RF-17
+      Entrada   : GET /surveys/18 con 5 vértices; copia local previa sin vértices
+      Esperado  : La copia local queda con 5 vértices y el mismo id local
+      Obtenido  : petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1
+    EVIDENCIA_JSON {"id":"FI-10","nombre":"Abrir una medición del servidor con sus vértices","requisito":"RF-17","objetivo":"Verificar que al abrir una medición guardada en el servidor se descarga el detalle completo (la lista es un resumen sin vértices) y que una copia vacía se repara.","precondiciones":"","entrada":"GET /surveys/18 con 5 vértices; copia local previa sin vértices","esperado":"La copia local queda con 5 vértices y el mismo id local","obtenido":"petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"descargaDetalleDeMedicion"}
+
+ApiIntegrationTest > descargaDetalleDeMedicion PASSED
+
+ApiIntegrationTest > erroresLegibles STANDARD_OUT
+    [FI-02] Mensaje de error del backend
+      Requisito : RF-16
+      Entrada   : 401 con detail 'Correo o contraseña incorrectos' y 422 con lista de errores
+      Esperado  : Mensajes legibles
+      Obtenido  : 401 ? 'Correo o contraseña incorrectos' | 422 ? 'El modo interior requiere el trazo'
+    EVIDENCIA_JSON {"id":"FI-02","nombre":"Mensaje de error del backend","requisito":"RF-16","objetivo":"Verificar que los errores HTTP de FastAPI se muestran en español al usuario.","precondiciones":"","entrada":"401 con detail 'Correo o contraseña incorrectos' y 422 con lista de errores","esperado":"Mensajes legibles","obtenido":"401 ? 'Correo o contraseña incorrectos' | 422 ? 'El modo interior requiere el trazo'","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"erroresLegibles"}
+
+ApiIntegrationTest > erroresLegibles PASSED
+
+ApiIntegrationTest > loginGuardaTokenYLoUsa STANDARD_OUT
+    [FI-01] Login: formulario, token guardado y cabecera Authorization
+      Requisito : RF-16
+      Entrada   : Respuestas simuladas de /auth/login y /auth/me
+      Esperado  : Body username=ana%40metrik.pe…, token guardado, /me con 'Bearer tok123'
+      Obtenido  : login=POST /api/v1/auth/login body='username=ana%40metrik.pe&password=clave-segura-123', /me Authorization='Bearer tok123', usuario='Ana'
+    EVIDENCIA_JSON {"id":"FI-01","nombre":"Login: formulario, token guardado y cabecera Authorization","requisito":"RF-16","objetivo":"Verificar que el login envía form-urlencoded, guarda el token y lo usa en la siguiente petición.","precondiciones":"","entrada":"Respuestas simuladas de /auth/login y /auth/me","esperado":"Body username=ana%40metrik.pe…, token guardado, /me con 'Bearer tok123'","obtenido":"login=POST /api/v1/auth/login body='username=ana%40metrik.pe&password=clave-segura-123', /me Authorization='Bearer tok123', usuario='Ana'","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"loginGuardaTokenYLoUsa"}
+
+ApiIntegrationTest > loginGuardaTokenYLoUsa PASSED
+
+ApiIntegrationTest > cambioDeUrl STANDARD_OUT
+    [FI-07] Cambio de URL del servidor en caliente
+      Requisito : RNF-09
+      Entrada   : Dos servidores simulados; cambiar la URL entre llamadas
+      Esperado  : Cada llamada llega al servidor configurado en ese momento
+      Obtenido  : servidor 1: 1 petición(es), servidor 2: 1 petición(es)
+    EVIDENCIA_JSON {"id":"FI-07","nombre":"Cambio de URL del servidor en caliente","requisito":"RNF-09","objetivo":"Verificar que al cambiar la URL en Ajustes las siguientes llamadas van al nuevo servidor sin reiniciar.","precondiciones":"","entrada":"Dos servidores simulados; cambiar la URL entre llamadas","esperado":"Cada llamada llega al servidor configurado en ese momento","obtenido":"servidor 1: 1 petición(es), servidor 2: 1 petición(es)","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"cambioDeUrl"}
+
+ApiIntegrationTest > cambioDeUrl PASSED
+
+CalibrationAndTransportTest > largoDePaso STANDARD_OUT
+    [FU-24] Calibración del largo de paso
+      Requisito : Calibración
+      Entrada   : 10,2 m caminados con 15 pasos detectados
+      Esperado  : 0,68 m guardado en la sesión y enviado como step_length
+      Obtenido  : pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]
+    EVIDENCIA_JSON {"id":"FU-24","nombre":"Calibración del largo de paso","requisito":"Calibración","objetivo":"Verificar que el largo de paso se calcula con la distancia real y se guarda en el celular y en el servidor.","precondiciones":"","entrada":"10,2 m caminados con 15 pasos detectados","esperado":"0,68 m guardado en la sesión y enviado como step_length","obtenido":"pasos=15, largo=0.680 m, sesión=0.6799999999999999, enviado=[step_length]","estado":"APROBADO","clase":"com.metrik.app.feature.CalibrationAndTransportTest","metodo":"largoDePaso"}
+
+CalibrationAndTransportTest > largoDePaso PASSED
+
+CalibrationAndTransportTest > filtroTransporte STANDARD_OUT
+    [FU-23] Filtro GPS según el transporte
+      Requisito : RF-08
+      Entrada   : Salto de 50 m en 1 s; lectura con precisión de 14 m
+      Esperado  : Caminata rechaza ambos; carro acepta el salto y la precisión de 14 m
+      Obtenido  : caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true
+    EVIDENCIA_JSON {"id":"FU-23","nombre":"Filtro GPS según el transporte","requisito":"RF-08","objetivo":"Verificar que cada transporte descarta lecturas imposibles o imprecisas para su velocidad.","precondiciones":"","entrada":"Salto de 50 m en 1 s; lectura con precisión de 14 m","esperado":"Caminata rechaza ambos; carro acepta el salto y la precisión de 14 m","obtenido":"caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true","estado":"APROBADO","clase":"com.metrik.app.feature.CalibrationAndTransportTest","metodo":"filtroTransporte"}
+
+CalibrationAndTransportTest > filtroTransporte PASSED
+
+GpsArranqueViewModelTest > brujulaEncendidaDesdeLaPrecision STANDARD_OUT
+    [FU-83] Brújula encendida desde la medición de precisión
+      Requisito : RF-07
+      Entrada   : Medición a pie: medir precisión con 3 lecturas y empezar a grabar
+      Esperado  : Durante la precisión: 1 suscriptor a la brújula; al grabar: sigue 1 (no se reinicia)
+      Obtenido  : brújula al medir precisión=1, al grabar=1
+    EVIDENCIA_JSON {"id":"FU-83","nombre":"Brújula encendida desde la medición de precisión","requisito":"RF-07","objetivo":"Verificar que la brújula se enciende al medir la precisión (se asienta mientras la persona está quieta) y que no se apaga y vuelve a encender al empezar a grabar (arranque sin asentar).","precondiciones":"","entrada":"Medición a pie: medir precisión con 3 lecturas y empezar a grabar","esperado":"Durante la precisión: 1 suscriptor a la brújula; al grabar: sigue 1 (no se reinicia)","obtenido":"brújula al medir precisión=1, al grabar=1","estado":"APROBADO","clase":"com.metrik.app.feature.GpsArranqueViewModelTest","metodo":"brujulaEncendidaDesdeLaPrecision"}
+
+GpsArranqueViewModelTest > brujulaEncendidaDesdeLaPrecision PASSED
+
+GpsArranqueViewModelTest > lecturaViejaDescartada STANDARD_OUT
+    [FU-84] Una lectura GPS vieja al empezar no entra al recorrido
+      Requisito : RF-08
+      Entrada   : En bicicleta (solo GPS): precisión con lecturas en t = 0..2 s; al grabar llega una lectura de t = 1,5 s a 40 m y luego una nueva de t = 3 s a 8 m
+      Esperado  : La lectura vieja se descarta (descartadas = 1) y el recorrido queda con la partida y la lectura nueva
+      Obtenido  : lecturas en el recorrido=2, descartadas=1, último punto=Point(x=7.999999999874721, y=0.0)
+    EVIDENCIA_JSON {"id":"FU-84","nombre":"Una lectura GPS vieja al empezar no entra al recorrido","requisito":"RF-08","objetivo":"Verificar que una lectura con hora anterior a la partida (ubicación guardada o atrasada) se descarta y no mueve el comienzo del recorrido.","precondiciones":"","entrada":"En bicicleta (solo GPS): precisión con lecturas en t = 0..2 s; al grabar llega una lectura de t = 1,5 s a 40 m y luego una nueva de t = 3 s a 8 m","esperado":"La lectura vieja se descarta (descartadas = 1) y el recorrido queda con la partida y la lectura nueva","obtenido":"lecturas en el recorrido=2, descartadas=1, último punto=Point(x=7.999999999874721, y=0.0)","estado":"APROBADO","clase":"com.metrik.app.feature.GpsArranqueViewModelTest","metodo":"lecturaViejaDescartada"}
+
+GpsArranqueViewModelTest > lecturaViejaDescartada PASSED
+
+GpsCornerTapTest > deshacerUltimaEsquina STANDARD_OUT
+    [FU-114] Deshacer la última esquina
+      Requisito : RF-18
+      Entrada   : Esquina 1 en (20, 0), esquina 2 por error en (20, 10), Deshacer, y «Esquina» otra vez
+      Esperado  : Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguiente vuelve a marcar la esquina 2
+      Obtenido  : antes 2; tras deshacer 1 (1 puntos); de nuevo 2
+    EVIDENCIA_JSON {"id":"FU-114","nombre":"Deshacer la última esquina","requisito":"RF-18","objetivo":"Una esquina marcada por error se quita con «Deshacer» sin empezar de nuevo (antes no había forma).","precondiciones":"","entrada":"Esquina 1 en (20, 0), esquina 2 por error en (20, 10), Deshacer, y «Esquina» otra vez","esperado":"Tras deshacer: 1 esquina y 1 punto dibujado; el toque siguiente vuelve a marcar la esquina 2","obtenido":"antes 2; tras deshacer 1 (1 puntos); de nuevo 2","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"deshacerUltimaEsquina"}
+
+GpsCornerTapTest > deshacerUltimaEsquina PASSED
+
+GpsCornerTapTest > finalEnLaPartida STANDARD_OUT
+    [FU-111] Al volver a la partida, «Esquina» pide Finalizar y un doble toque no suma esquinas
+      Requisito : RF-18, RF-19
+      Entrada   : Rectángulo 40 × 25 m a pie: esquina 1, toque a 1,4 m de ella, esquinas 2 y 3, vuelta a la partida y «Esquina» dos veces allí (la segunda en el mismo lugar)
+      Esperado  : Toque a 1,4 m: sin sumar, aviso «Lado corto»; en la partida: 3 esquinas y aviso «Estás en la partida: toca Finalizar»; el segundo toque en el mismo lugar sí marca (4)
+      Obtenido  : tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); en la partida: 3 esquinas («Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 4
+    EVIDENCIA_JSON {"id":"FU-111","nombre":"Al volver a la partida, «Esquina» pide Finalizar y un doble toque no suma esquinas","requisito":"RF-18, RF-19","objetivo":"Prevenir el final en zigzag del video del puente (esquinas 8, 9 y 10 a pocos metros entre sí y de la partida): tocar «Esquina» ya en la partida no marca una esquina sino que pide Finalizar, y un toque a menos de 2 m de la última esquina no suma sin confirmar (aviso «Lado corto»). Tocar de nuevo en el mismo lugar confirma una esquina real.","precondiciones":"","entrada":"Rectángulo 40 × 25 m a pie: esquina 1, toque a 1,4 m de ella, esquinas 2 y 3, vuelta a la partida y «Esquina» dos veces allí (la segunda en el mismo lugar)","esperado":"Toque a 1,4 m: sin sumar, aviso «Lado corto»; en la partida: 3 esquinas y aviso «Estás en la partida: toca Finalizar»; el segundo toque en el mismo lugar sí marca (4)","obtenido":"tras doble toque: 1 esquinas («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); en la partida: 3 esquinas («Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 4","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"finalEnLaPartida"}
+
+GpsCornerTapTest > finalEnLaPartida PASSED
+
+GpsCornerTapTest > decisionPura PASSED
+
+GpsCornerTapTest > ladosCortosDelPuente STANDARD_OUT
+    [FU-113] Puente angosto: los lados de menos de 2 m se marcan y llegan al plano
+      Requisito : RF-18, RF-19
+      Entrada   : Franja de 20 × 1,4 m a pie, deteniéndose 4 s en cada esquina: esquina 1, 2 pasos (1,4 m) y dos toques, 20 m y dos toques junto a la partida (a 1,4 m), vuelta a la partida y Finalizar
+      Esperado  : Primer toque del lado corto: aviso «Lado corto», sin sumar; el segundo suma. 3 esquinas y plano de 4 vértices con dos lados cortos de 1,4 m ± 0,5 m
+      Obtenido  : primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 2; esquinas: 3; plano: 4 vértices, lados [19.68, 1.41, 19.68, 1.41]
+    EVIDENCIA_JSON {"id":"FU-113","nombre":"Puente angosto: los lados de menos de 2 m se marcan y llegan al plano","requisito":"RF-18, RF-19","objetivo":"El puente del profesor tiene lados de menos de 2 m: antes el toque se descartaba («Esquina ignorada: estás a menos de 2 m») o se perdía sin aviso porque los 2 primeros pasos tras detenerse en la esquina quedaban retenidos. Ahora tocar «Esquina» aplica esos pasos, pide confirmar el lado corto y la esquina confirmada no la borra la limpieza del final.","precondiciones":"","entrada":"Franja de 20 × 1,4 m a pie, deteniéndose 4 s en cada esquina: esquina 1, 2 pasos (1,4 m) y dos toques, 20 m y dos toques junto a la partida (a 1,4 m), vuelta a la partida y Finalizar","esperado":"Primer toque del lado corto: aviso «Lado corto», sin sumar; el segundo suma. 3 esquinas y plano de 4 vértices con dos lados cortos de 1,4 m ± 0,5 m","obtenido":"primer toque: 1 («Lado corto: estás a 1.4 m de la esquina 1. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.»); confirmado: 2; esquinas: 3; plano: 4 vértices, lados [19.68, 1.41, 19.68, 1.41]","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornerTapTest","metodo":"ladosCortosDelPuente"}
+
+GpsCornerTapTest > ladosCortosDelPuente PASSED
+
+GpsCornersViewModelTest > soloGps STANDARD_OUT
+    [FU-79] Esquinas al toque solo con GPS (bici, moto, carro)
+      Requisito : RF-18 / RF-19
+      Entrada   : Rectángulo 100×60 m con lecturas GPS en movimiento (? 3 m) cada 2,5 m; esquinas al toque con 5 s quieto; vuelta a la partida
+      Esperado  : 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %
+      Obtenido  : esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null
+    EVIDENCIA_JSON {"id":"FU-79","nombre":"Esquinas al toque solo con GPS (bici, moto, carro)","requisito":"RF-18 / RF-19","objetivo":"Verificar que sin pasos (solo GPS) las esquinas al toque también anclan el polígono y cierran en la partida.","precondiciones":"","entrada":"Rectángulo 100×60 m con lecturas GPS en movimiento (? 3 m) cada 2,5 m; esquinas al toque con 5 s quieto; vuelta a la partida","esperado":"4 vértices a < 3 m de los reales, área 6000 m² ± 3 %","obtenido":"esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"soloGps"}
+
+GpsCornersViewModelTest > soloGps PASSED
+
+GpsCornersViewModelTest > brujulaTorcidaAlEmpezar STANDARD_OUT
+    [FU-86] Brújula torcida al empezar: el terreno final sale bien
+      Requisito : RF-08 / RF-18 / RF-19
+      Entrada   : Rectángulo 100×60 m como FU-48, con la brújula desviada 40° en los primeros 12 pasos
+      Esperado  : 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, figura cerrada en la partida
+      Obtenido  : errores=[0.0, 0.6, 1.3, 1.0], área=5929.2, cerrada=true, error=null
+    EVIDENCIA_JSON {"id":"FU-86","nombre":"Brújula torcida al empezar: el terreno final sale bien","requisito":"RF-08 / RF-18 / RF-19","objetivo":"Verificar que, con la partida fija, un desvío fuerte de la brújula en los primeros pasos no estropea el terreno guardado: al finalizar, cada tramo se corrige con su propio GPS y la figura cierra en la partida.","precondiciones":"","entrada":"Rectángulo 100×60 m como FU-48, con la brújula desviada 40° en los primeros 12 pasos","esperado":"4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, figura cerrada en la partida","obtenido":"errores=[0.0, 0.6, 1.3, 1.0], área=5929.2, cerrada=true, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"brujulaTorcidaAlEmpezar"}
+
+GpsCornersViewModelTest > brujulaTorcidaAlEmpezar PASSED
+
+GpsCornersViewModelTest > toqueDoble STANDARD_OUT
+    [FU-49] Un toque doble en la misma esquina no la duplica
+      Requisito : RF-18
+      Entrada   : Caminar un lado, tocar «Esquina» dos veces seguidas
+      Esperado  : 1 esquina marcada
+      Obtenido  : esquinas=1, puntos de esquina=1
+    EVIDENCIA_JSON {"id":"FU-49","nombre":"Un toque doble en la misma esquina no la duplica","requisito":"RF-18","objetivo":"Verificar que tocar «Esquina» dos veces sin haber caminado solo cuenta una esquina.","precondiciones":"","entrada":"Caminar un lado, tocar «Esquina» dos veces seguidas","esperado":"1 esquina marcada","obtenido":"esquinas=1, puntos de esquina=1","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"toqueDoble"}
+
+GpsCornersViewModelTest > toqueDoble PASSED
+
+GpsCornersViewModelTest > esquinasAlToque STANDARD_OUT
+    [FU-48] Terreno a pie con esquinas al toque y cierre en la partida
+      Requisito : RF-18 / RF-19 / RF-21
+      Entrada   : Rectángulo 100×60 m; brújula con 6° de ruido y el lado 3 desviado 12°; 6 s quieto en cada esquina y en la partida
+      Esperado  : 3 esquinas tocadas + la partida = 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, cierre informado, margen U95 calculado, recorrido guardado con lecturas vertex_id 0..3 y los vértices del celular como `corners`
+      Obtenido  : esquinas=3, pasos=454, fase=FINISHED, errores=[0.0, 0.5, 1.1, 1.1], área=5988.8 ± 820.6, cierre=8.68 m, error=null, vertex_ids=[0, 1, 2, 3], corners guardados=4
+    EVIDENCIA_JSON {"id":"FU-48","nombre":"Terreno a pie con esquinas al toque y cierre en la partida","requisito":"RF-18 / RF-19 / RF-21","objetivo":"Verificar el flujo nuevo: medir precisión al inicio, caminar con pasos + brújula, tocar «Esquina» al llegar a cada una (sin esperar; si se queda quieto, las lecturas se promedian solas), terminar en la partida y finalizar. El polígono queda en las esquinas, cierra en la partida y se guardan las lecturas de esquina.","precondiciones":"","entrada":"Rectángulo 100×60 m; brújula con 6° de ruido y el lado 3 desviado 12°; 6 s quieto en cada esquina y en la partida","esperado":"3 esquinas tocadas + la partida = 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %, cierre informado, margen U95 calculado, recorrido guardado con lecturas vertex_id 0..3 y los vértices del celular como `corners`","obtenido":"esquinas=3, pasos=454, fase=FINISHED, errores=[0.0, 0.5, 1.1, 1.1], área=5988.8 ± 820.6, cierre=8.68 m, error=null, vertex_ids=[0, 1, 2, 3], corners guardados=4","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"esquinasAlToque"}
+
+GpsCornersViewModelTest > esquinasAlToque PASSED
+
+GpsCornersViewModelTest > sinEsquinas STANDARD_OUT
+    [FU-50] Sin esquinas marcadas se usa el recorrido continuo
+      Requisito : RF-08
+      Entrada   : Mismo rectángulo sin tocar «Esquina»; termina en la partida
+      Esperado  : Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hubo esquinas)
+      Obtenido  : fase=FINISHED, área=6009.9, vértices=4, error=null
+    EVIDENCIA_JSON {"id":"FU-50","nombre":"Sin esquinas marcadas se usa el recorrido continuo","requisito":"RF-08","objetivo":"Verificar que, si el usuario no marca esquinas, el terreno sale igual del recorrido (cerrado en la partida).","precondiciones":"","entrada":"Mismo rectángulo sin tocar «Esquina»; termina en la partida","esperado":"Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hubo esquinas)","obtenido":"fase=FINISHED, área=6009.9, vértices=4, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.GpsCornersViewModelTest","metodo":"sinEsquinas"}
+
+GpsCornersViewModelTest > sinEsquinas PASSED
+
+ScaledMapTest > escalaDelPlano STANDARD_OUT
+    [FU-101] Plano importado a escala: 1 cm del plano = 1 m del terreno a 1:100
+      Requisito : RF-10
+      Entrada   : Hoja A4 (29,7 cm) escaneada a 2970 px; escalas 1:100 y 1:500; lindero de 12,73 m; hito 10 m al este y 5 m al norte del centro, sin giro y con giro de 90°
+      Esperado  : 1:100 ? 0,01 m/px y 12,73 cm; 1:500 ? 0,05 m/px y 2,55 cm; hito en (2500, 500) px; con 90° en (1000, 0) px
+      Obtenido  : 1:100 ? 0.010 m/px, 12.73 cm; 1:500 ? 0.050 m/px, 2.55 cm; hito (2500, 500) px; girado (1000, 0) px
+    EVIDENCIA_JSON {"id":"FU-101","nombre":"Plano importado a escala: 1 cm del plano = 1 m del terreno a 1:100","requisito":"RF-10","objetivo":"Verificar que un plano escaneado a escala se lleva a metros con su escala y hoja, que cada lindero se convierte a centímetros del plano y que los hitos medidos caen en el píxel correcto de la imagen.","precondiciones":"","entrada":"Hoja A4 (29,7 cm) escaneada a 2970 px; escalas 1:100 y 1:500; lindero de 12,73 m; hito 10 m al este y 5 m al norte del centro, sin giro y con giro de 90°","esperado":"1:100 ? 0,01 m/px y 12,73 cm; 1:500 ? 0,05 m/px y 2,55 cm; hito en (2500, 500) px; con 90° en (1000, 0) px","obtenido":"1:100 ? 0.010 m/px, 12.73 cm; 1:500 ? 0.050 m/px, 2.55 cm; hito (2500, 500) px; girado (1000, 0) px","estado":"APROBADO","clase":"com.metrik.app.feature.ScaledMapTest","metodo":"escalaDelPlano"}
+
+ScaledMapTest > escalaDelPlano PASSED
+
+ViewModelsTest > validadores STANDARD_OUT
+    [FU-22] Validadores de entrada (correo, contraseña, lecturas, modo)
+      Requisito : RF-13, RF-16
+      Entrada   : Varios valores válidos e inválidos
+      Esperado  : Cada regla acepta/rechaza según la partición
+      Obtenido  : 10/10 reglas correctas
+    EVIDENCIA_JSON {"id":"FU-22","nombre":"Validadores de entrada (correo, contraseña, lecturas, modo)","requisito":"RF-13, RF-16","objetivo":"Verificar las reglas puras que usan las pantallas.","precondiciones":"","entrada":"Varios valores válidos e inválidos","esperado":"Cada regla acepta/rechaza según la partición","obtenido":"10/10 reglas correctas","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"validadores"}
+
+ViewModelsTest > validadores PASSED
+
+ViewModelsTest > loginErrorServidor STANDARD_OUT
+    [FU-17] Error del servidor visible en el login
+      Requisito : RF-16
+      Entrada   : El repositorio lanza 'Correo o contraseña incorrectos'
+      Esperado  : error mostrado y success=false
+      Obtenido  : error='Correo o contraseña incorrectos', success=false
+    EVIDENCIA_JSON {"id":"FU-17","nombre":"Error del servidor visible en el login","requisito":"RF-16","objetivo":"","precondiciones":"","entrada":"El repositorio lanza 'Correo o contraseña incorrectos'","esperado":"error mostrado y success=false","obtenido":"error='Correo o contraseña incorrectos', success=false","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"loginErrorServidor"}
+
+ViewModelsTest > loginErrorServidor PASSED
+
+ViewModelsTest > medicionDemo STANDARD_OUT
+    [FU-18] Recorrido completo en el ViewModel de medición
+      Requisito : RF-01 a RF-06
+      Entrada   : SimulatedOdometrySource (solo pruebas) acelerada, esquina en cada vértice, nombre 'Aula demo'
+      Esperado  : Plano de 4 muros, área 20 m² ± 2 %, guardado con capture.odometry=steps (fuente simulada de prueba)
+      Obtenido  : fase=FINISHED, muros=4, área=19.600 m², escala=1:20, guardado='Aula demo' odómetro=steps
+    EVIDENCIA_JSON {"id":"FU-18","nombre":"Recorrido completo en el ViewModel de medición","requisito":"RF-01 a RF-06","objetivo":"Verificar iniciar ? esquinas ? finalizar ? guardar con el odómetro de demostración (aula 5×4 m).","precondiciones":"","entrada":"SimulatedOdometrySource (solo pruebas) acelerada, esquina en cada vértice, nombre 'Aula demo'","esperado":"Plano de 4 muros, área 20 m² ± 2 %, guardado con capture.odometry=steps (fuente simulada de prueba)","obtenido":"fase=FINISHED, muros=4, área=19.600 m², escala=1:20, guardado='Aula demo' odómetro=steps","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"medicionDemo"}
+
+ViewModelsTest > medicionDemo PASSED
+
+ViewModelsTest > recorridoCorto STANDARD_OUT
+    [FU-19] Recorrido demasiado corto
+      Requisito : EX-05
+      Entrada   : Finalizar sin haber recorrido
+      Esperado  : Fase FINISHED con mensaje de error y sin plano
+      Obtenido  : error='El recorrido necesita al menos 3 puntos distintos. Recorre al menos 3 paredes.', polígono=0
+    EVIDENCIA_JSON {"id":"FU-19","nombre":"Recorrido demasiado corto","requisito":"EX-05","objetivo":"","precondiciones":"","entrada":"Finalizar sin haber recorrido","esperado":"Fase FINISHED con mensaje de error y sin plano","obtenido":"error='El recorrido necesita al menos 3 puntos distintos. Recorre al menos 3 paredes.', polígono=0","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"recorridoCorto"}
+
+ViewModelsTest > recorridoCorto PASSED
+
+ViewModelsTest > planEscalas STANDARD_OUT
+    [FU-21] Plano: medidas en papel y nombre del DXF
+      Requisito : RF-10, RF-12
+      Entrada   : Aula 5×4 m guardada; escala 1:50 ? 1:100; nombre 'Aula Ñandú 2'
+      Esperado  : 1:50 ? [100, 80, 100, 80] mm; 1:100 ? [50, 40, 50, 40] mm; archivo metrik_aula_nandu_2_1-100.dxf
+      Obtenido  : 1:50=[100.0, 80.0, 100.0, 80.0], 1:100=[50.0, 40.0, 50.0, 40.0], archivo=metrik_aula_nandu_2_1-100.dxf
+    EVIDENCIA_JSON {"id":"FU-21","nombre":"Plano: medidas en papel y nombre del DXF","requisito":"RF-10, RF-12","objetivo":"","precondiciones":"","entrada":"Aula 5×4 m guardada; escala 1:50 ? 1:100; nombre 'Aula Ñandú 2'","esperado":"1:50 ? [100, 80, 100, 80] mm; 1:100 ? [50, 40, 50, 40] mm; archivo metrik_aula_nandu_2_1-100.dxf","obtenido":"1:50=[100.0, 80.0, 100.0, 80.0], 1:100=[50.0, 40.0, 50.0, 40.0], archivo=metrik_aula_nandu_2_1-100.dxf","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"planEscalas"}
+
+ViewModelsTest > planEscalas PASSED
+
+ViewModelsTest > gpsViewModel STANDARD_OUT
+    [FU-20] GPS: calibración y área en el ViewModel
+      Requisito : RF-08, RF-09
+      Entrada   : 15 lecturas quietas (precisión 3 m) y recorrido de 100×60 m
+      Esperado  : READY sin calibrar, área 6000 m² ± 3 %, guardado EXTERIOR 1:500
+      Obtenido  : fase calibración=READY, calibrar=false, área=5924.6 m², guardado=EXTERIOR 1:500
+    EVIDENCIA_JSON {"id":"FU-20","nombre":"GPS: calibración y área en el ViewModel","requisito":"RF-08, RF-09","objetivo":"Verificar calibrar (lecturas quietas) ? recorrer ? finalizar ? guardar en modo exterior.","precondiciones":"","entrada":"15 lecturas quietas (precisión 3 m) y recorrido de 100×60 m","esperado":"READY sin calibrar, área 6000 m² ± 3 %, guardado EXTERIOR 1:500","obtenido":"fase calibración=READY, calibrar=false, área=5924.6 m², guardado=EXTERIOR 1:500","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"gpsViewModel"}
+
+ViewModelsTest > gpsViewModel PASSED
+
+ViewModelsTest > gpsAPieConPasos STANDARD_OUT
+    [FU-42] GPS a pie en el ViewModel: quieto no avanza, caminando dibuja cada paso
+      Requisito : RF-08
+      Entrada   : Calibración de 15 lecturas en el origen; A) 30 lecturas paseando ±3 m sin pasos; B) 10 pasos al norte de 0,70 m sin GPS
+      Esperado  : A) 1 punto (la partida), 0 correcciones; B) 11 puntos, el último a 7,0 m al norte
+      Obtenido  : A) puntos=1, correcciones=0; B) puntos=11, último=(0.00; 7.00)
+    EVIDENCIA_JSON {"id":"FU-42","nombre":"GPS a pie en el ViewModel: quieto no avanza, caminando dibuja cada paso","requisito":"RF-08","objetivo":"Verificar con el ViewModel completo que sin pasos el GPS que pasea no mueve el recorrido y que cada paso con brújula agrega un punto.","precondiciones":"","entrada":"Calibración de 15 lecturas en el origen; A) 30 lecturas paseando ±3 m sin pasos; B) 10 pasos al norte de 0,70 m sin GPS","esperado":"A) 1 punto (la partida), 0 correcciones; B) 11 puntos, el último a 7,0 m al norte","obtenido":"A) puntos=1, correcciones=0; B) puntos=11, último=(0.00; 7.00)","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"gpsAPieConPasos"}
+
+ViewModelsTest > gpsAPieConPasos PASSED
+
+ViewModelsTest > loginValidacion STANDARD_OUT
+    [FU-16] Validación del formulario de login
+      Requisito : RF-16
+      Entrada   : Correo 'ana@' y contraseña vacía; luego datos válidos
+      Esperado  : Errores en ambos campos y 0 llamadas; luego 1 llamada y success
+      Obtenido  : errores=(Correo no válido, Ingresa tu contraseña), llamadas=[login:ana@metrik.pe], success=true
+    EVIDENCIA_JSON {"id":"FU-16","nombre":"Validación del formulario de login","requisito":"RF-16","objetivo":"Verificar que el ViewModel no llama al servidor si el correo o la contraseña son inválidos.","precondiciones":"","entrada":"Correo 'ana@' y contraseña vacía; luego datos válidos","esperado":"Errores en ambos campos y 0 llamadas; luego 1 llamada y success","obtenido":"errores=(Correo no válido, Ingresa tu contraseña), llamadas=[login:ana@metrik.pe], success=true","estado":"APROBADO","clase":"com.metrik.app.feature.ViewModelsTest","metodo":"loginValidacion"}
+
+ViewModelsTest > loginValidacion PASSED
+
+SensorMetricsTest > rmse_sin_distancias_es_nulo PASSED
+
+SensorMetricsTest > referencia_100_con_96_detectados_da_4_por_ciento PASSED
+
+SensorMetricsTest > el_sentido_cambia_el_signo_de_la_referencia PASSED
+
+SensorMetricsTest > la_referencia_acepta_signos_menos_unicode_y_espacios PASSED
+
+SensorMetricsTest > el_colector_calcula_la_distancia_con_las_coordenadas_y_no_con_accuracy PASSED
+
+SensorMetricsTest > el_csv_de_pasos_y_giro_tiene_una_fila_resumen_con_referencia_observado_error_y_unidad PASSED
+
+SensorMetricsTest > giro_a_la_derecha_que_cruza_180_no_da_salto PASSED
+
+SensorMetricsTest > el_csv_permite_recalcular_el_rmse_de_gps PASSED
+
+SensorMetricsTest > los_pasos_de_referencia_son_solo_enteros_positivos PASSED
+
+SensorMetricsTest > giro_estimado_de_86_se_mide_desde_la_marca_de_inicio PASSED
+
+SensorMetricsTest > rmse_con_una_lectura_es_su_distancia PASSED
+
+SensorMetricsTest > los_ensayos_se_guardan_y_se_leen_del_archivo_local PASSED
+
+SensorMetricsTest > giro_a_la_izquierda_que_cruza_180_conserva_el_sentido PASSED
+
+SensorMetricsTest > error_de_pasos_es_absoluto_y_con_cero_detectados_es_100 PASSED
+
+SensorMetricsTest > el_colector_clasifica_lecturas_invalidas_repetidas_y_obsoletas PASSED
+
+SensorMetricsTest > el_giro_se_mide_en_crudo_sin_ajustar_a_90 PASSED
+
+SensorMetricsTest > rmse_de_3_y_4_metros_es_3_54 PASSED
+
+SensorMetricsTest > un_archivo_dañado_no_rompe_la_lectura PASSED
+
+SensorMetricsTest > el_colector_sin_lecturas_validas_no_tiene_rmse PASSED
+
+SensorMetricsTest > el_csv_no_redondea_los_numeros PASSED
+
+SensorMetricsTest > validacion_de_la_referencia_gps PASSED
+
+SensorMetricsTest > validacion_del_angulo_de_referencia PASSED
+
+SensorMetricsTest > giro_de_90_con_estimado_86_da_error_de_4_grados PASSED
+
+SensorMetricsTest > referencia_de_pasos_cero_no_se_acepta PASSED
+
+SensorValidationViewModelTest > finalizar_con_cero_pasos_es_un_ensayo_valido_con_error_100 PASSED
+
+SensorValidationViewModelTest > gps_cancelado_no_guarda_y_detiene_la_captura PASSED
+
+SensorValidationViewModelTest > gps_sin_lecturas_validas_muestra_sin_datos_y_no_guarda PASSED
+
+SensorValidationViewModelTest > permiso_de_ubicacion_denegado_muestra_el_aviso PASSED
+
+SensorValidationViewModelTest > giro_cancelado_no_guarda_y_sin_sensor_avisa PASSED
+
+SensorValidationViewModelTest > giro_a_la_izquierda_usa_referencia_negativa PASSED
+
+SensorValidationViewModelTest > pasos_cancelado_no_se_confunde_con_cero_pasos PASSED
+
+SensorValidationViewModelTest > giro_90_de_referencia_con_86_estimados_da_error_de_4 PASSED
+
+SensorValidationViewModelTest > giro_rechaza_angulos_de_referencia_invalidos PASSED
+
+SensorValidationViewModelTest > iniciar_reinicia_el_contador_del_ensayo PASSED
+
+SensorValidationViewModelTest > pasos_100_de_referencia_con_96_detectados_da_4_por_ciento PASSED
+
+SensorValidationViewModelTest > exportar_genera_el_csv_y_eliminar_quita_el_ensayo PASSED
+
+SensorValidationViewModelTest > giro_que_cruza_180_se_mide_con_el_sentido_correcto PASSED
+
+SensorValidationViewModelTest > giro_sin_lecturas_nuevas_entre_marcas_no_inventa_un_resultado PASSED
+
+SensorValidationViewModelTest > pasos_rechaza_referencias_que_no_son_enteros_positivos PASSED
+
+SensorValidationViewModelTest > gps_con_referencia_invalida_no_empieza PASSED
+
+SensorValidationViewModelTest > pasos_sin_acelerometro_avisa PASSED
+
+SensorValidationViewModelTest > gps_con_distancias_de_3_y_4_m_da_rmse_de_3_54_y_se_guarda PASSED
+
+FlujoUsuarioTest > sesionCaducada STANDARD_OUT
+    [FF-06] Sesión caducada a mitad del flujo y cierre de sesión
+      Requisito : RF-16
+      Entrada   : Login correcto; saveLocal; sync ? 401; logout()
+      Esperado  : Mensaje de sesión no válida; recorrido sigue pendiente; token nulo tras logout
+      Obtenido  : mensaje='Token expirado'; pendientes=1; token tras logout=null
+    EVIDENCIA_JSON {"id":"FF-06","nombre":"Sesión caducada a mitad del flujo y cierre de sesión","requisito":"RF-16","objetivo":"Verificar que un 401 con sesión iniciada da un mensaje claro, que el recorrido local no se pierde y que cerrar sesión borra el token.","precondiciones":"","entrada":"Login correcto; saveLocal; sync ? 401; logout()","esperado":"Mensaje de sesión no válida; recorrido sigue pendiente; token nulo tras logout","obtenido":"mensaje='Token expirado'; pendientes=1; token tras logout=null","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"sesionCaducada"}
+
+FlujoUsuarioTest > sesionCaducada PASSED
+
+FlujoUsuarioTest > sinConexionYReintento STANDARD_OUT
+    [FF-05] Sin conexión: el recorrido queda pendiente y se envía al volver la red
+      Requisito : RF-17
+      Entrada   : saveLocal; sync con el servidor caído; servidor nuevo en la misma URL; syncPending()
+      Esperado  : 1 pendiente tras el fallo con mensaje 'Sin conexión…'; syncPending envía 1; 0 pendientes y remoteId asignado
+      Obtenido  : fallo='Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'; pendientes sin red=1; reenviados=1; pendientes ahora=0; remoteId=55
+    EVIDENCIA_JSON {"id":"FF-05","nombre":"Sin conexión: el recorrido queda pendiente y se envía al volver la red","requisito":"RF-17","objetivo":"Verificar el trabajo sin conexión: guardar localmente, fallar al sincronizar sin red con mensaje claro y sincronizar después.","precondiciones":"","entrada":"saveLocal; sync con el servidor caído; servidor nuevo en la misma URL; syncPending()","esperado":"1 pendiente tras el fallo con mensaje 'Sin conexión…'; syncPending envía 1; 0 pendientes y remoteId asignado","obtenido":"fallo='Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'; pendientes sin red=1; reenviados=1; pendientes ahora=0; remoteId=55","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"sinConexionYReintento"}
+
+FlujoUsuarioTest > sinConexionYReintento PASSED
+
+FlujoUsuarioTest > flujoPrincipal STANDARD_OUT
+    [FF-04] Flujo completo: registro ? proyecto ? recorrido ? DXF ? wincha
+      Requisito : CU-01 a CU-05
+      Entrada   : Usuario nuevo registra cuenta, crea proyecto, guarda y sincroniza un recorrido, descarga el DXF y envía lecturas de wincha
+      Esperado  : 8 llamadas en orden; solo las posteriores al login llevan 'Bearer'; recorrido sincronizado (0 pendientes)
+      Obtenido  : rutas=[POST /auth/register, POST /auth/login, GET /auth/me, POST /projects, POST /projects/3/surveys, GET /surveys/55/export/dxf, PUT /surveys/55/references]; con token=[false, false, true, true, true, true, true]; pendientes=0; DXF=6 bytes; cumple wincha=true
+    EVIDENCIA_JSON {"id":"FF-04","nombre":"Flujo completo: registro ? proyecto ? recorrido ? DXF ? wincha","requisito":"CU-01 a CU-05","objetivo":"Recorrer el flujo principal de un usuario nuevo y verificar el orden de las llamadas y que, tras iniciar sesión, todas llevan el token.","precondiciones":"","entrada":"Usuario nuevo registra cuenta, crea proyecto, guarda y sincroniza un recorrido, descarga el DXF y envía lecturas de wincha","esperado":"8 llamadas en orden; solo las posteriores al login llevan 'Bearer'; recorrido sincronizado (0 pendientes)","obtenido":"rutas=[POST /auth/register, POST /auth/login, GET /auth/me, POST /projects, POST /projects/3/surveys, GET /surveys/55/export/dxf, PUT /surveys/55/references]; con token=[false, false, true, true, true, true, true]; pendientes=0; DXF=6 bytes; cumple wincha=true","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"flujoPrincipal"}
+
+FlujoUsuarioTest > flujoPrincipal PASSED
+
+GpsArranqueGateTest > calentamientoYSinSatelites STANDARD_OUT
+    [FU-96] Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida
+      Requisito : RF-08, RF-20
+      Entrada   : A) lecturas buenas en t = 0..4 s; B) lecturas sin satélites en t = 5..30 s; C) las mismas hasta t = 61 s
+      Esperado  : A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) al llegar a 60 s cuentan y queda «sin estabilizar»
+      Obtenido  : A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)
+    EVIDENCIA_JSON {"id":"FU-96","nombre":"Sin lecturas de Wi-Fi o red celular ni de calentamiento en la partida","requisito":"RF-08, RF-20","objetivo":"Verificar que las lecturas de los primeros 5 s y las que no traen datos de satélites (Wi-Fi o red celular) no cuentan para la partida, salvo que se agote el tope de 60 s.","precondiciones":"","entrada":"A) lecturas buenas en t = 0..4 s; B) lecturas sin satélites en t = 5..30 s; C) las mismas hasta t = 61 s","esperado":"A) 0 cuentan (calentando); B) 0 cuentan (estabilizando); C) al llegar a 60 s cuentan y queda «sin estabilizar»","obtenido":"A) 0 (WARMING_UP); B) 0; C) 2 (UNSTABLE)","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"calentamientoYSinSatelites"}
+
+GpsArranqueGateTest > calentamientoYSinSatelites PASSED
+
+GpsArranqueGateTest > reboteNoMueveLaPartida STANDARD_OUT
+    [FU-97] Un rebote en la medición de precisión no mueve la partida
+      Requisito : RF-08
+      Entrada   : 15 lecturas en (0, 0) con ruido ±0,7 m y precisión 3 m, una de ellas a 15 m con precisión 2 m
+      Esperado  : Antes (promedio 1/precisión²): la partida se corre > 1,5 m; ahora < 0,5 m
+      Obtenido  : antes 2.16 m, ahora 0.12 m
+    EVIDENCIA_JSON {"id":"FU-97","nombre":"Un rebote en la medición de precisión no mueve la partida","requisito":"RF-08","objetivo":"Verificar que la partida es un centro robusto: un rebote de 15 m entre lecturas buenas se descarta.","precondiciones":"","entrada":"15 lecturas en (0, 0) con ruido ±0,7 m y precisión 3 m, una de ellas a 15 m con precisión 2 m","esperado":"Antes (promedio 1/precisión²): la partida se corre > 1,5 m; ahora < 0,5 m","obtenido":"antes 2.16 m, ahora 0.12 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"reboteNoMueveLaPartida"}
+
+GpsArranqueGateTest > reboteNoMueveLaPartida PASSED
+
+GpsArranqueGateTest > dibujoConGpsAtrasado STANDARD_OUT
+    [FU-98] El dibujo sigue la caminata aunque el GPS llegue atrasado
+      Requisito : RF-07, RF-08
+      Entrada   : Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS ? 1,5 m cada 2 pasos con 1 s de atraso; 10 semillas
+      Esperado  : Con la hora del fix el error medio de la posición dibujada es menor que sin ella; salto por lectura < 1,5 m
+      Obtenido  : error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m
+    EVIDENCIA_JSON {"id":"FU-98","nombre":"El dibujo sigue la caminata aunque el GPS llegue atrasado","requisito":"RF-07, RF-08","objetivo":"Verificar que cada lectura GPS se compara con donde estaban los pasos cuando se tomó (no con el último paso) y que el giro y la escala se corrigen sin saltos desde la primera lectura.","precondiciones":"","entrada":"Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS ? 1,5 m cada 2 pasos con 1 s de atraso; 10 semillas","esperado":"Con la hora del fix el error medio de la posición dibujada es menor que sin ella; salto por lectura < 1,5 m","obtenido":"error medio dibujado: con hora 0.81 m, sin hora 1.43 m; salto máx. 0.74 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"dibujoConGpsAtrasado"}
+
+GpsArranqueGateTest > dibujoConGpsAtrasado PASSED
+
+GpsArranqueGateTest > partidaSinArranque STANDARD_OUT
+    [FU-95] La partida no se corre con el arranque del GPS
+      Requisito : RF-08, RF-09
+      Entrada   : Celular quieto; el GPS arranca corrido 12 m y se acerca solo (? = 8 s), ruido ? 1 m, precisión 3,5 m; 20 semillas
+      Esperado  : Antes (promedio de las 15 primeras): error de la partida > 4 m; ahora < 2,5 m en promedio y < 4 m en el peor caso
+      Obtenido  : antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s
+    EVIDENCIA_JSON {"id":"FU-95","nombre":"La partida no se corre con el arranque del GPS","requisito":"RF-08, RF-09","objetivo":"Verificar que las primeras lecturas tras encender el GPS (corridas aunque informen buena precisión) no se usan para la partida: se espera a que la posición se estabilice.","precondiciones":"","entrada":"Celular quieto; el GPS arranca corrido 12 m y se acerca solo (? = 8 s), ruido ? 1 m, precisión 3,5 m; 20 semillas","esperado":"Antes (promedio de las 15 primeras): error de la partida > 4 m; ahora < 2,5 m en promedio y < 4 m en el peor caso","obtenido":"antes: error medio 5.7 m; ahora: medio 0.8 m, peor 1.7 m, tarda en promedio 31 s","estado":"APROBADO","clase":"com.metrik.app.gps.GpsArranqueGateTest","metodo":"partidaSinArranque"}
+
+GpsArranqueGateTest > partidaSinArranque PASSED
+
+GpsCierreRepartoTest > sinDerivaNoCambia STANDARD_OUT
+    [FU-107] Sin deriva de la brújula el resultado no cambia
+      Requisito : RF-08, RF-19
+      Entrada   : Rectángulo 30 × 20 m por pasos: brújula desviada 5° fija, paso 0,95 del supuesto y ruido de rumbo de 3° por paso (sin deriva), solo pasos y con GPS (? 2 m, anclas en 2 esquinas); 10 semillas
+      Esperado  : Diferencia máxima con el ajuste anterior < 5 cm por vértice
+      Obtenido  : diferencia máx. por vértice: solo pasos 0.000 m, con GPS 0.000 m
+    EVIDENCIA_JSON {"id":"FU-107","nombre":"Sin deriva de la brújula el resultado no cambia","requisito":"RF-08, RF-19","objetivo":"Verificar que estimar la deriva del rumbo no altera una medición sin deriva (rectángulo o terreno comunes): los vértices quedan donde quedaban antes.","precondiciones":"","entrada":"Rectángulo 30 × 20 m por pasos: brújula desviada 5° fija, paso 0,95 del supuesto y ruido de rumbo de 3° por paso (sin deriva), solo pasos y con GPS (? 2 m, anclas en 2 esquinas); 10 semillas","esperado":"Diferencia máxima con el ajuste anterior < 5 cm por vértice","obtenido":"diferencia máx. por vértice: solo pasos 0.000 m, con GPS 0.000 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCierreRepartoTest","metodo":"sinDerivaNoCambia"}
+
+GpsCierreRepartoTest > sinDerivaNoCambia PASSED
+
+GpsCierreRepartoTest > cierreSeAbsorbeAlFinal STANDARD_OUT
+    [FU-106] El cierre se corrige donde la brújula se desvió (al final)
+      Requisito : RF-08, RF-19
+      Entrada   : Ida por un puente de 35 m, rectángulo 33 × 25 m y vuelta por el puente a 3 m (930 m², 9 vértices, 186 m); rumbo desviado 8°·(s/186)² y 6°·s/186; solo pasos y, aparte, con GPS (? 3 m, anclas en el rectángulo, 10 semillas)
+      Esperado  : Antes (sin estimar la deriva) contra ahora: los vértices del inicio se mueven menos, el cierre se absorbe en el final y el área queda más cerca de 930 m²
+      Obtenido  : deriva 8°·(s/L)^2: cierre 5.24 m; inicio movido 2.22 ? 1.24 m, final movido 5.20 m; error máx. inicio+cuerpo 3.62 ? 0.67 m; área 978.7 ? 940.1 m²; deriva 6°·(s/L)^1: cierre 3.98 m; inicio movido 1.68 ? 0.89 m, final movido 3.96 m; error máx. inicio+cuerpo 3.86 ? 0.77 m; área 967.0 ? 937.5 m²; con GPS (10 semillas): |error de área| medio 34.3 ? 28.8 m², error del final 1.16 ? 0.76 m
+    EVIDENCIA_JSON {"id":"FU-106","nombre":"El cierre se corrige donde la brújula se desvió (al final)","requisito":"RF-08, RF-19","objetivo":"Verificar que, cuando la brújula se desvía cada vez más con lo caminado (vuelta por el puente al final), el error de cierre se absorbe en los tramos del final y no mueve el inicio ni el cuerpo de la medición.","precondiciones":"","entrada":"Ida por un puente de 35 m, rectángulo 33 × 25 m y vuelta por el puente a 3 m (930 m², 9 vértices, 186 m); rumbo desviado 8°·(s/186)² y 6°·s/186; solo pasos y, aparte, con GPS (? 3 m, anclas en el rectángulo, 10 semillas)","esperado":"Antes (sin estimar la deriva) contra ahora: los vértices del inicio se mueven menos, el cierre se absorbe en el final y el área queda más cerca de 930 m²","obtenido":"deriva 8°·(s/L)^2: cierre 5.24 m; inicio movido 2.22 ? 1.24 m, final movido 5.20 m; error máx. inicio+cuerpo 3.62 ? 0.67 m; área 978.7 ? 940.1 m²; deriva 6°·(s/L)^1: cierre 3.98 m; inicio movido 1.68 ? 0.89 m, final movido 3.96 m; error máx. inicio+cuerpo 3.86 ? 0.77 m; área 967.0 ? 937.5 m²; con GPS (10 semillas): |error de área| medio 34.3 ? 28.8 m², error del final 1.16 ? 0.76 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCierreRepartoTest","metodo":"cierreSeAbsorbeAlFinal"}
+
+GpsCierreRepartoTest > cierreSeAbsorbeAlFinal PASSED
+
+GpsCierreTest > cierreExacto STANDARD_OUT
+    [FU-74] Cierre exacto en el punto de partida
+      Requisito : RF-08 / RF-19
+      Entrada   : Rectángulo 100 × 60 m cuya deriva acumulada deja el final 6 m al este y 4 m al sur del inicio
+      Esperado  : Cierre informado ? 7,2 m; el polígono empieza en el punto de partida; área 6000 m² ± 2 %
+      Obtenido  : cierre=7.03 m, vértice más cercano al inicio a 0.000 m, área=5974.8
+    EVIDENCIA_JSON {"id":"FU-74","nombre":"Cierre exacto en el punto de partida","requisito":"RF-08 / RF-19","objetivo":"Verificar que el recorrido termina exactamente en el punto de partida: la diferencia de cierre se reparte a lo largo del recorrido en proporción a lo caminado (regla de la brújula) y se informa.","precondiciones":"","entrada":"Rectángulo 100 × 60 m cuya deriva acumulada deja el final 6 m al este y 4 m al sur del inicio","esperado":"Cierre informado ? 7,2 m; el polígono empieza en el punto de partida; área 6000 m² ± 2 %","obtenido":"cierre=7.03 m, vértice más cercano al inicio a 0.000 m, área=5974.8","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCierreTest","metodo":"cierreExacto"}
+
+GpsCierreTest > cierreExacto PASSED
+
+GpsCierreTest > colaNoCruza STANDARD_OUT
+    [FU-73] La cola final no cruza el terreno
+      Requisito : RF-08 / EX-06
+      Entrada   : Rectángulo 100 × 60 m recorrido (? = 1 m) que vuelve al inicio y luego 5 lecturas que se meten hacia (25; 20), (40; 5), (10; 35)…
+      Esperado  : Polígono simple (sin cruces), 4 lados, área 6000 m² ± 2 % y 5 lecturas de cola descartadas
+      Obtenido  : simple=true, lados=4, área=5981.6, cola descartada=5, cierre=0.90 m
+    EVIDENCIA_JSON {"id":"FU-73","nombre":"La cola final no cruza el terreno","requisito":"RF-08 / EX-06","objetivo":"Verificar que, al volver al punto de partida, las lecturas posteriores (por ejemplo, con la señal degradada al acercarse a un techo) se descartan y no cruzan el polígono.","precondiciones":"","entrada":"Rectángulo 100 × 60 m recorrido (? = 1 m) que vuelve al inicio y luego 5 lecturas que se meten hacia (25; 20), (40; 5), (10; 35)…","esperado":"Polígono simple (sin cruces), 4 lados, área 6000 m² ± 2 % y 5 lecturas de cola descartadas","obtenido":"simple=true, lados=4, área=5981.6, cola descartada=5, cierre=0.90 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCierreTest","metodo":"colaNoCruza"}
+
+GpsCierreTest > colaNoCruza PASSED
+
+GpsCornerCleanupTest > esquinasConfirmadasSeConservan STANDARD_OUT
+    [FU-115] La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)
+      Requisito : RF-18, RF-19
+      Entrada   : Franja 20 × 1,4 m caminada con esquinas en (20, 0), (20, 1,4) y (0, 1,4); limpieza sin y con las 3 confirmadas
+      Esperado  : Con las esquinas confirmadas se conservan las 3
+      Obtenido  : sin confirmar: [0, 2]; confirmadas: [0, 1, 2]
+    EVIDENCIA_JSON {"id":"FU-115","nombre":"La limpieza final respeta las esquinas confirmadas (lados de menos de 2 m)","requisito":"RF-18, RF-19","objetivo":"En el puente del profesor (franja de 1,4 m de ancho) la última esquina queda a 1,4 m de la partida: la regla «en la partida al final» la borraba aunque la persona la hubiera confirmado tocando dos veces. Una esquina confirmada no se descarta por ninguna regla.","precondiciones":"","entrada":"Franja 20 × 1,4 m caminada con esquinas en (20, 0), (20, 1,4) y (0, 1,4); limpieza sin y con las 3 confirmadas","esperado":"Con las esquinas confirmadas se conservan las 3","obtenido":"sin confirmar: [0, 2]; confirmadas: [0, 1, 2]","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasConfirmadasSeConservan"}
+
+GpsCornerCleanupTest > esquinasConfirmadasSeConservan PASSED
+
+GpsCornerCleanupTest > esquinasEspuriasAlFinal STANDARD_OUT
+    [FU-104] Esquinas espurias al final: zigzag, doble toque y en la partida
+      Requisito : RF-18, RF-19, RF-21
+      Entrada   : a) Video «puente parque»: ida 35 m, rectángulo 33 × 25 m con escalón de 4,62 m, vuelta por el puente con 3 esquinas extra (a 14, 7 y 2,5 m de la partida) y anclas GPS rebotando hacia afuera 4 / 0,5 / 3,5 m (zigzag); brújula 2°, 10 semillas, paso 0,97. b) Rectángulo 30 × 20 m con doble toque en una esquina, zigzag de 3,9 m en el último lado y esquina a 2,2 m de la partida
+      Esperado  : Se descartan justo las espurias; el error de área y el número de vértices bajan, sin lados cortitos al final
+      Obtenido  : a) esquinas 11?8; área real 854 m², error medio (10 semillas) antes 26.0, después 15.0 m²; desvío máx. de un vértice antes 2.2, después 0.7 m; lados < 4,5 m antes 3, después 1. b) esquinas 7?3; área 600 m²: antes 588, después 600
+    EVIDENCIA_JSON {"id":"FU-104","nombre":"Esquinas espurias al final: zigzag, doble toque y en la partida","requisito":"RF-18, RF-19, RF-21","objetivo":"Verificar que las esquinas marcadas de más al volver a la partida (sobre la recta de vuelta, en zigzag, dos veces en el mismo sitio o ya en la partida) se descartan antes del ajuste y que el área y la forma mejoran.","precondiciones":"","entrada":"a) Video «puente parque»: ida 35 m, rectángulo 33 × 25 m con escalón de 4,62 m, vuelta por el puente con 3 esquinas extra (a 14, 7 y 2,5 m de la partida) y anclas GPS rebotando hacia afuera 4 / 0,5 / 3,5 m (zigzag); brújula 2°, 10 semillas, paso 0,97. b) Rectángulo 30 × 20 m con doble toque en una esquina, zigzag de 3,9 m en el último lado y esquina a 2,2 m de la partida","esperado":"Se descartan justo las espurias; el error de área y el número de vértices bajan, sin lados cortitos al final","obtenido":"a) esquinas 11?8; área real 854 m², error medio (10 semillas) antes 26.0, después 15.0 m²; desvío máx. de un vértice antes 2.2, después 0.7 m; lados < 4,5 m antes 3, después 1. b) esquinas 7?3; área 600 m²: antes 588, después 600","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasEspuriasAlFinal"}
+
+GpsCornerCleanupTest > esquinasEspuriasAlFinal PASSED
+
+GpsCornerCleanupTest > esquinasRealesSeConservan STANDARD_OUT
+    [FU-105] Las esquinas reales no se descartan
+      Requisito : RF-18, RF-21
+      Entrada   : 5 figuras recorridas por pasos exactos y con brújula desviada ±4° y paso 0,95–1,05
+      Esperado  : Se conservan todas las esquinas en todas las figuras y variantes
+      Obtenido  : todas las esquinas conservadas en 18 recorridos
+    EVIDENCIA_JSON {"id":"FU-105","nombre":"Las esquinas reales no se descartan","requisito":"RF-18, RF-21","objetivo":"Verificar que la limpieza no toca esquinas reales: el escalón de 4,62 m del rectángulo del video (giros de 90° opuestos que dejan las rectas corridas), una L, una figura cóncava y rectángulos normales o angostos.","precondiciones":"","entrada":"5 figuras recorridas por pasos exactos y con brújula desviada ±4° y paso 0,95–1,05","esperado":"Se conservan todas las esquinas en todas las figuras y variantes","obtenido":"todas las esquinas conservadas en 18 recorridos","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCornerCleanupTest","metodo":"esquinasRealesSeConservan"}
+
+GpsCornerCleanupTest > esquinasRealesSeConservan PASSED
+
+GpsCorridorTest > sinCorredorNoCambia STANDARD_OUT
+    [FU-109] Sin ida y vuelta por el mismo lugar, la figura no cambia
+      Requisito : RF-19
+      Entrada   : Rectángulo 40 × 25 m, L, figura cóncava (U), puente 50 × 4 m de FU-99 (verdad y 10 ajustes con GPS corrido)
+      Esperado  : Mismos vértices, sin cambios
+      Obtenido  : figuras cambiadas: 0 de 14
+    EVIDENCIA_JSON {"id":"FU-109","nombre":"Sin ida y vuelta por el mismo lugar, la figura no cambia","requisito":"RF-19","objetivo":"Verificar que la regularización del corredor solo actúa cuando hay ida y vuelta por el mismo lugar: en figuras comunes y en el puente de FU-99 devuelve exactamente los mismos vértices.","precondiciones":"","entrada":"Rectángulo 40 × 25 m, L, figura cóncava (U), puente 50 × 4 m de FU-99 (verdad y 10 ajustes con GPS corrido)","esperado":"Mismos vértices, sin cambios","obtenido":"figuras cambiadas: 0 de 14","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCorridorTest","metodo":"sinCorredorNoCambia"}
+
+GpsCorridorTest > sinCorredorNoCambia PASSED
+
+GpsCorridorTest > vueltaPorElPuenteSinZigzag STANDARD_OUT
+    [FU-108] La vuelta por el mismo puente queda paralela a la ida, sin zigzag
+      Requisito : RF-19, RF-21, EX-06
+      Entrada   : Puente 35 × 3 m de ida y vuelta + rectángulo 33 × 25 m con escalón de 4,62 m; vuelta medida en zigzag (4 esquinas amontonadas cerca de la partida, una sobre la ida)
+      Esperado  : Vuelta sin lados < 5 m, figura simple, área más cercana a la verdad; partida, unión y rectángulo intactos (< 5 cm)
+      Obtenido  : vértices 13 ? 10; lados de la vuelta antes [32.04, 12.24, 8.15, 6.66, 2.95] ? después [30.93, 5.00]; simple false ? true; área verdad 854.7, antes 866.6, después 852.8 m²
+    EVIDENCIA_JSON {"id":"FU-108","nombre":"La vuelta por el mismo puente queda paralela a la ida, sin zigzag","requisito":"RF-19, RF-21, EX-06","objetivo":"Verificar que, si se va y se vuelve por el mismo lugar angosto, la vuelta queda como una franja limpia paralela a la ida (sin lados cortitos espurios ni cruzarla) y que el resto de la figura no cambia.","precondiciones":"","entrada":"Puente 35 × 3 m de ida y vuelta + rectángulo 33 × 25 m con escalón de 4,62 m; vuelta medida en zigzag (4 esquinas amontonadas cerca de la partida, una sobre la ida)","esperado":"Vuelta sin lados < 5 m, figura simple, área más cercana a la verdad; partida, unión y rectángulo intactos (< 5 cm)","obtenido":"vértices 13 ? 10; lados de la vuelta antes [32.04, 12.24, 8.15, 6.66, 2.95] ? después [30.93, 5.00]; simple false ? true; área verdad 854.7, antes 866.6, después 852.8 m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsCorridorTest","metodo":"vueltaPorElPuenteSinZigzag"}
+
+GpsCorridorTest > vueltaPorElPuenteSinZigzag PASSED
+
+GpsFinalPipelineTest > finalLimpio STANDARD_OUT
+    antes: giros>120 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], cortos [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], err. área 10.0 %, cuerpo 5.4 m | ahora: simples 10/10, cerradas 10/10, giros>120 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cortos [0, 0, 0, 0, 0, 1, 0, 1, 1, 0], err. área 5.7 %, cuerpo 2.3 m, cruza ida 0/10 | semilla 1: simple=true cerrada=true cierre=5.4 área=930 (err 3.3 %) cuerpo=1.8 m cortos=0 giros>120=0 largo×0.98 sobran=0 sep=4.6 m cruza=false
+    [FU-112] El final del video «puente parque» sale limpio con la cadena completa
+      Requisito : RF-08, RF-19
+      Entrada   : Escenario del video (puente 35 m ida y vuelta + rectángulo con escalón de 4,62 m, M7..M10 de más), 10 semillas
+      Esperado  : 10/10 simples y cerradas, 0 giros > 120° en el final, error de área medio ? al de antes, cuerpo no peor (+0,5 m)
+      Obtenido  : antes: giros>120 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], cortos [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], err. área 10.0 %, cuerpo 5.4 m | ahora: simples 10/10, cerradas 10/10, giros>120 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cortos [0, 0, 0, 0, 0, 1, 0, 1, 1, 0], err. área 5.7 %, cuerpo 2.3 m, cruza ida 0/10 | semilla 1: simple=true cerrada=true cierre=5.4 área=930 (err 3.3 %) cuerpo=1.8 m cortos=0 giros>120=0 largo×0.98 sobran=0 sep=4.6 m cruza=false
+    EVIDENCIA_JSON {"id":"FU-112","nombre":"El final del video «puente parque» sale limpio con la cadena completa","requisito":"RF-08, RF-19","objetivo":"Verificar que, con las esquinas de más marcadas al volver por el puente, la figura final no tiene zigzag, no se cruza, cierra, y el inicio y el cuerpo de la medición no empeoran.","precondiciones":"","entrada":"Escenario del video (puente 35 m ida y vuelta + rectángulo con escalón de 4,62 m, M7..M10 de más), 10 semillas","esperado":"10/10 simples y cerradas, 0 giros > 120° en el final, error de área medio ? al de antes, cuerpo no peor (+0,5 m)","obtenido":"antes: giros>120 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], cortos [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], err. área 10.0 %, cuerpo 5.4 m | ahora: simples 10/10, cerradas 10/10, giros>120 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cortos [0, 0, 0, 0, 0, 1, 0, 1, 1, 0], err. área 5.7 %, cuerpo 2.3 m, cruza ida 0/10 | semilla 1: simple=true cerrada=true cierre=5.4 área=930 (err 3.3 %) cuerpo=1.8 m cortos=0 giros>120=0 largo×0.98 sobran=0 sep=4.6 m cruza=false","estado":"APROBADO","clase":"com.metrik.app.gps.GpsFinalPipelineTest","metodo":"finalLimpio"}
+
+GpsFinalPipelineTest > finalLimpio PASSED
+
+GpsIdaVueltaTest > lineaBaseIdaYVuelta STANDARD_OUT
+    video: simples 10/10, cerradas 10/10, err. área [8.1, 13.0, 10.5, 3.7, 14.7, 7.8, 5.4, 7.5, 14.4, 15.5] % (media 10.0), desplaz. inicio+rectángulo [4.0, 5.8, 6.0, 4.7, 6.2, 6.5, 5.3, 6.0, 2.9, 6.1] m (media 5.4), lados<5 m [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], giros>120° [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], largo final ×[1.25, 1.24, 1.24, 1.27, 1.25, 1.25, 1.25, 1.26, 1.26, 1.24], sep. de la ida [1.3, 1.3, 1.2, 1.4, 0.9, 1.4, 1.4, 1.3, 0.4, 1.1] m, cruza la ida 0/10 | lados semilla 1: [34.9, 23.8, 32.2, 22.4, 27.9, 3.9, 32.0, 4.3, 6.7, 7.2, 3.5] | colineales: simples 10/10, cerradas 10/10, err. área [5.1, 10.9, 10.4, 2.8, 12.5, 3.8, 0.9, 1.2, 19.3, 1.8] % (media 6.9), desplaz. inicio+rectángulo [1.5, 2.4, 2.2, 3.2, 7.3, 4.0, 2.7, 3.0, 2.7, 3.2] m (media 3.2), lados<5 m [3, 3, 2, 4, 3, 3, 4, 4, 3, 2], giros>120° [0, 0, 1, 0, 0, 0, 0, 0, 0, 0], largo final ×[0.99, 1.00, 1.03, 0.94, 0.95, 0.96, 0.98, 1.04, 1.01, 1.01], sep. de la ida [1.2, 1.1, 0.6, 0.7, 2.5, 2.4, 2.5, 3.0, 1.2, 3.2] m, cruza la ida 0/10 | ideal: simples 10/10, cerradas 10/10, err. área [4.8, 14.3, 6.9, 3.0, 12.4, 13.1, 6.3, 21.3, 4.3, 4.9] % (media 9.1), desplaz. inicio+rectángulo [3.0, 3.4, 1.7, 3.7, 7.3, 3.0, 2.5, 2.2, 3.0, 2.7] m (media 3.2), lados<5 m [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], giros>120° [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], largo final ×[1.03, 1.00, 0.98, 0.95, 0.95, 1.02, 0.96, 0.99, 0.94, 0.97], sep. de la ida [4.8, 3.1, 1.7, 2.4, 2.9, 3.3, 1.4, 1.0, 2.1, 2.4] m, cruza la ida 0/10
+    [FU-103] Ida y vuelta por un puente: valores actuales del final (línea base)
+      Requisito : RF-08, RF-19, RF-21
+      Entrada   : Escenario de FU-102 (video) y dos variantes: M7..M10 marcadas caminando derecho (colineales) y solo la esquina real del final (ideal); 10 semillas cada una
+      Esperado  : Simple y cerrada en las 10; la vuelta no cruza la ida; inicio y rectángulo dentro de la línea base (+0,5 m). Registra el zigzag actual del escenario del video
+      Obtenido  : video: simples 10/10, cerradas 10/10, err. área [8.1, 13.0, 10.5, 3.7, 14.7, 7.8, 5.4, 7.5, 14.4, 15.5] % (media 10.0), desplaz. inicio+rectángulo [4.0, 5.8, 6.0, 4.7, 6.2, 6.5, 5.3, 6.0, 2.9, 6.1] m (media 5.4), lados<5 m [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], giros>120° [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], largo final ×[1.25, 1.24, 1.24, 1.27, 1.25, 1.25, 1.25, 1.26, 1.26, 1.24], sep. de la ida [1.3, 1.3, 1.2, 1.4, 0.9, 1.4, 1.4, 1.3, 0.4, 1.1] m, cruza la ida 0/10 | lados semilla 1: [34.9, 23.8, 32.2, 22.4, 27.9, 3.9, 32.0, 4.3, 6.7, 7.2, 3.5] | colineales: simples 10/10, cerradas 10/10, err. área [5.1, 10.9, 10.4, 2.8, 12.5, 3.8, 0.9, 1.2, 19.3, 1.8] % (media 6.9), desplaz. inicio+rectángulo [1.5, 2.4, 2.2, 3.2, 7.3, 4.0, 2.7, 3.0, 2.7, 3.2] m (media 3.2), lados<5 m [3, 3, 2, 4, 3, 3, 4, 4, 3, 2], giros>120° [0, 0, 1, 0, 0, 0, 0, 0, 0, 0], largo final ×[0.99, 1.00, 1.03, 0.94, 0.95, 0.96, 0.98, 1.04, 1.01, 1.01], sep. de la ida [1.2, 1.1, 0.6, 0.7, 2.5, 2.4, 2.5, 3.0, 1.2, 3.2] m, cruza la ida 0/10 | ideal: simples 10/10, cerradas 10/10, err. área [4.8, 14.3, 6.9, 3.0, 12.4, 13.1, 6.3, 21.3, 4.3, 4.9] % (media 9.1), desplaz. inicio+rectángulo [3.0, 3.4, 1.7, 3.7, 7.3, 3.0, 2.5, 2.2, 3.0, 2.7] m (media 3.2), lados<5 m [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], giros>120° [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], largo final ×[1.03, 1.00, 0.98, 0.95, 0.95, 1.02, 0.96, 0.99, 0.94, 0.97], sep. de la ida [4.8, 3.1, 1.7, 2.4, 2.9, 3.3, 1.4, 1.0, 2.1, 2.4] m, cruza la ida 0/10
+    EVIDENCIA_JSON {"id":"FU-103","nombre":"Ida y vuelta por un puente: valores actuales del final (línea base)","requisito":"RF-08, RF-19, RF-21","objetivo":"Documentar con el código actual las métricas del final de una medición de ida y vuelta por un puente (figura simple, cierre, error de área, desplazamiento del inicio y del rectángulo, lados cortos, zigzag, separación de la vuelta respecto de la ida) para medir los arreglos, y vigilar que el inicio y el rectángulo no empeoren.","precondiciones":"","entrada":"Escenario de FU-102 (video) y dos variantes: M7..M10 marcadas caminando derecho (colineales) y solo la esquina real del final (ideal); 10 semillas cada una","esperado":"Simple y cerrada en las 10; la vuelta no cruza la ida; inicio y rectángulo dentro de la línea base (+0,5 m). Registra el zigzag actual del escenario del video","obtenido":"video: simples 10/10, cerradas 10/10, err. área [8.1, 13.0, 10.5, 3.7, 14.7, 7.8, 5.4, 7.5, 14.4, 15.5] % (media 10.0), desplaz. inicio+rectángulo [4.0, 5.8, 6.0, 4.7, 6.2, 6.5, 5.3, 6.0, 2.9, 6.1] m (media 5.4), lados<5 m [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], giros>120° [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], largo final ×[1.25, 1.24, 1.24, 1.27, 1.25, 1.25, 1.25, 1.26, 1.26, 1.24], sep. de la ida [1.3, 1.3, 1.2, 1.4, 0.9, 1.4, 1.4, 1.3, 0.4, 1.1] m, cruza la ida 0/10 | lados semilla 1: [34.9, 23.8, 32.2, 22.4, 27.9, 3.9, 32.0, 4.3, 6.7, 7.2, 3.5] | colineales: simples 10/10, cerradas 10/10, err. área [5.1, 10.9, 10.4, 2.8, 12.5, 3.8, 0.9, 1.2, 19.3, 1.8] % (media 6.9), desplaz. inicio+rectángulo [1.5, 2.4, 2.2, 3.2, 7.3, 4.0, 2.7, 3.0, 2.7, 3.2] m (media 3.2), lados<5 m [3, 3, 2, 4, 3, 3, 4, 4, 3, 2], giros>120° [0, 0, 1, 0, 0, 0, 0, 0, 0, 0], largo final ×[0.99, 1.00, 1.03, 0.94, 0.95, 0.96, 0.98, 1.04, 1.01, 1.01], sep. de la ida [1.2, 1.1, 0.6, 0.7, 2.5, 2.4, 2.5, 3.0, 1.2, 3.2] m, cruza la ida 0/10 | ideal: simples 10/10, cerradas 10/10, err. área [4.8, 14.3, 6.9, 3.0, 12.4, 13.1, 6.3, 21.3, 4.3, 4.9] % (media 9.1), desplaz. inicio+rectángulo [3.0, 3.4, 1.7, 3.7, 7.3, 3.0, 2.5, 2.2, 3.0, 2.7] m (media 3.2), lados<5 m [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], giros>120° [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], largo final ×[1.03, 1.00, 0.98, 0.95, 0.95, 1.02, 0.96, 0.99, 0.94, 0.97], sep. de la ida [4.8, 3.1, 1.7, 2.4, 2.9, 3.3, 1.4, 1.0, 2.1, 2.4] m, cruza la ida 0/10","estado":"APROBADO","clase":"com.metrik.app.gps.GpsIdaVueltaTest","metodo":"lineaBaseIdaYVuelta"}
+
+GpsIdaVueltaTest > lineaBaseIdaYVuelta PASSED
+
+GpsInicioTest > inicioSinSaltos STANDARD_OUT
+    [FU-81] El trazo no salta al empezar a corregir con GPS
+      Requisito : RF-07 / RF-08
+      Entrada   : Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS ? 3 m cada 2 pasos; 10 semillas
+      Esperado  : Salto de la posición por lectura GPS < 1,5 m; el punto 6 del trazo se mueve < 1 m por actualización; al final el trazo queda ajustado (error del final < 4 m, área ± 10 %)
+      Obtenido  : salto máx=1.05 m, punto 6 máx=0.16 m, error final máx=0.00 m, error de área máx=8.0 %
+    EVIDENCIA_JSON {"id":"FU-81","nombre":"El trazo no salta al empezar a corregir con GPS","requisito":"RF-07 / RF-08","objetivo":"Verificar que, cuando el GPS empieza a corregir el giro y la escala de los pasos, el trazo en pantalla se corrige de a poco: la posición no salta y el comienzo del recorrido no se mueve de golpe.","precondiciones":"","entrada":"Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS ? 3 m cada 2 pasos; 10 semillas","esperado":"Salto de la posición por lectura GPS < 1,5 m; el punto 6 del trazo se mueve < 1 m por actualización; al final el trazo queda ajustado (error del final < 4 m, área ± 10 %)","obtenido":"salto máx=1.05 m, punto 6 máx=0.16 m, error final máx=0.00 m, error de área máx=8.0 %","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"inicioSinSaltos"}
+
+GpsInicioTest > inicioSinSaltos PASSED
+
+GpsInicioTest > partidaFija STANDARD_OUT
+    [FU-85] La partida queda fija mientras se recorre
+      Requisito : RF-08 / RF-19
+      Entrada   : Rectángulo 40 × 30 m con brújula desviada 15° y paso real 0,77 m; GPS con un sesgo de 4 m al este; 5 semillas
+      Esperado  : El primer punto del trazo queda en (0; 0) en todo momento y al volver a la partida el trazo termina a < 5 m de ella
+      Obtenido  : movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida
+    EVIDENCIA_JSON {"id":"FU-85","nombre":"La partida queda fija mientras se recorre","requisito":"RF-08 / RF-19","objetivo":"Verificar que el punto de partida (medido quieto al inicio) no se mueve cuando el GPS corrige el giro y la escala de los pasos: así, al volver a la partida, la figura cierra en ella.","precondiciones":"","entrada":"Rectángulo 40 × 30 m con brújula desviada 15° y paso real 0,77 m; GPS con un sesgo de 4 m al este; 5 semillas","esperado":"El primer punto del trazo queda en (0; 0) en todo momento y al volver a la partida el trazo termina a < 5 m de ella","obtenido":"movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"partidaFija"}
+
+GpsInicioTest > partidaFija PASSED
+
+GpsInicioTest > brujulaRecienEncendida STANDARD_OUT
+    [FU-82] Brújula recién encendida al empezar
+      Requisito : RF-07
+      Entrada   : Mismo rectángulo; brújula desviada 5° y 40° más en los primeros 12 pasos; 10 semillas
+      Esperado  : Salto por lectura GPS < 1,5 m; la partida no se mueve
+      Obtenido  : salto máx=1.10 m, partida movida máx=0.000 m
+    EVIDENCIA_JSON {"id":"FU-82","nombre":"Brújula recién encendida al empezar","requisito":"RF-07","objetivo":"Verificar que un desvío fuerte de la brújula en los primeros pasos (magnetómetro sin asentar) no hace saltar el trazo en pantalla ni mueve la partida. (El terreno final de este caso lo verifica FU-86: al finalizar cada tramo se corrige con su GPS.)","precondiciones":"","entrada":"Mismo rectángulo; brújula desviada 5° y 40° más en los primeros 12 pasos; 10 semillas","esperado":"Salto por lectura GPS < 1,5 m; la partida no se mueve","obtenido":"salto máx=1.10 m, partida movida máx=0.000 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"brujulaRecienEncendida"}
+
+GpsInicioTest > brujulaRecienEncendida PASSED
+
+GpsPrecisionTest > incertidumbreCuadrado STANDARD_OUT
+    [FU-45] Incertidumbre del área de un cuadrado
+      Requisito : RF-21
+      Entrada   : Cuadrado de 100 m de lado, ? = 1 m por vértice, k = 2
+      Esperado  : U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,66 m
+      Obtenido  : U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m
+    EVIDENCIA_JSON {"id":"FU-45","nombre":"Incertidumbre del área de un cuadrado","requisito":"RF-21","objetivo":"Verificar ?_A² = ¼ ? ??² d?² en el celular con el caso cerrado ?_A = ?2·?·L.","precondiciones":"","entrada":"Cuadrado de 100 m de lado, ? = 1 m por vértice, k = 2","esperado":"U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,66 m","obtenido":"U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"incertidumbreCuadrado"}
+
+GpsPrecisionTest > incertidumbreCuadrado PASSED
+
+GpsPrecisionTest > fijarEsquina STANDARD_OUT
+    [FU-44] Fijación de una esquina con descarte de saltos
+      Requisito : RF-18
+      Entrada   : 30 lecturas quietas en (10, 20) con ?=1,5 m y 3 saltos de 25 m
+      Esperado  : Esquina a menos de 0,8 m del punto real, al menos los 3 saltos descartados (? 28 lecturas usadas) y ? ? 0,5 m
+      Obtenido  : error=0.52 m, ?=1.52 m, descartadas=4
+    EVIDENCIA_JSON {"id":"FU-44","nombre":"Fijación de una esquina con descarte de saltos","requisito":"RF-18","objetivo":"Verificar el promedio ponderado y el descarte de lecturas a más de 3? (mismo algoritmo que el backend).","precondiciones":"","entrada":"30 lecturas quietas en (10, 20) con ?=1,5 m y 3 saltos de 25 m","esperado":"Esquina a menos de 0,8 m del punto real, al menos los 3 saltos descartados (? 28 lecturas usadas) y ? ? 0,5 m","obtenido":"error=0.52 m, ?=1.52 m, descartadas=4","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"fijarEsquina"}
+
+GpsPrecisionTest > fijarEsquina PASSED
+
+GpsPrecisionTest > resumenCalidadSenal STANDARD_OUT
+    [FU-43] Resumen de la calidad de señal GNSS
+      Requisito : RF-20
+      Entrada   : C/N0 de los satélites usados: 40, 38, 35, 33, 20 y 15 dB-Hz; y una lista vacía
+      Esperado  : 6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 nulo
+      Obtenido  : satélites=6, C/N0=36.5; vacía: 0, null
+    EVIDENCIA_JSON {"id":"FU-43","nombre":"Resumen de la calidad de señal GNSS","requisito":"RF-20","objetivo":"Verificar que se cuentan los satélites usados en la solución y se promedia el C/N0 de los 4 más fuertes.","precondiciones":"","entrada":"C/N0 de los satélites usados: 40, 38, 35, 33, 20 y 15 dB-Hz; y una lista vacía","esperado":"6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 nulo","obtenido":"satélites=6, C/N0=36.5; vacía: 0, null","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"resumenCalidadSenal"}
+
+GpsPrecisionTest > resumenCalidadSenal PASSED
+
+GpsPrecisionTest > jsonDeLecturaGps STANDARD_OUT
+    [FU-47] Datos nuevos de la lectura GPS en el JSON del backend
+      Requisito : RF-18 / RF-20
+      Entrada   : Lectura con esquina 2, 9 satélites y 36 dB-Hz; y lectura sin esos datos
+      Esperado  : La primera incluye las 3 claves; la segunda no incluye ninguna
+      Obtenido  : con datos: {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0,"satellites":9,"cn0_dbhz":36.0,"vertex_id":2} | sin datos: {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0}
+    EVIDENCIA_JSON {"id":"FU-47","nombre":"Datos nuevos de la lectura GPS en el JSON del backend","requisito":"RF-18 / RF-20","objetivo":"Verificar que vertex_id, satellites y cn0_dbhz se envían solo cuando existen (compatibilidad).","precondiciones":"","entrada":"Lectura con esquina 2, 9 satélites y 36 dB-Hz; y lectura sin esos datos","esperado":"La primera incluye las 3 claves; la segunda no incluye ninguna","obtenido":"con datos: {\"lat\":-8.13,\"lon\":-79.04,\"accuracy_m\":3.0,\"timestamp_s\":10.0,\"satellites\":9,\"cn0_dbhz\":36.0,\"vertex_id\":2} | sin datos: {\"lat\":-8.13,\"lon\":-79.04,\"accuracy_m\":3.0,\"timestamp_s\":10.0}","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"jsonDeLecturaGps"}
+
+GpsPrecisionTest > jsonDeLecturaGps PASSED
+
+GpsPrecisionTest > poligonoEsquinasFijadas STANDARD_OUT
+    [FU-46] Polígono con esquinas fijadas y cierre
+      Requisito : RF-18 / RF-19
+      Entrada   : Terreno 100×60 m: 60 lecturas quietas por esquina (?=1,5 m) y la primera esquina vuelta a fijar al final
+      Esperado  : 4 vértices, área 6000 m² ± 3 %, cierre informado y área real dentro de ± U95
+      Obtenido  : vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m
+    EVIDENCIA_JSON {"id":"FU-46","nombre":"Polígono con esquinas fijadas y cierre","requisito":"RF-18 / RF-19","objetivo":"Verificar que el celular arma el terreno con las esquinas fijadas y mide el error de cierre.","precondiciones":"","entrada":"Terreno 100×60 m: 60 lecturas quietas por esquina (?=1,5 m) y la primera esquina vuelta a fijar al final","esperado":"4 vértices, área 6000 m² ± 3 %, cierre informado y área real dentro de ± U95","obtenido":"vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"poligonoEsquinasFijadas"}
+
+GpsPrecisionTest > poligonoEsquinasFijadas PASSED
+
+GpsPuenteTest > puenteNoSeCruza STANDARD_OUT
+    [FU-99] Un puente angosto no se cruza al cerrar
+      Requisito : RF-08, RF-19, EX-06
+      Entrada   : Puente 50 × 4 m (200 m²); brújula desviada 4° con deriva 0,15°/m; paso real 0,96 del supuesto; GPS de vuelta corrido de 0 a 8 m hacia el otro lado (anclas ±0,6 m); 10 semillas
+      Esperado  : Antes: se cruzaba en las 10 (área 50–90 m²). Ahora: simple y cerrada en las 10, área entre 150 y 250 m²
+      Obtenido  : simples 10/10, cerradas 10/10, cierre 5.4 m, áreas [176, 176, 176, 176, 176, 176, 176, 176, 176, 176] m²
+    EVIDENCIA_JSON {"id":"FU-99","nombre":"Un puente angosto no se cruza al cerrar","requisito":"RF-08, RF-19, EX-06","objetivo":"Verificar que, en un lugar más angosto que el error del GPS, el ajuste final no cruza un lado sobre el otro: si el GPS lo cruzaría se le cree menos y manda la forma de los pasos.","precondiciones":"","entrada":"Puente 50 × 4 m (200 m²); brújula desviada 4° con deriva 0,15°/m; paso real 0,96 del supuesto; GPS de vuelta corrido de 0 a 8 m hacia el otro lado (anclas ±0,6 m); 10 semillas","esperado":"Antes: se cruzaba en las 10 (área 50–90 m²). Ahora: simple y cerrada en las 10, área entre 150 y 250 m²","obtenido":"simples 10/10, cerradas 10/10, cierre 5.4 m, áreas [176, 176, 176, 176, 176, 176, 176, 176, 176, 176] m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPuenteTest","metodo":"puenteNoSeCruza"}
+
+GpsPuenteTest > puenteNoSeCruza PASSED
+
+GpsPuenteTest > cierreConGpsCorrido STANDARD_OUT
+    [FU-100] Llegar a la partida cierra aunque el GPS del final esté corrido
+      Requisito : RF-19
+      Entrada   : Rectángulo 20 × 12 m por pasos sin error; lecturas quietas del final a 7,2 m de la partida (±1 m informado)
+      Esperado  : closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 % de 64 m)
+      Obtenido  : cerrado=true, cierre de los pasos=0.00 m, área=240 m²
+    EVIDENCIA_JSON {"id":"FU-100","nombre":"Llegar a la partida cierra aunque el GPS del final esté corrido","requisito":"RF-19","objetivo":"Verificar que al volver a la partida y tocar Finalizar no sale «No terminaste en el punto de partida» solo porque el GPS de ese momento está unos metros corrido del de la partida.","precondiciones":"","entrada":"Rectángulo 20 × 12 m por pasos sin error; lecturas quietas del final a 7,2 m de la partida (±1 m informado)","esperado":"closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 % de 64 m)","obtenido":"cerrado=true, cierre de los pasos=0.00 m, área=240 m²","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPuenteTest","metodo":"cierreConGpsCorrido"}
+
+GpsPuenteTest > cierreConGpsCorrido PASSED
+
+GpsQuietoTest > quietoAPie STANDARD_OUT
+    [FU-66] Quieto a pie: ni pasos falsos ni paseo del GPS
+      Requisito : RF-07 / RF-08
+      Entrada   : 3 picos aislados con lecturas GPS que saltan 6 m (Doppler 0 m/s); luego 5 pasos al norte; lectura GPS con Doppler 0,1 m/s y otra con 1,3 m/s
+      Esperado  : Quieto: 1 punto y 0 correcciones; caminando: 6 puntos; solo la lectura con 1,3 m/s corrige
+      Obtenido  : quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos=6; correcciones tras 0,1 m/s=0, tras 1,3 m/s=1
+    EVIDENCIA_JSON {"id":"FU-66","nombre":"Quieto a pie: ni pasos falsos ni paseo del GPS","requisito":"RF-07 / RF-08","objetivo":"Verificar que, quieto con el celular en la mano, el recorrido no avanza aunque haya picos del acelerómetro y el GPS salte varios metros; y que caminando sí avanza y el GPS corrige solo en movimiento.","precondiciones":"","entrada":"3 picos aislados con lecturas GPS que saltan 6 m (Doppler 0 m/s); luego 5 pasos al norte; lectura GPS con Doppler 0,1 m/s y otra con 1,3 m/s","esperado":"Quieto: 1 punto y 0 correcciones; caminando: 6 puntos; solo la lectura con 1,3 m/s corrige","obtenido":"quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos=6; correcciones tras 0,1 m/s=0, tras 1,3 m/s=1","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"quietoAPie"}
+
+GpsQuietoTest > quietoAPie PASSED
+
+GpsQuietoTest > quietoSoloGps STANDARD_OUT
+    [FU-67] Quieto con GPS solo: el Doppler frena el paseo
+      Requisito : RF-08
+      Entrada   : Partida en el origen; 3 lecturas a 8 m (precisión 3 m) con 0,1 m/s; luego una a 20 m con 1,4 m/s
+      Esperado  : Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 puntos en total)
+      Obtenido  : puntos quieto=1, tras moverse=2
+    EVIDENCIA_JSON {"id":"FU-67","nombre":"Quieto con GPS solo: el Doppler frena el paseo","requisito":"RF-08","objetivo":"Verificar que, sin pasos (sin brújula, o en bici, moto o carro), las lecturas con velocidad Doppler casi nula no agregan puntos aunque salten más que su precisión.","precondiciones":"","entrada":"Partida en el origen; 3 lecturas a 8 m (precisión 3 m) con 0,1 m/s; luego una a 20 m con 1,4 m/s","esperado":"Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 puntos en total)","obtenido":"puntos quieto=1, tras moverse=2","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"quietoSoloGps"}
+
+GpsQuietoTest > quietoSoloGps PASSED
+
+GpsQuietoTest > pasosEnRacha STANDARD_OUT
+    [FU-65] Pasos solo en racha de caminata
+      Requisito : RF-07
+      Entrada   : Picos aislados cada 2 s; luego 5 pasos cada 0,5 s
+      Esperado  : 0 pasos por los picos aislados; los 5 pasos de la caminata (los 3 primeros al confirmarse la racha)
+      Obtenido  : aislados=0, caminata por paso=[0, 0, 3, 1, 1]
+    EVIDENCIA_JSON {"id":"FU-65","nombre":"Pasos solo en racha de caminata","requisito":"RF-07","objetivo":"Verificar que un movimiento aislado del celular (mirar la pantalla, girar la muñeca) no cuenta como paso y que una caminata real no pierde sus primeros pasos.","precondiciones":"","entrada":"Picos aislados cada 2 s; luego 5 pasos cada 0,5 s","esperado":"0 pasos por los picos aislados; los 5 pasos de la caminata (los 3 primeros al confirmarse la racha)","obtenido":"aislados=0, caminata por paso=[0, 0, 3, 1, 1]","estado":"APROBADO","clase":"com.metrik.app.gps.GpsQuietoTest","metodo":"pasosEnRacha"}
+
+GpsQuietoTest > pasosEnRacha PASSED
+
+GpsRegresionTest > resultadosFijados STANDARD_OUT
+    REGRESION "rectangulo" to Base(listOf(p(0.0000, 0.0000), p(30.6345, 0.6914), p(29.1748, 20.5672), p(-1.0803, 19.7885)), 604.7197, true, 1.5104),
+    REGRESION "L" to Base(listOf(p(0.0000, 0.0000), p(40.5374, -0.4492), p(40.1385, 15.4394), p(19.8813, 14.7237), p(18.8254, 35.4299), p(-0.5364, 34.4695)), 1011.5271, true, 2.1250),
+    REGRESION "U" to Base(listOf(p(0.0000, 0.0000), p(36.6108, -0.0550), p(35.8455, 30.0518), p(25.9669, 30.0178), p(26.0126, 9.6875), p(9.8538, 10.3830), p(10.4037, 29.5612), p(0.5221, 30.1572)), 762.3844, true, 1.5732),
+    REGRESION "triangulo" to Base(listOf(p(0.0000, 0.0000), p(40.1413, -0.2911), p(13.9565, 29.7918)), 599.9726, true, 4.1638),
+    REGRESION "notch" to Base(listOf(p(0.0000, 0.0000), p(33.5125, 0.9144), p(32.6403, 26.1383), p(16.2323, 25.0491), p(16.3630, 21.0132), p(0.0787, 19.7256)), 745.8848, true, 3.9997),
+    REGRESION "puente_FU99_s1" to Base(listOf(p(0.0000, 0.0000), p(0.3172, -4.0091), p(-46.9384, -11.1238), p(-47.4749, -7.5066), p(-9.4365, -1.8009)), 176.3999, true, 5.3723),
+    REGRESION "cierre_FU100" to Base(listOf(p(0.0000, 0.0000), p(20.0000, 0.0000), p(20.0000, 12.0000), p(-0.0000, 12.0000)), 240.0000, true, 0.0000),
+    REGRESION "sin_gps" to Base(listOf(p(0.0000, 0.0000), p(23.3262, 2.5156), p(21.4378, 16.9080), p(-2.3721, 13.7728)), 337.9189, true, 1.9031),
+    [FU-110] El ajuste GPS no empeora las mediciones que ya salen bien
+      Requisito : RF-08, RF-19, RF-20
+      Entrada   : 8 recorridos deterministas por pasos con brújula desviada y GPS simulado con semilla fija: rectángulo, L, U cóncava, triángulo, rectángulo con escalón, puente FU-99 (semilla 1), cierre FU-100 y recorrido sin GPS
+      Esperado  : Cada escenario igual al valor fijado (vértices ±5 cm, área ±0,5 %, cierre ±5 cm, closed igual) o más cerca de la verdad (error de forma y de área no peores, alguno mejor) sin dejar de cerrar ni cruzarse
+      Obtenido  : rectangulo: igual; L: igual; U: igual; triangulo: mejoró; notch: mejoró; puente_FU99_s1: mejoró; cierre_FU100: igual; sin_gps: mejoró
+    EVIDENCIA_JSON {"id":"FU-110","nombre":"El ajuste GPS no empeora las mediciones que ya salen bien","requisito":"RF-08, RF-19, RF-20","objetivo":"Guardia de regresión: fijar el resultado actual del ajuste final (vértices, área, cierre) en recorridos representativos para que un arreglo del final de la medición no cambie lo que ya sale bien.","precondiciones":"","entrada":"8 recorridos deterministas por pasos con brújula desviada y GPS simulado con semilla fija: rectángulo, L, U cóncava, triángulo, rectángulo con escalón, puente FU-99 (semilla 1), cierre FU-100 y recorrido sin GPS","esperado":"Cada escenario igual al valor fijado (vértices ±5 cm, área ±0,5 %, cierre ±5 cm, closed igual) o más cerca de la verdad (error de forma y de área no peores, alguno mejor) sin dejar de cerrar ni cruzarse","obtenido":"rectangulo: igual; L: igual; U: igual; triangulo: mejoró; notch: mejoró; puente_FU99_s1: mejoró; cierre_FU100: igual; sin_gps: mejoró","estado":"APROBADO","clase":"com.metrik.app.gps.GpsRegresionTest","metodo":"resultadosFijados"}
+
+GpsRegresionTest > resultadosFijados PASSED
+
+GpsRegresionTest > laGuardiaDistingueMejoraDeEmpeoro PASSED
+
+GpsSenalTest > recorridoMuyPequeno STANDARD_OUT
+    [FU-71] Recorrido demasiado pequeño para GPS
+      Requisito : RF-08 / EX-04
+      Entrada   : Lecturas con precisión 8 m en un recorrido de ~9 × 9 m
+      Esperado  : Fase READY, sin polígono, mensaje que recomienda «Medir un ambiente»
+      Obtenido  : fase=READY, polígono=0, error=Recorrido muy pequeño para GPS: abarca 12 m y cada lectura tiene ±8 m de error. Para ambientes o espacios chicos usa «Medir un ambiente» (cámara o pasos); el GPS es para terrenos grandes.
+    EVIDENCIA_JSON {"id":"FU-71","nombre":"Recorrido demasiado pequeño para GPS","requisito":"RF-08 / EX-04","objetivo":"Verificar que, si lo recorrido no es claramente mayor que el error del GPS, no se dibuja un polígono sin sentido y se recomienda medir como ambiente.","precondiciones":"","entrada":"Lecturas con precisión 8 m en un recorrido de ~9 × 9 m","esperado":"Fase READY, sin polígono, mensaje que recomienda «Medir un ambiente»","obtenido":"fase=READY, polígono=0, error=Recorrido muy pequeño para GPS: abarca 12 m y cada lectura tiene ±8 m de error. Para ambientes o espacios chicos usa «Medir un ambiente» (cámara o pasos); el GPS es para terrenos grandes.","estado":"APROBADO","clase":"com.metrik.app.gps.GpsSenalTest","metodo":"recorridoMuyPequeno"}
+
+GpsSenalTest > recorridoMuyPequeno PASSED
+
+GpsSenalTest > terrenoCruzado STANDARD_OUT
+    [FU-72] Terreno GPS que se cruza consigo mismo
+      Requisito : RF-08 / EX-06
+      Entrada   : Recorrido de 100 × 60 m en forma de moño: (0;0) ? (100;60) ? (100;0) ? (0;60), precisión 3 m
+      Esperado  : Fase FINISHED con aviso de que el terreno se cruza consigo mismo
+      Obtenido  : fase=FINISHED, simple=false, error=El terreno se cruza consigo mismo: recorre el borde sin volver por el mismo camino y vuelve al inicio (EX-06).
+    EVIDENCIA_JSON {"id":"FU-72","nombre":"Terreno GPS que se cruza consigo mismo","requisito":"RF-08 / EX-06","objetivo":"Verificar que se avisa cuando el recorrido forma un polígono cruzado (por ejemplo, ida y vuelta en cruz).","precondiciones":"","entrada":"Recorrido de 100 × 60 m en forma de moño: (0;0) ? (100;60) ? (100;0) ? (0;60), precisión 3 m","esperado":"Fase FINISHED con aviso de que el terreno se cruza consigo mismo","obtenido":"fase=FINISHED, simple=false, error=El terreno se cruza consigo mismo: recorre el borde sin volver por el mismo camino y vuelve al inicio (EX-06).","estado":"APROBADO","clase":"com.metrik.app.gps.GpsSenalTest","metodo":"terrenoCruzado"}
+
+GpsSenalTest > terrenoCruzado PASSED
+
+GpsSenalTest > esperaSenalDeExterior STANDARD_OUT
+    [FU-70] La medición de precisión espera señal de exterior
+      Requisito : RF-09
+      Entrada   : 5 lecturas con precisión 15 m (interior) y luego 3 con 4 m (exterior)
+      Esperado  : Con 15 m: 0 lecturas contadas y aviso de señal débil; con 4 m: READY sin aviso
+      Obtenido  : interior: contadas=0, aviso=15.0; exterior: fase=READY, aviso=null
+    EVIDENCIA_JSON {"id":"FU-70","nombre":"La medición de precisión espera señal de exterior","requisito":"RF-09","objetivo":"Verificar que, bajo techo (precisión peor que 6 m), las lecturas no cuentan para la medición de precisión ni para el punto de partida, y que la pantalla avisa que hay que salir al aire libre.","precondiciones":"","entrada":"5 lecturas con precisión 15 m (interior) y luego 3 con 4 m (exterior)","esperado":"Con 15 m: 0 lecturas contadas y aviso de señal débil; con 4 m: READY sin aviso","obtenido":"interior: contadas=0, aviso=15.0; exterior: fase=READY, aviso=null","estado":"APROBADO","clase":"com.metrik.app.gps.GpsSenalTest","metodo":"esperaSenalDeExterior"}
+
+GpsSenalTest > esperaSenalDeExterior PASSED
+
+GpsTraverseTest > sinCierreForzado STANDARD_OUT
+    [FU-76] No se fuerza el cierre si no se volvió a la partida
+      Requisito : RF-19
+      Entrada   : Mismo rectángulo, pero el recorrido termina en (30; 20) y sin lecturas finales
+      Esperado  : closed = false, el último vértice no se mueve a la partida
+      Obtenido  : cerrado=false, cierre=32.2 m, fin=Point(x=3.009335231124015E-14, y=32.199999999999974)
+    EVIDENCIA_JSON {"id":"FU-76","nombre":"No se fuerza el cierre si no se volvió a la partida","requisito":"RF-19","objetivo":"Verificar que, si el recorrido termina lejos del punto de partida, no se reparte un cierre inexistente.","precondiciones":"","entrada":"Mismo rectángulo, pero el recorrido termina en (30; 20) y sin lecturas finales","esperado":"closed = false, el último vértice no se mueve a la partida","obtenido":"cerrado=false, cierre=32.2 m, fin=Point(x=3.009335231124015E-14, y=32.199999999999974)","estado":"APROBADO","clase":"com.metrik.app.gps.GpsTraverseTest","metodo":"sinCierreForzado"}
+
+GpsTraverseTest > sinCierreForzado PASSED
+
+GpsTraverseTest > mediaCircular STANDARD_OUT
+    [FU-77] Rumbo promedio del paso (media circular)
+      Requisito : RF-07
+      Entrada   : Rumbos 350°, 10°, 355°, 5°; y 170°, 190°
+      Esperado  : ? 0° (no 180°) y ? 180°
+      Obtenido  : norte=-0.0°, sur=-180.0°
+    EVIDENCIA_JSON {"id":"FU-77","nombre":"Rumbo promedio del paso (media circular)","requisito":"RF-07","objetivo":"Verificar que el rumbo de cada paso se promedia sin el salto de ±180° (el balanceo del brazo da lecturas a ambos lados del norte).","precondiciones":"","entrada":"Rumbos 350°, 10°, 355°, 5°; y 170°, 190°","esperado":"? 0° (no 180°) y ? 180°","obtenido":"norte=-0.0°, sur=-180.0°","estado":"APROBADO","clase":"com.metrik.app.gps.GpsTraverseTest","metodo":"mediaCircular"}
+
+GpsTraverseTest > mediaCircular PASSED
+
+GpsTraverseTest > poligonalAjustada STANDARD_OUT
+    [FU-75] Poligonal ajustada a las esquinas y cerrada en la partida
+      Requisito : RF-08 / RF-18 / RF-19
+      Entrada   : Rectángulo 100×60 m por pasos: figura girada 8° y escalada 0,94; lado 3 torcido 15° más; GPS en movimiento cada 8 pasos (? 2 m); anclas GPS (? 1,5 m) en las esquinas 1, 2 y 4 (la 3 sin lecturas quietas); lecturas finales en la partida
+      Esperado  : Vértices a < 2 m de los reales, área 6000 m² ± 3 %, cierre repartido (termina en la partida) y el recorrido pasa por las 4 esquinas
+      Obtenido  : errores por vértice=[0.00, 0.73, 0.92, 1.53], área=6059.9, cierre=1.65 m, cerrado=true, pasa por las esquinas=true, fin del recorrido=Point(x=-5.9674487573602164E-15, y=-7.105427357601002E-15)
+    EVIDENCIA_JSON {"id":"FU-75","nombre":"Poligonal ajustada a las esquinas y cerrada en la partida","requisito":"RF-08 / RF-18 / RF-19","objetivo":"Verificar que, con las esquinas marcadas, el GPS de cada tramo y la posición GPS promediada en 3 de ellas, el polígono queda en las esquinas reales aunque la brújula haya girado la figura y torcido un lado, que el cierre se reparte hasta terminar exactamente en la partida y que el recorrido corregido pasa por cada esquina.","precondiciones":"","entrada":"Rectángulo 100×60 m por pasos: figura girada 8° y escalada 0,94; lado 3 torcido 15° más; GPS en movimiento cada 8 pasos (? 2 m); anclas GPS (? 1,5 m) en las esquinas 1, 2 y 4 (la 3 sin lecturas quietas); lecturas finales en la partida","esperado":"Vértices a < 2 m de los reales, área 6000 m² ± 3 %, cierre repartido (termina en la partida) y el recorrido pasa por las 4 esquinas","obtenido":"errores por vértice=[0.00, 0.73, 0.92, 1.53], área=6059.9, cierre=1.65 m, cerrado=true, pasa por las esquinas=true, fin del recorrido=Point(x=-5.9674487573602164E-15, y=-7.105427357601002E-15)","estado":"APROBADO","clase":"com.metrik.app.gps.GpsTraverseTest","metodo":"poligonalAjustada"}
+
+GpsTraverseTest > poligonalAjustada PASSED
+
+CargaApiTest > consultasEnParalelo STANDARD_OUT
+    [FL-01] Carga: 2 000 consultas de proyectos con 50 en paralelo
+      Requisito : RNF-01
+      Entrada   : 2 000 × GET /projects, 50 corrutinas en paralelo, servidor simulado local
+      Esperado  : 0 fallas; se registra el tiempo total y el rendimiento (consultas/s)
+      Obtenido  : 2000 consultas, 0 fallaron, 2000 recibidas por el servidor, 405 ms (4938 consultas/s)
+    EVIDENCIA_JSON {"id":"FL-01","nombre":"Carga: 2 000 consultas de proyectos con 50 en paralelo","requisito":"RNF-01","objetivo":"Medir fallas y tiempo del cliente ante muchas consultas simultáneas.","precondiciones":"","entrada":"2 000 × GET /projects, 50 corrutinas en paralelo, servidor simulado local","esperado":"0 fallas; se registra el tiempo total y el rendimiento (consultas/s)","obtenido":"2000 consultas, 0 fallaron, 2000 recibidas por el servidor, 405 ms (4938 consultas/s)","estado":"APROBADO","clase":"com.metrik.app.load.CargaApiTest","metodo":"consultasEnParalelo"}
+
+CargaApiTest > consultasEnParalelo PASSED
+
+CargaApiTest > iniciosDeSesion STANDARD_OUT
+    [FL-02] Carga: 500 inicios de sesión simultáneos (login + /me)
+      Requisito : RNF-01
+      Entrada   : 500 × login (POST /auth/login + GET /auth/me), 50 en paralelo, una sesión por cliente
+      Esperado  : 0 fallas y 1 000 peticiones recibidas; se registra tiempo y rendimiento
+      Obtenido  : 500 inicios de sesión, 0 fallaron, 1000 peticiones, 777 ms (643 inicios/s)
+    EVIDENCIA_JSON {"id":"FL-02","nombre":"Carga: 500 inicios de sesión simultáneos (login + /me)","requisito":"RNF-01","objetivo":"Medir fallas y tiempo del flujo de inicio de sesión repetido muchas veces a la vez.","precondiciones":"","entrada":"500 × login (POST /auth/login + GET /auth/me), 50 en paralelo, una sesión por cliente","esperado":"0 fallas y 1 000 peticiones recibidas; se registra tiempo y rendimiento","obtenido":"500 inicios de sesión, 0 fallaron, 1000 peticiones, 777 ms (643 inicios/s)","estado":"APROBADO","clase":"com.metrik.app.load.CargaApiTest","metodo":"iniciosDeSesion"}
+
+CargaApiTest > iniciosDeSesion PASSED
+
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.robolectric.nativeruntime.DefaultNativeRuntimeLoader in an unnamed module
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+
+> Task :app:testDebugUnitTest
+
+DesignScreenshotsTest > p11_dashboard PASSED
+
+DesignScreenshotsTest > p08_plano_y_ml PASSED
+
+DesignScreenshotsTest > p15_renombrar PASSED
+
+DesignScreenshotsTest > p02_registro PASSED
+
+DesignScreenshotsTest > p06_plano_suavizado PASSED
+
+DesignScreenshotsTest > p03_proyectos PASSED
+
+DesignScreenshotsTest > p10_ajustes PASSED
+
+DesignScreenshotsTest > p01_login PASSED
+
+DesignScreenshotsTest > p14_referencia_gps PASSED
+
+DesignScreenshotsTest > p13_gps_transporte PASSED
+
+DesignScreenshotsTest > p04_detalle_proyecto PASSED
+
+DesignScreenshotsTest > p12_calibracion PASSED
+
+DesignScreenshotsTest > p03b_proyectos_vacio PASSED
+
+DesignScreenshotsTest > p07_gps PASSED
+
+DesignScreenshotsTest > p09_validacion PASSED
+
+DesignScreenshotsTest > p05_midiendo PASSED
+
+SensorsTest > odometroAcumula STANDARD_OUT
+    [FU-10] Odómetro acumula distancia y descarta temblor
+      Requisito : RF-01
+      Entrada   : Puntos a 0, 1 mm, 1 m, 2 m y 3 m en línea recta
+      Esperado  : Total 3.0 m, tramo 3.0 m, 4 puntos en el trazo
+      Obtenido  : total=3.0, tramo=3.0, puntos=4
+    EVIDENCIA_JSON {"id":"FU-10","nombre":"Odómetro acumula distancia y descarta temblor","requisito":"RF-01","objetivo":"Verificar que el odómetro suma la distancia del tramo como una rueda e ignora el temblor < 5 mm.","precondiciones":"","entrada":"Puntos a 0, 1 mm, 1 m, 2 m y 3 m en línea recta","esperado":"Total 3.0 m, tramo 3.0 m, 4 puntos en el trazo","obtenido":"total=3.0, tramo=3.0, puntos=4","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"odometroAcumula"}
+
+SensorsTest > odometroAcumula PASSED
+
+SensorsTest > miraSobreElPiso STANDARD_OUT
+    [FU-33] Mira sobre el piso
+      Requisito : RF-01
+      Entrada   : Celular a 1,40 m del piso mirando 45° hacia abajo hacia ?Z; luego horizontal; luego 12° (punto a 6,6 m)
+      Esperado  : Punto a 1,40 m adelante: (0; 1,40); null; null
+      Obtenido  : punto=(0.000; 1.400), horizontal=null, lejos=null
+    EVIDENCIA_JSON {"id":"FU-33","nombre":"Mira sobre el piso","requisito":"RF-01","objetivo":"Verificar dónde toca el piso el rayo de la mira y que se descarta si apunta al horizonte o muy lejos.","precondiciones":"","entrada":"Celular a 1,40 m del piso mirando 45° hacia abajo hacia ?Z; luego horizontal; luego 12° (punto a 6,6 m)","esperado":"Punto a 1,40 m adelante: (0; 1,40); null; null","obtenido":"punto=(0.000; 1.400), horizontal=null, lejos=null","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"miraSobreElPiso"}
+
+SensorsTest > miraSobreElPiso PASSED
+
+SensorsTest > compuertaDeCalibracion STANDARD_OUT
+    [FU-29] Calibración de ARCore antes de medir
+      Requisito : EX-02
+      Entrada   : Seguimiento en 0, 1.0 y 1.6 s; pérdida en 2 s; seguimiento en 2.5 y 4.1 s
+      Esperado  : false, false, true, false, false, true
+      Obtenido  : [false, false, true, false, false, true]
+    EVIDENCIA_JSON {"id":"FU-29","nombre":"Calibración de ARCore antes de medir","requisito":"EX-02","objetivo":"Verificar que la pose solo se usa tras 1,5 s de seguimiento continuo y que una pérdida reinicia la espera.","precondiciones":"","entrada":"Seguimiento en 0, 1.0 y 1.6 s; pérdida en 2 s; seguimiento en 2.5 y 4.1 s","esperado":"false, false, true, false, false, true","obtenido":"[false, false, true, false, false, true]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"compuertaDeCalibracion"}
+
+SensorsTest > compuertaDeCalibracion PASSED
+
+SensorsTest > derivaAlRecuperar STANDARD_OUT
+    [FU-28] Deriva al recuperar el seguimiento no suma distancia
+      Requisito : EX-02
+      Entrada   : Quieto en 0; seguimiento perdido 2 s; vuelve en 0,9 m (deriva lenta, 0,45 m/s); luego camina 1 m
+      Esperado  : Total 1,0 m (solo lo caminado), 1 salto, trazo 0 ? 1 m
+      Obtenido  : total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]
+    EVIDENCIA_JSON {"id":"FU-28","nombre":"Deriva al recuperar el seguimiento no suma distancia","requisito":"EX-02","objetivo":"Verificar que, quieto, la pose corrida de ARCore al recuperar el seguimiento se reengancha sin sumar metros.","precondiciones":"","entrada":"Quieto en 0; seguimiento perdido 2 s; vuelve en 0,9 m (deriva lenta, 0,45 m/s); luego camina 1 m","esperado":"Total 1,0 m (solo lo caminado), 1 salto, trazo 0 ? 1 m","obtenido":"total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"derivaAlRecuperar"}
+
+SensorsTest > derivaAlRecuperar PASSED
+
+SensorsTest > alturaDelPiso STANDARD_OUT
+    [FU-32] Altura del piso sin plano de ARCore
+      Requisito : RF-01
+      Entrada   : Celular a y=0; 200 puntos del piso en y??1,40 (±1 cm); 60 de una mesa en y=?0,65; 30 sueltos entre ?2,0 y ?0,5; luego un plano en y=?1,38
+      Esperado  : Piso ? ?1,40 m (± 2 cm) por puntos; ?1,38 m con el plano
+      Obtenido  : por puntos=-1.400 m, con plano=-1.38 m
+    EVIDENCIA_JSON {"id":"FU-32","nombre":"Altura del piso sin plano de ARCore","requisito":"RF-01","objetivo":"Verificar que la altura del piso se estima con la nube de puntos aunque ARCore no declare un plano, ignorando una mesa y puntos sueltos, y que un plano real tiene prioridad.","precondiciones":"","entrada":"Celular a y=0; 200 puntos del piso en y??1,40 (±1 cm); 60 de una mesa en y=?0,65; 30 sueltos entre ?2,0 y ?0,5; luego un plano en y=?1,38","esperado":"Piso ? ?1,40 m (± 2 cm) por puntos; ?1,38 m con el plano","obtenido":"por puntos=-1.400 m, con plano=-1.38 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"alturaDelPiso"}
+
+SensorsTest > alturaDelPiso PASSED
+
+SensorsTest > detectorDePasos STANDARD_OUT
+    [FU-13] Detector de pasos del acelerómetro
+      Requisito : EX-03
+      Entrada   : Señal 9.81 + 3·sen(2?·2t) m/s² muestreada a 50 Hz + vibración de 0.2 m/s²
+      Esperado  : 20 pasos (± 1)
+      Obtenido  : 20 pasos
+    EVIDENCIA_JSON {"id":"FU-13","nombre":"Detector de pasos del acelerómetro","requisito":"EX-03","objetivo":"Verificar el conteo de pasos con una señal de caminata simulada de 2 pasos/s durante 10 s.","precondiciones":"","entrada":"Señal 9.81 + 3·sen(2?·2t) m/s² muestreada a 50 Hz + vibración de 0.2 m/s²","esperado":"20 pasos (± 1)","obtenido":"20 pasos","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"detectorDePasos"}
+
+SensorsTest > detectorDePasos PASSED
+
+SensorsTest > gpsQuietoNoAvanza STANDARD_OUT
+    [FU-40] GPS: quieto no avanza aunque la señal pasee
+      Requisito : RF-08
+      Entrada   : Partida en el origen; 60 lecturas (1 por s) paseando hasta 2,5 m del origen con precisión 5 m
+      Esperado  : 0 puntos agregados a pie sin pasos y 0 en carro (el paseo no supera la precisión de 5 m)
+      Obtenido  : a pie=0, carro=0
+    EVIDENCIA_JSON {"id":"FU-40","nombre":"GPS: quieto no avanza aunque la señal pasee","requisito":"RF-08","objetivo":"Verificar que, quieto, las lecturas que 'pasean' varios metros no agregan recorrido: a pie por falta de pasos y en vehículo por el avance mínimo.","precondiciones":"","entrada":"Partida en el origen; 60 lecturas (1 por s) paseando hasta 2,5 m del origen con precisión 5 m","esperado":"0 puntos agregados a pie sin pasos y 0 en carro (el paseo no supera la precisión de 5 m)","obtenido":"a pie=0, carro=0","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsQuietoNoAvanza"}
+
+SensorsTest > gpsQuietoNoAvanza PASSED
+
+SensorsTest > gpsPasosYBrujula STANDARD_OUT
+    [FU-41] GPS a pie: pasos + brújula corregidos con GPS
+      Requisito : RF-08
+      Entrada   : Cuadrado de 21×21 m (30 pasos por lado); largo real 0,77 m pero calibrado 0,70 m (?9 %); brújula desviada 8°; GPS cada 2 pasos con ruido de 4 m (precisión 5 m)
+      Esperado  : Partida + un punto por paso (121); error de área menor que solo con pasos y menor al 10 %
+      Obtenido  : puntos=121, área real=533.6 m², combinada=486.7 m² (8.8 %), solo pasos=441.0 m² (17.4 %)
+    EVIDENCIA_JSON {"id":"FU-41","nombre":"GPS a pie: pasos + brújula corregidos con GPS","requisito":"RF-08","objetivo":"Verificar que la combinación sigue la caminata con línea continua y que el GPS corrige los errores de los pasos (largo de paso y brújula).","precondiciones":"","entrada":"Cuadrado de 21×21 m (30 pasos por lado); largo real 0,77 m pero calibrado 0,70 m (?9 %); brújula desviada 8°; GPS cada 2 pasos con ruido de 4 m (precisión 5 m)","esperado":"Partida + un punto por paso (121); error de área menor que solo con pasos y menor al 10 %","obtenido":"puntos=121, área real=533.6 m², combinada=486.7 m² (8.8 %), solo pasos=441.0 m² (17.4 %)","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsPasosYBrujula"}
+
+SensorsTest > gpsPasosYBrujula PASSED
+
+SensorsTest > miraQuietaYBarrido STANDARD_OUT
+    [FU-34] Mira: temblor quieto no suma, barrido deliberado sí
+      Requisito : RF-01
+      Entrada   : Celular fijo; 5 s de mira temblando ±5 cm; la mira avanza 1 m en 2 s; luego camina 1 m más
+      Esperado  : 0 m con temblor; ~0,9 m tras el barrido (de a 30 cm); 2,0 m (± 6 cm) al final
+      Obtenido  : temblor=0.0 m, barrido=0.904138126514911 m, total tras caminar=2.0041381265149107 m
+    EVIDENCIA_JSON {"id":"FU-34","nombre":"Mira: temblor quieto no suma, barrido deliberado sí","requisito":"RF-01","objetivo":"Verificar que, con la persona quieta, el temblor de la mira (±5 cm) no suma y que llevar la mira 1 m a lo largo de la pared sí suma, como una rueda empujada.","precondiciones":"","entrada":"Celular fijo; 5 s de mira temblando ±5 cm; la mira avanza 1 m en 2 s; luego camina 1 m más","esperado":"0 m con temblor; ~0,9 m tras el barrido (de a 30 cm); 2,0 m (± 6 cm) al final","obtenido":"temblor=0.0 m, barrido=0.904138126514911 m, total tras caminar=2.0041381265149107 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"miraQuietaYBarrido"}
+
+SensorsTest > miraQuietaYBarrido PASSED
+
+SensorsTest > saltoPorVelocidad STANDARD_OUT
+    [FU-27] Saltos del seguimiento por velocidad imposible
+      Requisito : EX-02
+      Entrada   : Camina 1 m en 1 s; luego salta 0,8 m en 0,1 s (8 m/s); luego sigue 1 m en 1 s
+      Esperado  : Total 2,0 m, 1 salto y trazo continuo 0 ? 1 ? 2 m (sin línea cruzada)
+      Obtenido  : total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]
+    EVIDENCIA_JSON {"id":"FU-27","nombre":"Saltos del seguimiento por velocidad imposible","requisito":"EX-02","objetivo":"Verificar que un salto de posición imposible al caminar (piso liso, ARCore se relocaliza) no suma distancia.","precondiciones":"","entrada":"Camina 1 m en 1 s; luego salta 0,8 m en 0,1 s (8 m/s); luego sigue 1 m en 1 s","esperado":"Total 2,0 m, 1 salto y trazo continuo 0 ? 1 ? 2 m (sin línea cruzada)","obtenido":"total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"saltoPorVelocidad"}
+
+SensorsTest > saltoPorVelocidad PASSED
+
+SensorsTest > pisoEstimado STANDARD_OUT
+    [FU-36] Piso estimado en superficies sin textura
+      Requisito : RF-01
+      Entrada   : Celular en y=0, sin datos ? estimar; luego 100 puntos reales en y=?1,45
+      Esperado  : Estimado ?1,30 m (origen 'estimado'); luego ?1,45 m (origen 'puntos')
+      Obtenido  : estimado=-1.3 (estimado), real=-1.455 (puntos)
+    EVIDENCIA_JSON {"id":"FU-36","nombre":"Piso estimado en superficies sin textura","requisito":"RF-01","objetivo":"Verificar que sin plano ni puntos se puede estimar el piso por la altura del celular y que los datos reales lo reemplazan.","precondiciones":"","entrada":"Celular en y=0, sin datos ? estimar; luego 100 puntos reales en y=?1,45","esperado":"Estimado ?1,30 m (origen 'estimado'); luego ?1,45 m (origen 'puntos')","obtenido":"estimado=-1.3 (estimado), real=-1.455 (puntos)","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"pisoEstimado"}
+
+SensorsTest > pisoEstimado PASSED
+
+SensorsTest > gpsArea STANDARD_OUT
+    [FU-15] Área de un terreno con lecturas GPS
+      Requisito : RF-08
+      Entrada   : Recorrido cada 2 m (precisión 4 m) + 5 lecturas con precisión 30 m
+      Esperado  : Área 6000 m² ± 3 %
+      Obtenido  : área=5899.4 m², perímetro=318.0 m
+    EVIDENCIA_JSON {"id":"FU-15","nombre":"Área de un terreno con lecturas GPS","requisito":"RF-08","objetivo":"Verificar el área en el celular a partir de un recorrido GPS de 100×60 m, descartando lecturas imprecisas.","precondiciones":"","entrada":"Recorrido cada 2 m (precisión 4 m) + 5 lecturas con precisión 30 m","esperado":"Área 6000 m² ± 3 %","obtenido":"área=5899.4 m², perímetro=318.0 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsArea"}
+
+SensorsTest > gpsArea PASSED
+
+SensorsTest > gpsMath STANDARD_OUT
+    [FU-14] GPS: Haversine, proyección y margen de error
+      Requisito : RF-08, RF-09
+      Entrada   : 1° de latitud; 40 lecturas en círculo de 2 m y de 12 m alrededor de Trujillo
+      Esperado  : ?111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar
+      Obtenido  : haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true
+    EVIDENCIA_JSON {"id":"FU-14","nombre":"GPS: Haversine, proyección y margen de error","requisito":"RF-08, RF-09","objetivo":"Verificar los cálculos GPS del celular: distancia geodésica, CEP con lecturas quietas y decisión de calibrar.","precondiciones":"","entrada":"1° de latitud; 40 lecturas en círculo de 2 m y de 12 m alrededor de Trujillo","esperado":"?111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar","obtenido":"haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsMath"}
+
+SensorsTest > gpsMath PASSED
+
+SensorsTest > gpsAnclaFalsa STANDARD_OUT
+    [FU-38] GPS: se recupera de un ancla falsa (rebote de señal)
+      Requisito : RF-08
+      Entrada   : Ancla falsa a 40 m; luego 8 lecturas reales cada 1 s caminando 1,3 m/s desde el origen (precisión 4 m)
+      Esperado  : Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3; después solo al avanzar ? 4 m (la precisión)
+      Obtenido  : primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]
+    EVIDENCIA_JSON {"id":"FU-38","nombre":"GPS: se recupera de un ancla falsa (rebote de señal)","requisito":"RF-08","objetivo":"Verificar que si la primera lectura aceptada era un rebote, las lecturas buenas siguientes no quedan bloqueadas como 'salto imposible'.","precondiciones":"","entrada":"Ancla falsa a 40 m; luego 8 lecturas reales cada 1 s caminando 1,3 m/s desde el origen (precisión 4 m)","esperado":"Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3; después solo al avanzar ? 4 m (la precisión)","obtenido":"primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsAnclaFalsa"}
+
+SensorsTest > gpsAnclaFalsa PASSED
+
+SensorsTest > giroConCruce STANDARD_OUT
+    [FU-12] Giro entre esquinas con cruce de ±180°
+      Requisito : RF-02
+      Entrada   : Rumbo 170° ? 179° ? -175° ? -98° (giro real ? 92°)
+      Esperado  : Giro crudo 92°, ajustado 90°
+      Obtenido  : crudo=92.0°, ajustado=90.0°
+    EVIDENCIA_JSON {"id":"FU-12","nombre":"Giro entre esquinas con cruce de ±180°","requisito":"RF-02","objetivo":"Verificar que el rumbo del giroscopio se desenrolla y el giro se ajusta a 90°.","precondiciones":"","entrada":"Rumbo 170° ? 179° ? -175° ? -98° (giro real ? 92°)","esperado":"Giro crudo 92°, ajustado 90°","obtenido":"crudo=92.0°, ajustado=90.0°","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"giroConCruce"}
+
+SensorsTest > giroConCruce PASSED
+
+SensorsTest > avisosSinParpadeo STANDARD_OUT
+    [FU-30] Avisos sin parpadeo
+      Requisito : EX-02
+      Entrada   : "A" un frame (0 s) y nada a 0,03 s; luego "B" desde 1 s hasta 1,8 s
+      Esperado  : null, null, null, null, B
+      Obtenido  : [null, null, null, null, B]
+    EVIDENCIA_JSON {"id":"FU-30","nombre":"Avisos sin parpadeo","requisito":"EX-02","objetivo":"Verificar que un aviso de ARCore solo se muestra si se mantiene 0,7 s y que los cambios de un frame se ignoran.","precondiciones":"","entrada":"\"A\" un frame (0 s) y nada a 0,03 s; luego \"B\" desde 1 s hasta 1,8 s","esperado":"null, null, null, null, B","obtenido":"[null, null, null, null, B]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"avisosSinParpadeo"}
+
+SensorsTest > avisosSinParpadeo PASSED
+
+SensorsTest > quietoConBalanceo STANDARD_OUT
+    [FU-31] Quieto con balanceo no suma distancia
+      Requisito : RF-01
+      Entrada   : 10 s quieto con balanceo de ±4 cm a 30 Hz; luego 3 m en línea recta a 1 m/s con el mismo balanceo lateral
+      Esperado  : 0 m quieto; 3 m (± 10 cm) al caminar
+      Obtenido  : quieto=0.0 m, caminando=3.087776144478019 m
+    EVIDENCIA_JSON {"id":"FU-31","nombre":"Quieto con balanceo no suma distancia","requisito":"RF-01","objetivo":"Verificar que el balanceo natural del cuerpo estando quieto (±4 cm) no suma metros y que caminar sí se mide completo.","precondiciones":"","entrada":"10 s quieto con balanceo de ±4 cm a 30 Hz; luego 3 m en línea recta a 1 m/s con el mismo balanceo lateral","esperado":"0 m quieto; 3 m (± 10 cm) al caminar","obtenido":"quieto=0.0 m, caminando=3.087776144478019 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"quietoConBalanceo"}
+
+SensorsTest > quietoConBalanceo PASSED
+
+SensorsTest > saltoDeMiraNoFrena STANDARD_OUT
+    [FU-37] Tras un salto de la mira se sigue midiendo
+      Requisito : RF-01
+      Entrada   : Camina 1 m a 1 m/s con la mira; la mira salta 1,5 m en un frame; sigue caminando 1 m
+      Esperado  : Total 2,0 m (± 6 cm) y 1 salto
+      Obtenido  : total=1.9666666666666668 m, saltos=1
+    EVIDENCIA_JSON {"id":"FU-37","nombre":"Tras un salto de la mira se sigue midiendo","requisito":"RF-01","objetivo":"Verificar que, caminando, un salto brusco de la mira (inclinar el celular rápido) se descarta pero la medición continúa al instante.","precondiciones":"","entrada":"Camina 1 m a 1 m/s con la mira; la mira salta 1,5 m en un frame; sigue caminando 1 m","esperado":"Total 2,0 m (± 6 cm) y 1 salto","obtenido":"total=1.9666666666666668 m, saltos=1","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"saltoDeMiraNoFrena"}
+
+SensorsTest > saltoDeMiraNoFrena PASSED
+
+SensorsTest > perdidaDeSeguimiento STANDARD_OUT
+    [FU-11] Tiempo sin seguimiento y relocalización
+      Requisito : EX-02
+      Entrada   : Seguimiento perdido 1.5 s y luego salto de 3 m
+      Esperado  : trackingLoss=1.5 s, saltos=1, total=0
+      Obtenido  : pérdida=1.5 s, saltos=1, total=0.0
+    EVIDENCIA_JSON {"id":"FU-11","nombre":"Tiempo sin seguimiento y relocalización","requisito":"EX-02","objetivo":"Verificar que se mide el tiempo sin seguimiento de ARCore y que un salto > 1 m no suma distancia.","precondiciones":"","entrada":"Seguimiento perdido 1.5 s y luego salto de 3 m","esperado":"trackingLoss=1.5 s, saltos=1, total=0","obtenido":"pérdida=1.5 s, saltos=1, total=0.0","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"perdidaDeSeguimiento"}
+
+SensorsTest > perdidaDeSeguimiento PASSED
+
+SensorsTest > gpsPuntoDePartida STANDARD_OUT
+    [FU-39] GPS: punto de partida desde la calibración
+      Requisito : RF-08
+      Entrada   : 14 lecturas en el origen con precisión 3 m y 1 lectura a 30 m con precisión 20 m
+      Esperado  : Partida a menos de 0,2 m del origen; precisión 3 m
+      Obtenido  : distancia al origen=0.048 m, precisión=3.0 m
+    EVIDENCIA_JSON {"id":"FU-39","nombre":"GPS: punto de partida desde la calibración","requisito":"RF-08","objetivo":"Verificar que el punto de partida es el promedio ponderado por precisión de las lecturas quietas y que una lectura imprecisa pesa poco.","precondiciones":"","entrada":"14 lecturas en el origen con precisión 3 m y 1 lectura a 30 m con precisión 20 m","esperado":"Partida a menos de 0,2 m del origen; precisión 3 m","obtenido":"distancia al origen=0.048 m, precisión=3.0 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsPuntoDePartida"}
+
+SensorsTest > gpsPuntoDePartida PASSED
+
+SensorsTest > cortesBrevesNoTraban STANDARD_OUT
+    [FU-35] Cortes breves del seguimiento no traban la calibración
+      Requisito : EX-02
+      Entrada   : Seguimiento desde 0 s con cortes de 0,1 s cada 0,5 s; consulta a 1,6 s
+      Esperado  : Calibración lista a 1,6 s
+      Obtenido  : listo=true
+    EVIDENCIA_JSON {"id":"FU-35","nombre":"Cortes breves del seguimiento no traban la calibración","requisito":"EX-02","objetivo":"Verificar que cortes del seguimiento de un instante (< 0,3 s) no reinician la espera de calibración.","precondiciones":"","entrada":"Seguimiento desde 0 s con cortes de 0,1 s cada 0,5 s; consulta a 1,6 s","esperado":"Calibración lista a 1,6 s","obtenido":"listo=true","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"cortesBrevesNoTraban"}
+
+SensorsTest > cortesBrevesNoTraban PASSED
+
+HumoTest > geometriaBasica STANDARD_OUT
+    [FH-01] Humo: el núcleo geométrico calcula área y perímetro
+      Requisito : RF-06
+      Entrada   : Rectángulo 5×4 m
+      Esperado  : 20 m² y 18 m
+      Obtenido  : área=20.0 m², perímetro=18.0 m
+    EVIDENCIA_JSON {"id":"FH-01","nombre":"Humo: el núcleo geométrico calcula área y perímetro","requisito":"RF-06","objetivo":"Comprobar que el cálculo básico responde.","precondiciones":"","entrada":"Rectángulo 5×4 m","esperado":"20 m² y 18 m","obtenido":"área=20.0 m², perímetro=18.0 m","estado":"APROBADO","clase":"com.metrik.app.smoke.HumoTest","metodo":"geometriaBasica"}
+
+HumoTest > geometriaBasica PASSED
+
+HumoTest > clienteHttp STANDARD_OUT
+    [FH-03] Humo: el cliente HTTP llega al servidor y lee la respuesta
+      Requisito : RNF-09
+      Entrada   : GET /projects contra un servidor simulado que responde []
+      Esperado  : Lista vacía, 1 petición recibida
+      Obtenido  : proyectos=0, peticiones=1
+    EVIDENCIA_JSON {"id":"FH-03","nombre":"Humo: el cliente HTTP llega al servidor y lee la respuesta","requisito":"RNF-09","objetivo":"Comprobar que la app puede hablar con la API.","precondiciones":"","entrada":"GET /projects contra un servidor simulado que responde []","esperado":"Lista vacía, 1 petición recibida","obtenido":"proyectos=0, peticiones=1","estado":"APROBADO","clase":"com.metrik.app.smoke.HumoTest","metodo":"clienteHttp"}
+
+HumoTest > clienteHttp PASSED
+
+HumoTest > suavizadoBasico STANDARD_OUT
+    [FH-02] Humo: un recorrido simple se suaviza a un plano de 4 vértices
+      Requisito : RF-03
+      Entrada   : Recorrido simulado de un rectángulo 5×4 m con ruido
+      Esperado  : Plano cerrado de 4 vértices
+      Obtenido  : vértices=4, cerrado=true
+    EVIDENCIA_JSON {"id":"FH-02","nombre":"Humo: un recorrido simple se suaviza a un plano de 4 vértices","requisito":"RF-03","objetivo":"Comprobar que el suavizado arranca y termina sin error.","precondiciones":"","entrada":"Recorrido simulado de un rectángulo 5×4 m con ruido","esperado":"Plano cerrado de 4 vértices","obtenido":"vértices=4, cerrado=true","estado":"APROBADO","clase":"com.metrik.app.smoke.HumoTest","metodo":"suavizadoBasico"}
+
+HumoTest > suavizadoBasico PASSED
+
+CajaBlancaGeometriaTest > smoothTrackErrores STANDARD_OUT
+    [FB-06] smoothTrack: menos de 3 puntos distintos y recorrido demasiado corto
+      Requisito : RF-03
+      Entrada   : Dos puntos repetidos varias veces; tres puntos separados 1 cm
+      Esperado  : GeometryException con 'al menos 3 puntos distintos' y GeometryException por trazo demasiado corto
+      Obtenido  : 1) 'El recorrido necesita al menos 3 puntos distintos' 2) 'El recorrido es demasiado corto para formar un polígono'
+    EVIDENCIA_JSON {"id":"FB-06","nombre":"smoothTrack: menos de 3 puntos distintos y recorrido demasiado corto","requisito":"RF-03","objetivo":"Cubrir las dos ramas de error al inicio del suavizado.","precondiciones":"","entrada":"Dos puntos repetidos varias veces; tres puntos separados 1 cm","esperado":"GeometryException con 'al menos 3 puntos distintos' y GeometryException por trazo demasiado corto","obtenido":"1) 'El recorrido necesita al menos 3 puntos distintos' 2) 'El recorrido es demasiado corto para formar un polígono'","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"smoothTrackErrores"}
+
+CajaBlancaGeometriaTest > smoothTrackErrores PASSED
+
+CajaBlancaGeometriaTest > isSimple STANDARD_OUT
+    [FB-05] isSimple: lados cruzados, sin cruce y lados que solo se tocan
+      Requisito : RF-06
+      Entrada   : Moño (lados que se cruzan), cuadrado, y polígono en L con un vértice sobre otro lado (contacto)
+      Esperado  : false, true y true
+      Obtenido  : moño=false, cuadrado=true, contacto=true
+    EVIDENCIA_JSON {"id":"FB-05","nombre":"isSimple: lados cruzados, sin cruce y lados que solo se tocan","requisito":"RF-06","objetivo":"Cubrir las ramas de segmentsIntersect (cruce propio, sin cruce, contacto en un extremo) y el salto del último lado.","precondiciones":"","entrada":"Moño (lados que se cruzan), cuadrado, y polígono en L con un vértice sobre otro lado (contacto)","esperado":"false, true y true","obtenido":"moño=false, cuadrado=true, contacto=true","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"isSimple"}
+
+CajaBlancaGeometriaTest > isSimple PASSED
+
+CajaBlancaGeometriaTest > normalize STANDARD_OUT
+    [FB-04] normalize: duplicados, punto de cierre repetido y menos de 3 vértices
+      Requisito : RF-06
+      Entrada   : Cuadrado con un vértice repetido y con el primer punto repetido al final; dos puntos; tres puntos iguales
+      Esperado  : 4 vértices en los dos primeros; GeometryException en los dos últimos
+      Obtenido  : repetido?4 vértices, cierre?4 vértices, 2 puntos?GeometryException, 3 iguales?GeometryException
+    EVIDENCIA_JSON {"id":"FB-04","nombre":"normalize: duplicados, punto de cierre repetido y menos de 3 vértices","requisito":"RF-06","objetivo":"Cubrir las ramas de limpieza de vértices y el error por polígono degenerado.","precondiciones":"","entrada":"Cuadrado con un vértice repetido y con el primer punto repetido al final; dos puntos; tres puntos iguales","esperado":"4 vértices en los dos primeros; GeometryException en los dos últimos","obtenido":"repetido?4 vértices, cierre?4 vértices, 2 puntos?GeometryException, 3 iguales?GeometryException","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"normalize"}
+
+CajaBlancaGeometriaTest > normalize PASSED
+
+CajaBlancaGeometriaTest > closureTolerance STANDARD_OUT
+    [FB-02] closureTolerance: piso (base), tramo proporcional y techo de 3 m
+      Requisito : RF-03
+      Entrada   : Caminos de 10 m, 40 m, 100 m y base 5 m
+      Esperado  : 1.0 (piso), 2.0 (5 % de 40), 3.0 (techo) y base 5 m domina ? 5.0
+      Obtenido  : 10 m?1.0, 40 m?2.0, 100 m?3.0, 100 m con base 5?5.0
+    EVIDENCIA_JSON {"id":"FB-02","nombre":"closureTolerance: piso (base), tramo proporcional y techo de 3 m","requisito":"RF-03","objetivo":"Cubrir las tres ramas de minOf(maxOf(base, 5 % del camino), maxOf(base, 3)).","precondiciones":"","entrada":"Caminos de 10 m, 40 m, 100 m y base 5 m","esperado":"1.0 (piso), 2.0 (5 % de 40), 3.0 (techo) y base 5 m domina ? 5.0","obtenido":"10 m?1.0, 40 m?2.0, 100 m?3.0, 100 m con base 5?5.0","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"closureTolerance"}
+
+CajaBlancaGeometriaTest > closureTolerance PASSED
+
+CajaBlancaGeometriaTest > snapTurnAngle STANDARD_OUT
+    [FB-01] snapTurnAngle: ramas dentro y fuera de la tolerancia (límite exacto)
+      Requisito : RF-02
+      Entrada   : Ángulos 80°, 75° (borde), 74.9°, 100°, 0° y 45° con tolerancia 15°
+      Esperado  : 80?90, 75?90 (borde incluido), 74.9?74.9, 100?90, 0?0 y 45?45 (empate redondea a 90 y queda fuera)
+      Obtenido  : resultados=[90.0, 90.0, 74.9, 90.0, 0.0, 45.0]
+    EVIDENCIA_JSON {"id":"FB-01","nombre":"snapTurnAngle: ramas dentro y fuera de la tolerancia (límite exacto)","requisito":"RF-02","objetivo":"Cubrir ambas ramas de `abs(angulo - cercano) <= tolerancia`, incluido el borde exacto.","precondiciones":"","entrada":"Ángulos 80°, 75° (borde), 74.9°, 100°, 0° y 45° con tolerancia 15°","esperado":"80?90, 75?90 (borde incluido), 74.9?74.9, 100?90, 0?0 y 45?45 (empate redondea a 90 y queda fuera)","obtenido":"resultados=[90.0, 90.0, 74.9, 90.0, 0.0, 45.0]","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"snapTurnAngle"}
+
+CajaBlancaGeometriaTest > snapTurnAngle PASSED
+
+CajaBlancaGeometriaTest > trimLoop STANDARD_OUT
+    [FB-03] trimLoop: trazo corto, sin regreso al inicio y con regreso
+      Requisito : RF-03
+      Entrada   : Trazo de 5 puntos; trazo de 10 puntos que no vuelve al inicio; trazo de 10 puntos que pasa junto al inicio en el punto 8
+      Esperado  : Igual (5), igual (10), recortado a 9 puntos (índices 0 a 8)
+      Obtenido  : corto=5, sin regreso=10, con regreso=9
+    EVIDENCIA_JSON {"id":"FB-03","nombre":"trimLoop: trazo corto, sin regreso al inicio y con regreso","requisito":"RF-03","objetivo":"Cubrir las tres salidas: menos de 6 puntos, punto más cercano fuera de la tolerancia, y recorte.","precondiciones":"","entrada":"Trazo de 5 puntos; trazo de 10 puntos que no vuelve al inicio; trazo de 10 puntos que pasa junto al inicio en el punto 8","esperado":"Igual (5), igual (10), recortado a 9 puntos (índices 0 a 8)","obtenido":"corto=5, sin regreso=10, con regreso=9","estado":"APROBADO","clase":"com.metrik.app.whitebox.CajaBlancaGeometriaTest","metodo":"trimLoop"}
+
+CajaBlancaGeometriaTest > trimLoop PASSED
+
+186 tests completed, 1 failed, 1 skipped
+
+> Task :app:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/Usuario/Desktop/frontend/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///C:/Users/Usuario/Desktop/frontend/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 3s
+33 actionable tasks: 1 executed, 32 up-to-date

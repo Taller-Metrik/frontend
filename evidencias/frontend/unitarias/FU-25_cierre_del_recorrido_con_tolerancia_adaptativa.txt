@@ -1,0 +1,17 @@
+ID:                 FU-25
+Nombre:             Cierre del recorrido con tolerancia adaptativa
+Tipo:               Unitaria (frontend)
+Requisito:          RF-05
+Archivo:            com.metrik.app.core.geometry.GeometryTest :: cierreAdaptativo
+Objetivo:           Verificar que la app reconoce la vuelta al inicio con deriva o pasándose del
+                    inicio, igual que el backend.
+Precondiciones:     Ninguna.
+Datos de entrada:   Cuadrado 15×15 m terminando a 2 m; rectángulo 5×4 m pasándose 1,5 m; cuadrado
+                    con hueco de 6 m
+Resultado esperado: Los dos primeros cerrados; el del hueco de 6 m abierto
+Resultado obtenido: deriva: cerrado=true, lados=4; sobrepaso: cerrado=true, área=20.0 m²; hueco 6 m:
+                    cerrado=false
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:22:09
+Captura:            FU-25_cierre_del_recorrido_con_tolerancia_adaptativa.png

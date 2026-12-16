@@ -1,0 +1,18 @@
+ID:                 FU-83
+Nombre:             Brújula encendida desde la medición de precisión
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.feature.GpsArranqueViewModelTest ::
+                    brujulaEncendidaDesdeLaPrecision
+Objetivo:           Verificar que la brújula se enciende al medir la precisión (se asienta mientras
+                    la persona está quieta) y que no se apaga y vuelve a encender al empezar a
+                    grabar (arranque sin asentar).
+Precondiciones:     Ninguna.
+Datos de entrada:   Medición a pie: medir precisión con 3 lecturas y empezar a grabar
+Resultado esperado: Durante la precisión: 1 suscriptor a la brújula; al grabar: sigue 1 (no se
+                    reinicia)
+Resultado obtenido: brújula al medir precisión=1, al grabar=1
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:41
+Captura:            FU-83_brujula_encendida_desde_la_medicion_de_precision.png

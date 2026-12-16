@@ -1,0 +1,16 @@
+ID:                 FU-97
+Nombre:             Un rebote en la medición de precisión no mueve la partida
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.gps.GpsArranqueGateTest :: reboteNoMueveLaPartida
+Objetivo:           Verificar que la partida es un centro robusto: un rebote de 15 m entre lecturas
+                    buenas se descarta.
+Precondiciones:     Ninguna.
+Datos de entrada:   15 lecturas en (0, 0) con ruido ±0,7 m y precisión 3 m, una de ellas a 15 m con
+                    precisión 2 m
+Resultado esperado: Antes (promedio 1/precisión²): la partida se corre > 1,5 m; ahora < 0,5 m
+Resultado obtenido: antes 2.16 m, ahora 0.12 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:27:24
+Captura:            FU-97_un_rebote_en_la_medicion_de_precision_no_mueve_la_partida.png

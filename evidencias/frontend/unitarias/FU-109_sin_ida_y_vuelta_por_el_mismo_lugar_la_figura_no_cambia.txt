@@ -1,0 +1,17 @@
+ID:                 FU-109
+Nombre:             Sin ida y vuelta por el mismo lugar, la figura no cambia
+Tipo:               Unitaria (frontend)
+Requisito:          RF-19
+Archivo:            com.metrik.app.gps.GpsCorridorTest :: sinCorredorNoCambia
+Objetivo:           Verificar que la regularización del corredor solo actúa cuando hay ida y vuelta
+                    por el mismo lugar: en figuras comunes y en el puente de FU-99 devuelve
+                    exactamente los mismos vértices.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 40 × 25 m, L, figura cóncava (U), puente 50 × 4 m de FU-99 (verdad y
+                    10 ajustes con GPS corrido)
+Resultado esperado: Mismos vértices, sin cambios
+Resultado obtenido: figuras cambiadas: 0 de 14
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:13
+Captura:            FU-109_sin_ida_y_vuelta_por_el_mismo_lugar_la_figura_no_cambia.png

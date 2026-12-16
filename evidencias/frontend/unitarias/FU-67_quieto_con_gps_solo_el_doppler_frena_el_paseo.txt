@@ -1,0 +1,17 @@
+ID:                 FU-67
+Nombre:             Quieto con GPS solo: el Doppler frena el paseo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.gps.GpsQuietoTest :: quietoSoloGps
+Objetivo:           Verificar que, sin pasos (sin brújula, o en bici, moto o carro), las lecturas
+                    con velocidad Doppler casi nula no agregan puntos aunque salten más que su
+                    precisión.
+Precondiciones:     Ninguna.
+Datos de entrada:   Partida en el origen; 3 lecturas a 8 m (precisión 3 m) con 0,1 m/s; luego una a
+                    20 m con 1,4 m/s
+Resultado esperado: Las 3 lecturas quietas no se agregan; la de 1,4 m/s sí (2 puntos en total)
+Resultado obtenido: puntos quieto=1, tras moverse=2
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:25:20
+Captura:            FU-67_quieto_con_gps_solo_el_doppler_frena_el_paseo.png

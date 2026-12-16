@@ -1,0 +1,16 @@
+ID:                 FU-79
+Nombre:             Esquinas al toque solo con GPS (bici, moto, carro)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-18 / RF-19
+Archivo:            com.metrik.app.feature.GpsCornersViewModelTest :: soloGps
+Objetivo:           Verificar que sin pasos (solo GPS) las esquinas al toque también anclan el
+                    polígono y cierran en la partida.
+Precondiciones:     Ninguna.
+Datos de entrada:   Rectángulo 100×60 m con lecturas GPS en movimiento (σ 3 m) cada 2,5 m; esquinas
+                    al toque con 5 s quieto; vuelta a la partida
+Resultado esperado: 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %
+Resultado obtenido: esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:21
+Captura:            FU-79_esquinas_al_toque_solo_con_gps_bici_moto_carro.png

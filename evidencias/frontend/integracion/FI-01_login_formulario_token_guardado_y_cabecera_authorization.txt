@@ -1,0 +1,16 @@
+ID:                 FI-01
+Nombre:             Login: formulario, token guardado y cabecera Authorization
+Tipo:               Integración (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: loginGuardaTokenYLoUsa
+Objetivo:           Verificar que el login envía form-urlencoded, guarda el token y lo usa en la
+                    siguiente petición.
+Precondiciones:     Ninguna.
+Datos de entrada:   Respuestas simuladas de /auth/login y /auth/me
+Resultado esperado: Body username=ana%40metrik.pe…, token guardado, /me con 'Bearer tok123'
+Resultado obtenido: login=POST /api/v1/auth/login body='username=ana%40metrik.pe&password=clave-
+                    segura-123', /me Authorization='Bearer tok123', usuario='Ana'
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:11
+Captura:            FI-01_login_formulario_token_guardado_y_cabecera_authorization.png

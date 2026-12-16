@@ -1,0 +1,15 @@
+ID:                 FI-02
+Nombre:             Mensaje de error del backend
+Tipo:               Integración (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: erroresLegibles
+Objetivo:           Verificar que los errores HTTP de FastAPI se muestran en español al usuario.
+Precondiciones:     Ninguna.
+Datos de entrada:   401 con detail 'Correo o contraseña incorrectos' y 422 con lista de errores
+Resultado esperado: Mensajes legibles
+Resultado obtenido: 401 → 'Correo o contraseña incorrectos' | 422 → 'El modo interior requiere el
+                    trazo'
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:14:18
+Captura:            FI-02_mensaje_de_error_del_backend.png

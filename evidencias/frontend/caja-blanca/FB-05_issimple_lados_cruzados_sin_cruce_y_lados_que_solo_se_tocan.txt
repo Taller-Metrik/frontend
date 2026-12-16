@@ -1,0 +1,16 @@
+ID:                 FB-05
+Nombre:             isSimple: lados cruzados, sin cruce y lados que solo se tocan
+Tipo:               Caja blanca (frontend)
+Requisito:          RF-06
+Archivo:            com.metrik.app.whitebox.CajaBlancaGeometriaTest :: isSimple
+Objetivo:           Cubrir las ramas de segmentsIntersect (cruce propio, sin cruce, contacto en un
+                    extremo) y el salto del último lado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Moño (lados que se cruzan), cuadrado, y polígono en L con un vértice sobre otro
+                    lado (contacto)
+Resultado esperado: false, true y true
+Resultado obtenido: moño=false, cuadrado=true, contacto=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:12:53
+Captura:            FB-05_issimple_lados_cruzados_sin_cruce_y_lados_que_solo_se_tocan.png

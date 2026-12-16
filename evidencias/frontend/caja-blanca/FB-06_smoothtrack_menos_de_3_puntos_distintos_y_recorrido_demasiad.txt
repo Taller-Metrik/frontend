@@ -1,0 +1,16 @@
+ID:                 FB-06
+Nombre:             smoothTrack: menos de 3 puntos distintos y recorrido demasiado corto
+Tipo:               Caja blanca (frontend)
+Requisito:          RF-03
+Archivo:            com.metrik.app.whitebox.CajaBlancaGeometriaTest :: smoothTrackErrores
+Objetivo:           Cubrir las dos ramas de error al inicio del suavizado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Dos puntos repetidos varias veces; tres puntos separados 1 cm
+Resultado esperado: GeometryException con 'al menos 3 puntos distintos' y GeometryException por
+                    trazo demasiado corto
+Resultado obtenido: 1) 'El recorrido necesita al menos 3 puntos distintos' 2) 'El recorrido es
+                    demasiado corto para formar un polígono'
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:13:03
+Captura:            FB-06_smoothtrack_menos_de_3_puntos_distintos_y_recorrido_demasiad.png

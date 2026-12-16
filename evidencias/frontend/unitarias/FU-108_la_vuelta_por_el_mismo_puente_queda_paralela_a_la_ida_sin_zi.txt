@@ -1,0 +1,21 @@
+ID:                 FU-108
+Nombre:             La vuelta por el mismo puente queda paralela a la ida, sin zigzag
+Tipo:               Unitaria (frontend)
+Requisito:          RF-19, RF-21, EX-06
+Archivo:            com.metrik.app.gps.GpsCorridorTest :: vueltaPorElPuenteSinZigzag
+Objetivo:           Verificar que, si se va y se vuelve por el mismo lugar angosto, la vuelta queda
+                    como una franja limpia paralela a la ida (sin lados cortitos espurios ni
+                    cruzarla) y que el resto de la figura no cambia.
+Precondiciones:     Ninguna.
+Datos de entrada:   Puente 35 × 3 m de ida y vuelta + rectángulo 33 × 25 m con escalón de 4,62 m;
+                    vuelta medida en zigzag (4 esquinas amontonadas cerca de la partida, una sobre
+                    la ida)
+Resultado esperado: Vuelta sin lados < 5 m, figura simple, área más cercana a la verdad; partida,
+                    unión y rectángulo intactos (< 5 cm)
+Resultado obtenido: vértices 13 → 10; lados de la vuelta antes [32.04, 12.24, 8.15, 6.66, 2.95] →
+                    después [30.93, 5.00]; simple false → true; área verdad 854.7, antes 866.6,
+                    después 852.8 m²
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:19:07
+Captura:            FU-108_la_vuelta_por_el_mismo_puente_queda_paralela_a_la_ida_sin_zi.png

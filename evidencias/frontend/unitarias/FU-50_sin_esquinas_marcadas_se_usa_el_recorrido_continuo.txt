@@ -1,0 +1,15 @@
+ID:                 FU-50
+Nombre:             Sin esquinas marcadas se usa el recorrido continuo
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.feature.GpsCornersViewModelTest :: sinEsquinas
+Objetivo:           Verificar que, si el usuario no marca esquinas, el terreno sale igual del
+                    recorrido (cerrado en la partida).
+Precondiciones:     Ninguna.
+Datos de entrada:   Mismo rectángulo sin tocar «Esquina»; termina en la partida
+Resultado esperado: Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hubo esquinas)
+Resultado obtenido: fase=FINISHED, área=6009.9, vértices=4, error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:24:59
+Captura:            FU-50_sin_esquinas_marcadas_se_usa_el_recorrido_continuo.png

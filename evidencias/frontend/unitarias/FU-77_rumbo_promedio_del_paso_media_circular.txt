@@ -1,0 +1,15 @@
+ID:                 FU-77
+Nombre:             Rumbo promedio del paso (media circular)
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.gps.GpsTraverseTest :: mediaCircular
+Objetivo:           Verificar que el rumbo de cada paso se promedia sin el salto de ±180° (el
+                    balanceo del brazo da lecturas a ambos lados del norte).
+Precondiciones:     Ninguna.
+Datos de entrada:   Rumbos 350°, 10°, 355°, 5°; y 170°, 190°
+Resultado esperado: ≈ 0° (no 180°) y ≈ 180°
+Resultado obtenido: norte=-0.0°, sur=-180.0°
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:26:15
+Captura:            FU-77_rumbo_promedio_del_paso_media_circular.png

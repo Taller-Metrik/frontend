@@ -1,0 +1,17 @@
+ID:                 FU-42
+Nombre:             GPS a pie en el ViewModel: quieto no avanza, caminando dibuja cada paso
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.feature.ViewModelsTest :: gpsAPieConPasos
+Objetivo:           Verificar con el ViewModel completo que sin pasos el GPS que pasea no mueve el
+                    recorrido y que cada paso con brújula agrega un punto.
+Precondiciones:     Ninguna.
+Datos de entrada:   Calibración de 15 lecturas en el origen; A) 30 lecturas paseando ±3 m sin pasos;
+                    B) 10 pasos al norte de 0,70 m sin GPS
+Resultado esperado: A) 1 punto (la partida), 0 correcciones; B) 11 puntos, el último a 7,0 m al
+                    norte
+Resultado obtenido: A) puntos=1, correcciones=0; B) puntos=11, último=(0.00; 7.00)
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:59
+Captura:            FU-42_gps_a_pie_en_el_viewmodel_quieto_no_avanza_caminando_dibuja_.png

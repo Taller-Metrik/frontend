@@ -1,0 +1,15 @@
+ID:                 FU-39
+Nombre:             GPS: punto de partida desde la calibración
+Tipo:               Unitaria (frontend)
+Requisito:          RF-08
+Archivo:            com.metrik.app.sensors.SensorsTest :: gpsPuntoDePartida
+Objetivo:           Verificar que el punto de partida es el promedio ponderado por precisión de las
+                    lecturas quietas y que una lectura imprecisa pesa poco.
+Precondiciones:     Ninguna.
+Datos de entrada:   14 lecturas en el origen con precisión 3 m y 1 lectura a 30 m con precisión 20 m
+Resultado esperado: Partida a menos de 0,2 m del origen; precisión 3 m
+Resultado obtenido: distancia al origen=0.048 m, precisión=3.0 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 00:23:39
+Captura:            FU-39_gps_punto_de_partida_desde_la_calibracion.png
