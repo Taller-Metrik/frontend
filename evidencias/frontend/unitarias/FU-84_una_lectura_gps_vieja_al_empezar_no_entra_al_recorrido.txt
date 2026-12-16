@@ -14,5 +14,5 @@ Resultado obtenido: lecturas en el recorrido=2, descartadas=1, último
                     punto=Point(x=7.999999999874721, y=0.0)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:20:09
+Fecha:              2026-12-16 13:28:02
 Captura:            FU-84_una_lectura_gps_vieja_al_empezar_no_entra_al_recorrido.png

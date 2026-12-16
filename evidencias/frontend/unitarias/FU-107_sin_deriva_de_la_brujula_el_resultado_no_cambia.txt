@@ -13,5 +13,5 @@ Resultado esperado: Diferencia máxima con el ajuste anterior < 5 cm por vértic
 Resultado obtenido: diferencia máx. por vértice: solo pasos 0.000 m, con GPS 0.000 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:11:21
+Fecha:              2026-12-16 13:08:03
 Captura:            FU-107_sin_deriva_de_la_brujula_el_resultado_no_cambia.png

@@ -11,5 +11,5 @@ Resultado esperado: Caminata rechaza ambos; carro acepta el salto y la precisió
 Resultado obtenido: caminata: salto=false, 14 m=false; carro: salto=true, 14 m=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:14:36
+Fecha:              2026-12-16 13:17:12
 Captura:            FU-23_filtro_gps_segun_el_transporte.png

@@ -11,5 +11,5 @@ Resultado esperado: Muro 1: 100.0 mm → 50.0 mm; Euclidiana 6.40 m y Manhattan 
 Resultado obtenido: 1:50 → 100.0 mm; 1:100 → 50.0 mm; Euclidiana 6.40 m; Manhattan 9.00 m
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FC-05_plano_cambio_de_escala_y_distancias.png

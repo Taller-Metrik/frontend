@@ -11,5 +11,5 @@ Resultado esperado: 2 enviados, 0 pendientes, ids remotos asignados
 Resultado obtenido: pendientes antes=2, enviados=2, pendientes después=0, ids remotos=[2, 1]
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FI-09_sincronizacion_de_pendientes_con_room_y_la_api.png

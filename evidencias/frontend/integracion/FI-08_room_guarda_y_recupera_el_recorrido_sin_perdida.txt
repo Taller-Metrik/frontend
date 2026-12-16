@@ -9,8 +9,9 @@ Precondiciones:     Ninguna.
 Datos de entrada:   Recorrido con 3 puntos, 1 lectura GPS y captura ARCore
 Resultado esperado: Objeto leído igual al guardado; la consulta por proyecto filtra
 Resultado obtenido: leído='Aula 201', puntos=3, gps=1, captura=CaptureInfo(odometry=arcore,
-                    trackingLossS=1.25, durationS=21.0, transport=null), en proyecto 1=1
+                    trackingLossS=1.25, durationS=21.0, transport=null, doors=[], startDoor=null),
+                    en proyecto 1=1
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FI-08_room_guarda_y_recupera_el_recorrido_sin_perdida.png

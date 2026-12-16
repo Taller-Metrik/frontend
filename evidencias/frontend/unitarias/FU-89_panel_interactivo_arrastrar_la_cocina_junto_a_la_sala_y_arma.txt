@@ -1,0 +1,20 @@
+ID:                 FU-89
+Nombre:             Panel interactivo: arrastrar la cocina junto a la sala y armar la planta
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: panelInteractivo
+Objetivo:           Verificar que al elegir ambientes aparecen separados en el panel, que al
+                    arrastrar uno y soltarlo junto a otro se pega con imán y queda la unión, y que
+                    la planta se pide al servidor con los puntos de esa unión.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 4×3 y Cocina 3×3 elegidas; la cocina se arrastra hasta 0,3 m del muro
+                    derecho de la sala y se suelta
+Resultado esperado: 2 posiciones iniciales; 1 unión Sala↔Cocina con puntos en ambos muros; petición
+                    sin números de muro (los decide el punto) y con a_point/b_point
+Resultado obtenido: posiciones=2, uniones=[Sala↔Cocina], mensaje=«Cocina» unido a «Sala»,
+                    petición=FloorJoinDto(aSurvey=41, aWall=null, bSurvey=100, bWall=null,
+                    thicknessM=0.15, aPoint=[4.0, 1.6], bPoint=[0.0, 1.4000000000000001])
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:28:42
+Captura:            FU-89_panel_interactivo_arrastrar_la_cocina_junto_a_la_sala_y_arma.png

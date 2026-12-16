@@ -50,110 +50,125 @@ import kotlinx.serialization.json.JsonElement
 <span class="pc" id="L50">    @SerialName(&quot;scale_denominator&quot;) val scaleDenominator: Int? = null,</span>
 <span class="pc" id="L51">    val capture: CaptureDto? = null,</span>
 <span class="pc" id="L52">    val transport: String? = null,</span>
-<span class="nc" id="L53">)</span>
+    /** Etapas del procesamiento en el celular (solo diagnóstico; el servidor no las usa para calcular). */
+<span class="pc" id="L54">    val stages: Map&lt;String, List&lt;List&lt;Double&gt;&gt;&gt;? = null,</span>
+<span class="nc" id="L55">)</span>
 
-<span class="pc" id="L55">@Serializable</span>
-<span class="nc" id="L56">data class SurveyDto(</span>
-<span class="pc" id="L57">    val id: Int,</span>
-<span class="nc" id="L58">    @SerialName(&quot;project_id&quot;) val projectId: Int,</span>
-<span class="pc" id="L59">    val name: String,</span>
-<span class="pc" id="L60">    val mode: String,</span>
-<span class="pc" id="L61">    @SerialName(&quot;area_m2&quot;) val areaM2: Double,</span>
-<span class="pc" id="L62">    @SerialName(&quot;perimeter_m&quot;) val perimeterM: Double,</span>
-<span class="pc" id="L63">    val closed: Boolean = true,</span>
-<span class="pc" id="L64">    @SerialName(&quot;scale_denominator&quot;) val scaleDenominator: Int,</span>
-<span class="pc" id="L65">    val vertices: List&lt;List&lt;Double&gt;&gt; = emptyList(),</span>
-<span class="nc" id="L66">    @SerialName(&quot;wall_lengths_m&quot;) val wallLengthsM: List&lt;Double&gt; = emptyList(),</span>
-<span class="nc" id="L67">    @SerialName(&quot;interior_angles_deg&quot;) val interiorAnglesDeg: List&lt;Double&gt; = emptyList(),</span>
-<span class="nc" id="L68">    @SerialName(&quot;closure_error_m&quot;) val closureErrorM: Double = 0.0,</span>
-<span class="nc" id="L69">    @SerialName(&quot;concave_count&quot;) val concaveCount: Int = 0,</span>
-<span class="nc" id="L70">)</span>
+<span class="pc" id="L57">@Serializable</span>
+<span class="nc" id="L58">data class SurveyDto(</span>
+<span class="pc" id="L59">    val id: Int,</span>
+<span class="nc" id="L60">    @SerialName(&quot;project_id&quot;) val projectId: Int,</span>
+<span class="pc" id="L61">    val name: String,</span>
+<span class="pc" id="L62">    val mode: String,</span>
+<span class="pc" id="L63">    @SerialName(&quot;area_m2&quot;) val areaM2: Double,</span>
+<span class="pc" id="L64">    @SerialName(&quot;perimeter_m&quot;) val perimeterM: Double,</span>
+<span class="pc" id="L65">    val closed: Boolean = true,</span>
+<span class="pc" id="L66">    @SerialName(&quot;scale_denominator&quot;) val scaleDenominator: Int,</span>
+<span class="pc" id="L67">    val vertices: List&lt;List&lt;Double&gt;&gt; = emptyList(),</span>
+<span class="nc" id="L68">    @SerialName(&quot;wall_lengths_m&quot;) val wallLengthsM: List&lt;Double&gt; = emptyList(),</span>
+<span class="nc" id="L69">    @SerialName(&quot;interior_angles_deg&quot;) val interiorAnglesDeg: List&lt;Double&gt; = emptyList(),</span>
+<span class="nc" id="L70">    @SerialName(&quot;closure_error_m&quot;) val closureErrorM: Double = 0.0,</span>
+<span class="nc" id="L71">    @SerialName(&quot;concave_count&quot;) val concaveCount: Int = 0,</span>
+<span class="nc" id="L72">)</span>
 
-<span class="fc" id="L72">@Serializable</span>
-<span class="pc" id="L73">data class WallReferenceDto(@SerialName(&quot;wall_index&quot;) val wallIndex: Int, @SerialName(&quot;readings_m&quot;) val readingsM: List&lt;Double&gt;)</span>
+<span class="fc" id="L74">@Serializable</span>
+<span class="pc" id="L75">data class WallReferenceDto(@SerialName(&quot;wall_index&quot;) val wallIndex: Int, @SerialName(&quot;readings_m&quot;) val readingsM: List&lt;Double&gt;)</span>
 
-<span class="fc" id="L75">@Serializable</span>
-<span class="pc" id="L76">data class ReferencesDto(val walls: List&lt;WallReferenceDto&gt;, @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null)</span>
+<span class="fc" id="L77">@Serializable</span>
+<span class="pc" id="L78">data class ReferencesDto(val walls: List&lt;WallReferenceDto&gt;, @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null)</span>
 
-<span class="nc" id="L78">@Serializable</span>
-<span class="nc" id="L79">data class WallComparisonDto(</span>
-<span class="nc" id="L80">    @SerialName(&quot;wall_index&quot;) val wallIndex: Int,</span>
-<span class="nc" id="L81">    @SerialName(&quot;measured_m&quot;) val measuredM: Double,</span>
-<span class="nc" id="L82">    @SerialName(&quot;real_m&quot;) val realM: Double,</span>
-<span class="nc" id="L83">    @SerialName(&quot;error_m&quot;) val errorM: Double,</span>
-<span class="nc" id="L84">    @SerialName(&quot;rel_error_pct&quot;) val relErrorPct: Double,</span>
-<span class="nc" id="L85">    @SerialName(&quot;needs_extra_reading&quot;) val needsExtraReading: Boolean,</span>
+<span class="nc" id="L80">@Serializable</span>
+<span class="nc" id="L81">data class WallComparisonDto(</span>
+<span class="nc" id="L82">    @SerialName(&quot;wall_index&quot;) val wallIndex: Int,</span>
+<span class="nc" id="L83">    @SerialName(&quot;measured_m&quot;) val measuredM: Double,</span>
+<span class="nc" id="L84">    @SerialName(&quot;real_m&quot;) val realM: Double,</span>
+<span class="nc" id="L85">    @SerialName(&quot;error_m&quot;) val errorM: Double,</span>
+<span class="nc" id="L86">    @SerialName(&quot;rel_error_pct&quot;) val relErrorPct: Double,</span>
+<span class="nc" id="L87">    @SerialName(&quot;needs_extra_reading&quot;) val needsExtraReading: Boolean,</span>
 )
 
-<span class="pc" id="L88">@Serializable</span>
-<span class="nc" id="L89">data class ErrorReportDto(</span>
-<span class="nc" id="L90">    val n: Int,</span>
-<span class="pc" id="L91">    @SerialName(&quot;mae_m&quot;) val maeM: Double,</span>
-<span class="nc" id="L92">    @SerialName(&quot;rmse_m&quot;) val rmseM: Double,</span>
-<span class="nc" id="L93">    @SerialName(&quot;bias_m&quot;) val biasM: Double,</span>
-<span class="nc" id="L94">    @SerialName(&quot;std_m&quot;) val stdM: Double,</span>
-<span class="nc" id="L95">    @SerialName(&quot;mean_rel_error_pct&quot;) val meanRelErrorPct: Double,</span>
-<span class="nc" id="L96">    @SerialName(&quot;area_error_pct&quot;) val areaErrorPct: Double? = null,</span>
-<span class="pc" id="L97">    @SerialName(&quot;meets_target&quot;) val meetsTarget: Boolean,</span>
-<span class="nc" id="L98">    @SerialName(&quot;target_pct&quot;) val targetPct: Double,</span>
-<span class="nc" id="L99">    val walls: List&lt;WallComparisonDto&gt;,</span>
-<span class="nc" id="L100">)</span>
+<span class="pc" id="L90">@Serializable</span>
+<span class="nc" id="L91">data class ErrorReportDto(</span>
+<span class="nc" id="L92">    val n: Int,</span>
+<span class="pc" id="L93">    @SerialName(&quot;mae_m&quot;) val maeM: Double,</span>
+<span class="nc" id="L94">    @SerialName(&quot;rmse_m&quot;) val rmseM: Double,</span>
+<span class="nc" id="L95">    @SerialName(&quot;bias_m&quot;) val biasM: Double,</span>
+<span class="nc" id="L96">    @SerialName(&quot;std_m&quot;) val stdM: Double,</span>
+<span class="nc" id="L97">    @SerialName(&quot;mean_rel_error_pct&quot;) val meanRelErrorPct: Double,</span>
+<span class="nc" id="L98">    @SerialName(&quot;area_error_pct&quot;) val areaErrorPct: Double? = null,</span>
+<span class="pc" id="L99">    @SerialName(&quot;meets_target&quot;) val meetsTarget: Boolean,</span>
+<span class="nc" id="L100">    @SerialName(&quot;target_pct&quot;) val targetPct: Double,</span>
+<span class="nc" id="L101">    val walls: List&lt;WallComparisonDto&gt;,</span>
+<span class="nc" id="L102">)</span>
 
-<span class="pc" id="L102">@Serializable</span>
-<span class="nc" id="L103">data class SurveyValidationDto(</span>
-<span class="nc" id="L104">    @SerialName(&quot;survey_id&quot;) val surveyId: Int,</span>
-<span class="pc" id="L105">    val report: ErrorReportDto,</span>
-<span class="nc" id="L106">    val warnings: List&lt;String&gt; = emptyList(),</span>
-<span class="nc" id="L107">)</span>
+<span class="pc" id="L104">@Serializable</span>
+<span class="nc" id="L105">data class SurveyValidationDto(</span>
+<span class="nc" id="L106">    @SerialName(&quot;survey_id&quot;) val surveyId: Int,</span>
+<span class="pc" id="L107">    val report: ErrorReportDto,</span>
+<span class="nc" id="L108">    val warnings: List&lt;String&gt; = emptyList(),</span>
+<span class="nc" id="L109">)</span>
 
-<span class="nc" id="L109">@Serializable</span>
-<span class="nc" id="L110">data class WallCorrectionDto(</span>
-<span class="nc" id="L111">    @SerialName(&quot;wall_index&quot;) val wallIndex: Int,</span>
-<span class="pc" id="L112">    @SerialName(&quot;measured_m&quot;) val measuredM: Double,</span>
-<span class="pc" id="L113">    @SerialName(&quot;corrected_m&quot;) val correctedM: Double,</span>
-<span class="nc" id="L114">    @SerialName(&quot;correction_m&quot;) val correctionM: Double,</span>
+<span class="nc" id="L111">@Serializable</span>
+<span class="nc" id="L112">data class WallCorrectionDto(</span>
+<span class="nc" id="L113">    @SerialName(&quot;wall_index&quot;) val wallIndex: Int,</span>
+<span class="pc" id="L114">    @SerialName(&quot;measured_m&quot;) val measuredM: Double,</span>
+<span class="pc" id="L115">    @SerialName(&quot;corrected_m&quot;) val correctedM: Double,</span>
+<span class="nc" id="L116">    @SerialName(&quot;correction_m&quot;) val correctionM: Double,</span>
 )
 
-<span class="pc" id="L117">@Serializable</span>
-<span class="nc" id="L118">data class MlAnalysisDto(</span>
-<span class="pc" id="L119">    @SerialName(&quot;reliability_probability&quot;) val reliabilityProbability: Double,</span>
-<span class="nc" id="L120">    val reliable: Boolean,</span>
-<span class="nc" id="L121">    val recommendation: String,</span>
-<span class="pc" id="L122">    val walls: List&lt;WallCorrectionDto&gt;,</span>
-<span class="nc" id="L123">    @SerialName(&quot;corrected_perimeter_m&quot;) val correctedPerimeterM: Double,</span>
-<span class="nc" id="L124">    @SerialName(&quot;correction_applied&quot;) val correctionApplied: Boolean = true,</span>
-<span class="nc" id="L125">    @SerialName(&quot;correction_note&quot;) val correctionNote: String = &quot;&quot;,</span>
-<span class="nc" id="L126">    @SerialName(&quot;corrector_model&quot;) val correctorModel: String = &quot;&quot;,</span>
-<span class="nc" id="L127">    @SerialName(&quot;classifier_model&quot;) val classifierModel: String = &quot;&quot;,</span>
-<span class="nc" id="L128">)</span>
+<span class="pc" id="L119">@Serializable</span>
+<span class="nc" id="L120">data class MlAnalysisDto(</span>
+<span class="pc" id="L121">    @SerialName(&quot;reliability_probability&quot;) val reliabilityProbability: Double,</span>
+<span class="nc" id="L122">    val reliable: Boolean,</span>
+<span class="nc" id="L123">    val recommendation: String,</span>
+<span class="pc" id="L124">    val walls: List&lt;WallCorrectionDto&gt;,</span>
+<span class="nc" id="L125">    @SerialName(&quot;corrected_perimeter_m&quot;) val correctedPerimeterM: Double,</span>
+<span class="nc" id="L126">    @SerialName(&quot;correction_applied&quot;) val correctionApplied: Boolean = true,</span>
+<span class="nc" id="L127">    @SerialName(&quot;correction_note&quot;) val correctionNote: String = &quot;&quot;,</span>
+<span class="nc" id="L128">    @SerialName(&quot;corrector_model&quot;) val correctorModel: String = &quot;&quot;,</span>
+<span class="nc" id="L129">    @SerialName(&quot;classifier_model&quot;) val classifierModel: String = &quot;&quot;,</span>
+<span class="nc" id="L130">)</span>
 
-<span class="nc" id="L130">@Serializable</span>
-<span class="pc" id="L131">data class ApiErrorDto(val detail: JsonElement? = null)</span>
+<span class="nc" id="L132">@Serializable</span>
+<span class="pc" id="L133">data class ApiErrorDto(val detail: JsonElement? = null)</span>
 
-<span class="fc" id="L133">@Serializable</span>
-<span class="pc" id="L134">data class NameDto(val name: String)</span>
+<span class="fc" id="L135">@Serializable</span>
+<span class="pc" id="L136">data class NameDto(val name: String)</span>
 
-<span class="fc" id="L136">@Serializable</span>
-<span class="pc" id="L137">data class GpsReferenceInDto(</span>
-<span class="pc" id="L138">    @SerialName(&quot;reference_type&quot;) val referenceType: String,</span>
-<span class="pc" id="L139">    @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null,</span>
-<span class="pc" id="L140">    @SerialName(&quot;real_perimeter_m&quot;) val realPerimeterM: Double? = null,</span>
-<span class="nc" id="L141">)</span>
+<span class="fc" id="L138">@Serializable</span>
+<span class="pc" id="L139">data class GpsReferenceInDto(</span>
+<span class="pc" id="L140">    @SerialName(&quot;reference_type&quot;) val referenceType: String,</span>
+<span class="pc" id="L141">    @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null,</span>
+<span class="pc" id="L142">    @SerialName(&quot;real_perimeter_m&quot;) val realPerimeterM: Double? = null,</span>
+<span class="nc" id="L143">)</span>
 
-<span class="nc" id="L143">@Serializable</span>
-<span class="nc" id="L144">data class GpsReferenceDto(</span>
-<span class="nc" id="L145">    @SerialName(&quot;reference_label&quot;) val referenceLabel: String,</span>
-<span class="nc" id="L146">    @SerialName(&quot;measured_area_m2&quot;) val measuredAreaM2: Double,</span>
-<span class="nc" id="L147">    @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null,</span>
-<span class="pc" id="L148">    @SerialName(&quot;area_error_pct&quot;) val areaErrorPct: Double? = null,</span>
-<span class="nc" id="L149">    @SerialName(&quot;measured_perimeter_m&quot;) val measuredPerimeterM: Double,</span>
-<span class="nc" id="L150">    @SerialName(&quot;real_perimeter_m&quot;) val realPerimeterM: Double? = null,</span>
-<span class="nc" id="L151">    @SerialName(&quot;perimeter_error_pct&quot;) val perimeterErrorPct: Double? = null,</span>
-<span class="nc" id="L152">    @SerialName(&quot;vertex_mae_m&quot;) val vertexMaeM: Double? = null,</span>
-<span class="pc" id="L153">    @SerialName(&quot;meets_target&quot;) val meetsTarget: Boolean? = null,</span>
-<span class="nc" id="L154">    @SerialName(&quot;target_pct&quot;) val targetPct: Double = 5.0,</span>
-<span class="nc" id="L155">)</span>
+<span class="nc" id="L145">@Serializable</span>
+<span class="nc" id="L146">data class GpsReferenceDto(</span>
+<span class="nc" id="L147">    @SerialName(&quot;reference_label&quot;) val referenceLabel: String,</span>
+<span class="nc" id="L148">    @SerialName(&quot;measured_area_m2&quot;) val measuredAreaM2: Double,</span>
+<span class="nc" id="L149">    @SerialName(&quot;real_area_m2&quot;) val realAreaM2: Double? = null,</span>
+<span class="pc" id="L150">    @SerialName(&quot;area_error_pct&quot;) val areaErrorPct: Double? = null,</span>
+<span class="nc" id="L151">    @SerialName(&quot;measured_perimeter_m&quot;) val measuredPerimeterM: Double,</span>
+<span class="nc" id="L152">    @SerialName(&quot;real_perimeter_m&quot;) val realPerimeterM: Double? = null,</span>
+<span class="nc" id="L153">    @SerialName(&quot;perimeter_error_pct&quot;) val perimeterErrorPct: Double? = null,</span>
+<span class="nc" id="L154">    @SerialName(&quot;vertex_mae_m&quot;) val vertexMaeM: Double? = null,</span>
+<span class="pc" id="L155">    @SerialName(&quot;meets_target&quot;) val meetsTarget: Boolean? = null,</span>
+<span class="nc" id="L156">    @SerialName(&quot;target_pct&quot;) val targetPct: Double = 5.0,</span>
+<span class="nc" id="L157">)</span>
 
-<span class="fc" id="L157">@Serializable</span>
-<span class="pc" id="L158">data class CalibrationDto(val kind: String, @SerialName(&quot;device_id&quot;) val deviceId: String?, val params: Map&lt;String, Double&gt;)</span>
+<span class="fc" id="L159">@Serializable</span>
+<span class="pc" id="L160">data class CalibrationDto(val kind: String, @SerialName(&quot;device_id&quot;) val deviceId: String?, val params: Map&lt;String, Double&gt;)</span>
+
+/** Plano oficial importado de LibreCAD/AutoCAD (POST /geometry/import-dxf): contorno en metros, anclado en su punto de partida. */
+<span class="fc" id="L163">@Serializable</span>
+<span class="fc" id="L164">data class ImportedPlanDto(</span>
+<span class="pc" id="L165">    val vertices: List&lt;List&lt;Double&gt;&gt;,</span>
+<span class="pc" id="L166">    @SerialName(&quot;area_m2&quot;) val areaM2: Double,</span>
+<span class="pc" id="L167">    @SerialName(&quot;perimeter_m&quot;) val perimeterM: Double,</span>
+<span class="pc" id="L168">    @SerialName(&quot;wall_lengths_m&quot;) val wallLengthsM: List&lt;Double&gt;,</span>
+<span class="pc" id="L169">    val origin: List&lt;Double&gt;,</span>
+<span class="fc" id="L170">    val units: String,</span>
+<span class="pc" id="L171">    @SerialName(&quot;units_assumed&quot;) val unitsAssumed: Boolean,</span>
+<span class="pc" id="L172">    val layer: String,</span>
+)
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

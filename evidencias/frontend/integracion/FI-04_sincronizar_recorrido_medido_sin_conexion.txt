@@ -12,5 +12,5 @@ Resultado obtenido: POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, 
                     capture=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:07:22
+Fecha:              2026-12-16 13:01:09
 Captura:            FI-04_sincronizar_recorrido_medido_sin_conexion.png

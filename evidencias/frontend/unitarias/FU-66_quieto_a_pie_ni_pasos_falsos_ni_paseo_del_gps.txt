@@ -15,5 +15,5 @@ Resultado obtenido: quieto: puntos=1, pasos=0, correcciones=0; caminando: puntos
                     tras 0,1 m/s=0, tras 1,3 m/s=1
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:18:12
+Fecha:              2026-12-16 13:24:29
 Captura:            FU-66_quieto_a_pie_ni_pasos_falsos_ni_paseo_del_gps.png

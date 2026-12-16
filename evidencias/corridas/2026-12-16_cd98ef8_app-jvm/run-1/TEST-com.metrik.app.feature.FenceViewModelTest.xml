@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.FenceViewModelTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:41.914Z" hostname="XINEFDEV" time="0.055">
+  <properties/>
+  <testcase name="baseDeCompraYContratista" classname="com.metrik.app.feature.FenceViewModelTest" time="0.016"/>
+  <testcase name="metradoDesactualizado" classname="com.metrik.app.feature.FenceViewModelTest" time="0.009"/>
+  <testcase name="partidasSinPrecio" classname="com.metrik.app.feature.FenceViewModelTest" time="0.001"/>
+  <testcase name="calcularMetrado" classname="com.metrik.app.feature.FenceViewModelTest" time="0.013"/>
+  <testcase name="presupuestoConPrecios" classname="com.metrik.app.feature.FenceViewModelTest" time="0.009"/>
+  <testcase name="datosInvalidos" classname="com.metrik.app.feature.FenceViewModelTest" time="0.006"/>
+  <system-out><![CDATA[[FU-120] Qué comprar y gastos de contratista en el cerco
+  Requisito : RF-24, RF-27 (CU-09)
+  Entrada   : Calcular con los valores por defecto; luego «La medida» y «Contrato a alguien»
+  Esperado  : 1.ª petición: purchase_basis=auto, GG 0 %, utilidad 0 %; 2.ª: nominal, 10 % y 5 %
+  Obtenido  : 1.ª=(auto, 0.0, 0.0), 2.ª=(nominal, 10.0, 5.0)
+EVIDENCIA_JSON {"id":"FU-120","nombre":"Qué comprar y gastos de contratista en el cerco","requisito":"RF-24, RF-27 (CU-09)","objetivo":"Verificar que la app envía la base de compra (automático por defecto) y que los gastos generales y la utilidad solo se cobran si se contrata la obra (comprar uno mismo el material no los lleva).","precondiciones":"","entrada":"Calcular con los valores por defecto; luego «La medida» y «Contrato a alguien»","esperado":"1.ª petición: purchase_basis=auto, GG 0 %, utilidad 0 %; 2.ª: nominal, 10 % y 5 %","obtenido":"1.ª=(auto, 0.0, 0.0), 2.ª=(nominal, 10.0, 5.0)","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"baseDeCompraYContratista"}
+[FU-59] Metrado del cerco desactualizado
+  Requisito : RF-27
+  Entrada   : Metrado calculado; luego hilos '6' y, tras recalcular, ancho de portón '3'
+  Esperado  : El resultado queda vacío después de cada cambio; los precios escritos se conservan
+  Obtenido  : resultado tras hilos=null, tras portón=null, precios={posts_total=25}
+EVIDENCIA_JSON {"id":"FU-59","nombre":"Metrado del cerco desactualizado","requisito":"RF-27","objetivo":"Verificar que al cambiar un parámetro del cerco se borra el metrado anterior, que ya no corresponde.","precondiciones":"","entrada":"Metrado calculado; luego hilos '6' y, tras recalcular, ancho de portón '3'","esperado":"El resultado queda vacío después de cada cambio; los precios escritos se conservan","obtenido":"resultado tras hilos=null, tras portón=null, precios={posts_total=25}","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"metradoDesactualizado"}
+[FU-61] Partidas sin precio con su nombre
+  Requisito : RF-24
+  Entrada   : Presupuesto con missing_prices=[wire_rolls, clave_desconocida]
+  Esperado  : [Rollos de alambre de 200 m, clave_desconocida]
+  Obtenido  : [Rollos de alambre de 200 m, clave_desconocida]
+EVIDENCIA_JSON {"id":"FU-61","nombre":"Partidas sin precio con su nombre","requisito":"RF-24","objetivo":"Verificar que las partidas que quedaron fuera del presupuesto se muestran por su descripción.","precondiciones":"","entrada":"Presupuesto con missing_prices=[wire_rolls, clave_desconocida]","esperado":"[Rollos de alambre de 200 m, clave_desconocida]","obtenido":"[Rollos de alambre de 200 m, clave_desconocida]","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"partidasSinPrecio"}
+[FU-53] Calcular el metrado del cerco desde la app
+  Requisito : RF-27 (CU-09)
+  Entrada   : Terreno solo en el celular; cerco de alambre, 5 hilos, postes cada 2,5 m y portón de '4,5' m en el lado 2
+  Esperado  : Una petición al id remoto con kind=wire, strands=5, post_spacing_m=2.5 y portón (side=1, 4.5 m); 3 partidas mostradas
+  Obtenido  : id=100, body=FenceInDto(kind=wire, gates=[GateDto(side=1, widthM=4.5)], postSpacingM=2.5, strands=5, wallHeightM=2.4, columnSpacingM=3.0, prices=null, overheadPct=0.0, profitPct=0.0, purchaseBasis=auto), partidas=3, error=null
+EVIDENCIA_JSON {"id":"FU-53","nombre":"Calcular el metrado del cerco desde la app","requisito":"RF-27 (CU-09)","objetivo":"Verificar que la pantalla sincroniza el terreno, envía el tipo de cerco, el portón y los parámetros, y muestra el metrado.","precondiciones":"","entrada":"Terreno solo en el celular; cerco de alambre, 5 hilos, postes cada 2,5 m y portón de '4,5' m en el lado 2","esperado":"Una petición al id remoto con kind=wire, strands=5, post_spacing_m=2.5 y portón (side=1, 4.5 m); 3 partidas mostradas","obtenido":"id=100, body=FenceInDto(kind=wire, gates=[GateDto(side=1, widthM=4.5)], postSpacingM=2.5, strands=5, wallHeightM=2.4, columnSpacingM=3.0, prices=null, overheadPct=0.0, profitPct=0.0, purchaseBasis=auto), partidas=3, error=null","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"calcularMetrado"}
+[FU-54] Presupuesto del cerco con precios ingresados
+  Requisito : RF-24 (CU-09)
+  Entrada   : Precios: postes '25', línea '20' (informativa), rollos 'abc'; luego 'Presupuestar'
+  Esperado  : Se envía solo {posts_total=25.0}; el presupuesto muestra total S/ 4939,48
+  Obtenido  : precios enviados={posts_total=25.0}, total=4939.48
+EVIDENCIA_JSON {"id":"FU-54","nombre":"Presupuesto del cerco con precios ingresados","requisito":"RF-24 (CU-09)","objetivo":"Verificar que solo se envían precios válidos de partidas presupuestables y que se muestra el presupuesto.","precondiciones":"","entrada":"Precios: postes '25', línea '20' (informativa), rollos 'abc'; luego 'Presupuestar'","esperado":"Se envía solo {posts_total=25.0}; el presupuesto muestra total S/ 4939,48","obtenido":"precios enviados={posts_total=25.0}, total=4939.48","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"presupuestoConPrecios"}
+[FU-55] Datos inválidos del cerco
+  Requisito : RF-27
+  Entrada   : Portón con ancho 'x'; luego altura del muro vacía
+  Esperado  : Mensaje de error y 0 peticiones al servidor
+  Obtenido  : errores=(El ancho del portón 1 debe ser un número mayor que 0, La altura del muro debe estar entre 1 y 4 m), peticiones=0
+EVIDENCIA_JSON {"id":"FU-55","nombre":"Datos inválidos del cerco","requisito":"RF-27","objetivo":"Verificar que la pantalla no llama al servidor si el ancho del portón o la altura no son números válidos.","precondiciones":"","entrada":"Portón con ancho 'x'; luego altura del muro vacía","esperado":"Mensaje de error y 0 peticiones al servidor","obtenido":"errores=(El ancho del portón 1 debe ser un número mayor que 0, La altura del muro debe estar entre 1 y 4 m), peticiones=0","estado":"APROBADO","clase":"com.metrik.app.feature.FenceViewModelTest","metodo":"datosInvalidos"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+ID:                 FU-80
+Nombre:             Contorno de la casa comparado con la suma de los ambientes
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: contornoDeLaCasa
+Objetivo:           Verificar que el contorno de la vivienda (medido caminando su borde) se reconoce
+                    por su nombre, no se ofrece como ambiente para unir y se compara su área y
+                    perímetro con la suma de los ambientes.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 12 m² y Cocina 9 m² (interiores) y «Contorno de la casa» 24 m², perímetro
+                    20 m; un terreno GPS
+Resultado esperado: Ambientes = Sala y Cocina; contorno elegido solo; suma 21 m², diferencia 3 m²
+                    (12,5 %); al elegir solo la Sala, la suma es 12 m²
+Resultado obtenido: ambientes=[Sala, Cocina], contorno=Contorno de la casa, suma=21.0,
+                    diferencia=3.0 (12.5 %), solo sala=12.0
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:27:31
+Captura:            FU-80_contorno_de_la_casa_comparado_con_la_suma_de_los_ambientes.png

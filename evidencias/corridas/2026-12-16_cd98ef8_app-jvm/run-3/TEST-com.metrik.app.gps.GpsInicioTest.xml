@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsInicioTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:52:33.966Z" hostname="XINEFDEV" time="0.074">
+  <properties/>
+  <testcase name="inicioSinSaltos" classname="com.metrik.app.gps.GpsInicioTest" time="0.034"/>
+  <testcase name="partidaFija" classname="com.metrik.app.gps.GpsInicioTest" time="0.008"/>
+  <testcase name="brujulaRecienEncendida" classname="com.metrik.app.gps.GpsInicioTest" time="0.032"/>
+  <system-out><![CDATA[[FU-81] El trazo no salta al empezar a corregir con GPS
+  Requisito : RF-07 / RF-08
+  Entrada   : Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS σ 3 m cada 2 pasos; 10 semillas
+  Esperado  : Salto de la posición por lectura GPS < 1,5 m; el punto 6 del trazo se mueve < 1 m por actualización; al final el trazo queda ajustado (error del final < 4 m, área ± 10 %)
+  Obtenido  : salto máx=1.05 m, punto 6 máx=0.16 m, error final máx=0.00 m, error de área máx=8.0 %
+EVIDENCIA_JSON {"id":"FU-81","nombre":"El trazo no salta al empezar a corregir con GPS","requisito":"RF-07 / RF-08","objetivo":"Verificar que, cuando el GPS empieza a corregir el giro y la escala de los pasos, el trazo en pantalla se corrige de a poco: la posición no salta y el comienzo del recorrido no se mueve de golpe.","precondiciones":"","entrada":"Rectángulo 40 × 30 m; brújula desviada 15°; paso real 0,77 m (supuesto 0,70 m); GPS σ 3 m cada 2 pasos; 10 semillas","esperado":"Salto de la posición por lectura GPS < 1,5 m; el punto 6 del trazo se mueve < 1 m por actualización; al final el trazo queda ajustado (error del final < 4 m, área ± 10 %)","obtenido":"salto máx=1.05 m, punto 6 máx=0.16 m, error final máx=0.00 m, error de área máx=8.0 %","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"inicioSinSaltos"}
+[FU-85] La partida queda fija mientras se recorre
+  Requisito : RF-08 / RF-19
+  Entrada   : Rectángulo 40 × 30 m con brújula desviada 15° y paso real 0,77 m; GPS con un sesgo de 4 m al este; 5 semillas
+  Esperado  : El primer punto del trazo queda en (0; 0) en todo momento y al volver a la partida el trazo termina a < 5 m de ella
+  Obtenido  : movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida
+EVIDENCIA_JSON {"id":"FU-85","nombre":"La partida queda fija mientras se recorre","requisito":"RF-08 / RF-19","objetivo":"Verificar que el punto de partida (medido quieto al inicio) no se mueve cuando el GPS corrige el giro y la escala de los pasos: así, al volver a la partida, la figura cierra en ella.","precondiciones":"","entrada":"Rectángulo 40 × 30 m con brújula desviada 15° y paso real 0,77 m; GPS con un sesgo de 4 m al este; 5 semillas","esperado":"El primer punto del trazo queda en (0; 0) en todo momento y al volver a la partida el trazo termina a < 5 m de ella","obtenido":"movimiento máx. de la partida=0.000 m, final a 0.00 m de la partida","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"partidaFija"}
+[FU-82] Brújula recién encendida al empezar
+  Requisito : RF-07
+  Entrada   : Mismo rectángulo; brújula desviada 5° y 40° más en los primeros 12 pasos; 10 semillas
+  Esperado  : Salto por lectura GPS < 1,5 m; la partida no se mueve
+  Obtenido  : salto máx=1.10 m, partida movida máx=0.000 m
+EVIDENCIA_JSON {"id":"FU-82","nombre":"Brújula recién encendida al empezar","requisito":"RF-07","objetivo":"Verificar que un desvío fuerte de la brújula en los primeros pasos (magnetómetro sin asentar) no hace saltar el trazo en pantalla ni mueve la partida. (El terreno final de este caso lo verifica FU-86: al finalizar cada tramo se corrige con su GPS.)","precondiciones":"","entrada":"Mismo rectángulo; brújula desviada 5° y 40° más en los primeros 12 pasos; 10 semillas","esperado":"Salto por lectura GPS < 1,5 m; la partida no se mueve","obtenido":"salto máx=1.10 m, partida movida máx=0.000 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsInicioTest","metodo":"brujulaRecienEncendida"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

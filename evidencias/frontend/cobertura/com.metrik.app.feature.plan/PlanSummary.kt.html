@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanSummary.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.plan</a> &gt; <span class="el_source">PlanSummary.kt</span></div><h1>PlanSummary.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.plan
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Pentagon
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.SatelliteAlt
+import androidx.compose.material.icons.filled.SquareFoot
+import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.metrik.app.core.geometry.PolygonAnalysis
+import com.metrik.app.core.geometry.Scale
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.domain.SurveyMode
+import com.metrik.app.ui.components.deg
+import com.metrik.app.ui.components.m
+import com.metrik.app.ui.components.m2
+import com.metrik.app.ui.theme.MetrikColors
+import java.util.Locale
+import kotlin.math.abs
+
+/** true si la suma de los ángulos interiores es la de un polígono cerrado de n lados ((n − 2) × 180°, ± 1°). */
+<span class="fc bfc" id="L55" title="All 2 branches covered.">fun anglesOk(a: PolygonAnalysis): Boolean = abs(a.angleSumDeg - a.expectedAngleSumDeg) &lt; 1.0</span>
+
+/** Cuánto terreno representa 1 cm del papel a escala 1:[denominator]. */
+<span class="fc" id="L58">fun paperEquivalence(denominator: Int): String = String.format(Locale.US, &quot;1 cm = %.2f m&quot;, denominator / 100.0)</span>
+
+<span class="nc" id="L60">private enum class Tone { NEUTRAL, OK, WARN }</span>
+
+/**
+ * Resumen del plano (funcionalidad 1). Antes eran seis filas iguales: área y perímetro se perdían entre los demás datos
+ * y la suma de ángulos obligaba a comparar «360° (esperado 360°)». Ahora área y perímetro van grandes y lo demás en
+ * fichas con ícono y color: verde = bien, ámbar = revisar.
+ */
+@Composable
+<span class="nc bnc" id="L68" title="All 2 branches missed.">fun PlanSummaryCard(survey: LocalSurvey, a: PolygonAnalysis, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L69">    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L70">        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L71">            KpiTile(Icons.Filled.SquareFoot, &quot;Área&quot;, a.areaM2.m2(), Modifier.weight(1f).testTag(&quot;plan_area&quot;))</span>
+<span class="nc" id="L72">            KpiTile(Icons.Filled.Straighten, &quot;Perímetro&quot;, a.perimeterM.m(), Modifier.weight(1f).testTag(&quot;plan_perimeter&quot;))</span>
+<span class="nc" id="L73">        }</span>
+<span class="nc" id="L74">        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc bnc" id="L75" title="All 3 branches missed.">            val modeIcon = when (survey.mode) {</span>
+<span class="nc" id="L76">                SurveyMode.INTERIOR -&gt; Icons.Filled.Home</span>
+<span class="nc" id="L77">                SurveyMode.EXTERIOR -&gt; Icons.Filled.SatelliteAlt</span>
+<span class="nc" id="L78">                SurveyMode.IMPORTED -&gt; Icons.Filled.Map</span>
+            }
+<span class="nc" id="L80">            InfoChip(modeIcon, survey.mode.shortLabel, Tone.NEUTRAL)</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">            InfoChip(Icons.Filled.Pentagon, if (a.isConvex) &quot;Convexa&quot; else &quot;Cóncava (${a.concaveVertices.size})&quot;, Tone.NEUTRAL)</span>
+<span class="nc" id="L82">            val ok = anglesOk(a)</span>
+<span class="nc" id="L83">            InfoChip(</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">                if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning,</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">                if (ok) &quot;Ángulos ${a.angleSumDeg.deg()}&quot; else &quot;Ángulos ${a.angleSumDeg.deg()} ≠ ${a.expectedAngleSumDeg.deg()}&quot;,</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                if (ok) Tone.OK else Tone.WARN,</span>
+            )
+<span class="nc" id="L88">            InfoChip(</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">                if (survey.synced) Icons.Filled.CloudDone else Icons.Filled.PhoneAndroid,</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">                if (survey.synced) &quot;Sincronizado (#${survey.remoteId})&quot; else &quot;Solo en el celular&quot;,</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">                if (survey.synced) Tone.OK else Tone.WARN,</span>
+<span class="nc" id="L92">                Modifier.testTag(&quot;plan_sync_state&quot;),</span>
+            )
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">    }</span>
+<span class="nc" id="L96">}</span>
+
+@Composable
+<span class="nc" id="L99">private fun KpiTile(icon: ImageVector, label: String, value: String, modifier: Modifier) {</span>
+<span class="nc" id="L100">    Card(modifier) {</span>
+<span class="nc" id="L101">        Column(Modifier.padding(12.dp)) {</span>
+<span class="nc" id="L102">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L103">                Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)</span>
+<span class="nc" id="L104">                Text(label, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L105">            }</span>
+<span class="nc" id="L106">            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)</span>
+<span class="nc" id="L107">        }</span>
+<span class="nc" id="L108">    }</span>
+<span class="nc" id="L109">}</span>
+
+@Composable
+<span class="nc bnc" id="L112" title="All 2 branches missed.">private fun InfoChip(icon: ImageVector, text: String, tone: Tone, modifier: Modifier = Modifier) {</span>
+<span class="nc bnc" id="L113" title="All 4 branches missed.">    val (bg, fg) = when (tone) {</span>
+<span class="nc" id="L114">        Tone.OK -&gt; MetrikColors.Ok.copy(alpha = 0.16f) to MetrikColors.Ok</span>
+<span class="nc" id="L115">        Tone.WARN -&gt; MetrikColors.Warn.copy(alpha = 0.30f) to MaterialTheme.colorScheme.onSurface</span>
+<span class="nc" id="L116">        Tone.NEUTRAL -&gt; MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant</span>
+<span class="nc" id="L117">    }</span>
+<span class="nc" id="L118">    Row(</span>
+<span class="nc" id="L119">        modifier.background(bg, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 6.dp),</span>
+<span class="nc" id="L120">        verticalAlignment = Alignment.CenterVertically,</span>
+    ) {
+<span class="nc" id="L122">        Icon(icon, null, Modifier.size(16.dp), tint = fg)</span>
+<span class="nc" id="L123">        Text(text, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge, color = fg)</span>
+<span class="nc" id="L124">    }</span>
+<span class="nc" id="L125">}</span>
+
+/**
+ * Escala del plano para imprimir o exportar a CAD. Va en su propia tarjeta con ícono de impresora para no confundirla
+ * con la escala del plano de referencia. Debajo, una regla de 1 cm real en la pantalla con lo que representa.
+ */
+@Composable
+<span class="nc bnc" id="L132" title="All 2 branches missed.">fun PaperScaleCard(scale: Int, onScale: (Int) -&gt; Unit, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L133">    Card(modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L134">        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L135">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L136">                Icon(Icons.Filled.Print, null, tint = MaterialTheme.colorScheme.primary)</span>
+<span class="nc" id="L137">                Text(&quot;Escala del plano&quot;, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L138">            }</span>
+<span class="nc" id="L139">            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc" id="L140">                Scale.STANDARD.forEach { d -&gt;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                    FilterChip(selected = scale == d, onClick = { onScale(d) }, label = { Text(&quot;1:$d&quot;) }, modifier = Modifier.testTag(&quot;scale_$d&quot;))</span>
+<span class="nc" id="L142">                }</span>
+<span class="nc" id="L143">            }</span>
+<span class="nc" id="L144">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L145">                CentimeterRuler()</span>
+<span class="nc" id="L146">                Spacer(Modifier.width(10.dp))</span>
+<span class="nc" id="L147">                Text(paperEquivalence(scale), Modifier.testTag(&quot;paper_equivalence&quot;), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L148">            }</span>
+<span class="nc" id="L149">        }</span>
+<span class="nc" id="L150">    }</span>
+<span class="nc" id="L151">}</span>
+
+/** Regla de 1 cm real (160 dp = 1 pulgada = 2,54 cm), en ámbar como una cinta métrica. */
+@Composable
+<span class="nc" id="L155">private fun CentimeterRuler() {</span>
+<span class="nc" id="L156">    val tick = MaterialTheme.colorScheme.onSurface</span>
+<span class="nc" id="L157">    Canvas(Modifier.width((160f / 2.54f).dp).height(16.dp)) {</span>
+<span class="nc" id="L158">        val y = size.height / 2</span>
+<span class="nc" id="L159">        drawLine(MetrikColors.Amber, Offset(0f, y), Offset(size.width, y), 8f)</span>
+<span class="nc" id="L160">        listOf(0f, size.width).forEach { x -&gt; drawLine(tick, Offset(x, 0f), Offset(x, size.height), 3f) }</span>
+<span class="nc" id="L161">        drawLine(tick.copy(alpha = 0.5f), Offset(size.width / 2, y - 5f), Offset(size.width / 2, y + 5f), 2f)</span>
+<span class="nc" id="L162">    }</span>
+<span class="nc" id="L163">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

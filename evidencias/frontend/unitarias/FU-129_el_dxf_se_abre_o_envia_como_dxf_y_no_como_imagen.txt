@@ -1,0 +1,20 @@
+ID:                 FU-129
+Nombre:             El DXF se abre o envía como DXF y no como imagen
+Tipo:               Unitaria (frontend)
+Requisito:          RF-04, RF-12
+Archivo:            com.metrik.app.feature.ExportShareTest :: dxfComoDxf
+Objetivo:           Verificar que al exportar se abre el selector «Abrir o enviar» con el archivo
+                    declarado como DXF (application/dxf): Android trata la extensión .dxf como
+                    imagen y desde Descargas la abría con la galería.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano «metrik_sala_1-50.dxf» con su contenido DXF
+Resultado esperado: Selector de apps con el archivo tal cual (mismos bytes), tipo application/dxf,
+                    permiso de lectura para la app elegida y la opción de abrirlo directamente
+Resultado obtenido: selector=android.intent.action.CHOOSER, tipo=application/dxf,
+                    abrir=android.intent.action.VIEW application/dxf,
+                    uri=content://com.metrik.app.fileprovider/exports/metrik_sala_1-50.dxf, bytes
+                    iguales=true
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:13:33
+Captura:            FU-129_el_dxf_se_abre_o_envia_como_dxf_y_no_como_imagen.png

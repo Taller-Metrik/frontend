@@ -1,0 +1,19 @@
+ID:                 FI-12
+Nombre:             Metrado del cerco perimétrico por la API
+Tipo:               Integración (frontend)
+Requisito:          RF-27 (CU-09)
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: cercoPerimetrico
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   POST /surveys/55/fence con cerco de alambre y un portón; respuesta simulada con
+                    una partida y presupuesto
+Resultado esperado: JSON con kind, gates[side, width_m] y prices; respuesta con U95, partida y total
+                    deserializados
+Resultado obtenido: POST /api/v1/surveys/55/fence {"kind":"wire","gates":[{"side":0,"width_m":4.0}],
+                    "post_spacing_m":3.0,"strands":4,"wall_height_m":2.4,"column_spacing_m":3.0,"pri
+                    ces":{"posts_total":25.0},"overhead_pct":10.0,"profit_pct":5.0,"purchase_basis":
+                    "auto"} → U95=9.6, total=3799.6
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:02:19
+Captura:            FI-12_metrado_del_cerco_perimetrico_por_la_api.png

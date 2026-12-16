@@ -14,5 +14,5 @@ Resultado esperado: Polígono simple (sin cruces), 4 lados, área 6000 m² ± 2 
 Resultado obtenido: simple=true, lados=4, área=5981.6, cola descartada=5, cierre=0.90 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:18:49
+Fecha:              2026-12-16 13:25:50
 Captura:            FU-73_la_cola_final_no_cruza_el_terreno.png

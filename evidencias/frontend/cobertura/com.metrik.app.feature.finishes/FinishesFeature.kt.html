@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FinishesFeature.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.finishes</a> &gt; <span class="el_source">FinishesFeature.kt</span></div><h1>FinishesFeature.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.finishes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.data.remote.FinishesInDto
+import com.metrik.app.data.remote.FinishesOutDto
+import com.metrik.app.data.remote.OpeningDto
+import com.metrik.app.data.remote.PriceDto
+import com.metrik.app.data.remote.missingLabels
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.FinishesRepository
+import com.metrik.app.data.repository.SurveyRepository
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.feature.fence.CONTRACTOR_OVERHEAD_PCT
+import com.metrik.app.feature.fence.CONTRACTOR_PROFIT_PCT
+import com.metrik.app.ui.components.ContractorSwitch
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.StatRow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/** Vano tal como lo escribe el usuario: muro (0 = del vértice 1 al 2), tipo y medidas en texto. */
+<span class="fc" id="L57">data class OpeningInput(val wall: Int = 0, val kind: String = &quot;door&quot;, val width: String = &quot;0.90&quot;, val height: String = &quot;2.10&quot;)</span>
+
+<span class="fc" id="L59">data class FinishesUiState(</span>
+<span class="fc" id="L60">    val survey: LocalSurvey? = null,</span>
+<span class="fc" id="L61">    val height: String = &quot;2.50&quot;,</span>
+<span class="fc" id="L62">    val openings: List&lt;OpeningInput&gt; = emptyList(),</span>
+<span class="fc" id="L63">    val prices: List&lt;PriceDto&gt; = emptyList(),</span>
+    /** true = se contrata la obra: el presupuesto suma gastos generales y utilidad. */
+<span class="fc" id="L65">    val contractor: Boolean = false,</span>
+<span class="fc" id="L66">    val result: FinishesOutDto? = null,</span>
+<span class="fc" id="L67">    val busy: Boolean = false,</span>
+<span class="fc" id="L68">    val error: String? = null,</span>
+<span class="fc" id="L69">) {</span>
+<span class="nc bnc" id="L70" title="All 4 branches missed.">    val walls: Int get() = survey?.vertices?.size ?: 0</span>
+}
+
+/** Insumos que usa el metrado de acabados (mismas claves que el backend en services/finishes.py). */
+<span class="fc" id="L74">val FINISH_MATERIALS = setOf(</span>
+<span class="fc" id="L75">    &quot;porcelain_box&quot;, &quot;tile_adhesive_bag&quot;, &quot;grout_kg&quot;, &quot;cement_bag&quot;, &quot;fine_sand_bag&quot;, &quot;paint_gallon&quot;, &quot;primer_4gal&quot;,</span>
+)
+
+/** Metrado de acabados (CU-07): partidas, insumos y presupuesto calculados en el servidor con el catálogo. */
+<span class="fc" id="L79">class FinishesViewModel(</span>
+<span class="fc" id="L80">    private val localId: Long,</span>
+<span class="fc" id="L81">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L82">    private val repo: FinishesRepository,</span>
+) : ViewModel() {
+<span class="fc" id="L84">    private val _state = MutableStateFlow(FinishesUiState())</span>
+<span class="fc" id="L85">    val state: StateFlow&lt;FinishesUiState&gt; = _state</span>
+
+<span class="fc" id="L87">    init {</span>
+<span class="fc" id="L88">        viewModelScope.launch {</span>
+<span class="fc" id="L89">            val s = surveys.getLocal(localId)</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">            _state.update { if (s == null) it.copy(error = &quot;Recorrido no encontrado&quot;) else it.copy(survey = s) }</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        loadPrices()</span>
+<span class="fc" id="L93">    }</span>
+
+    // Cualquier cambio de los datos o de los precios borra el metrado y el presupuesto anteriores: ya no corresponden
+<span class="fc" id="L96">    private fun edit(change: (FinishesUiState) -&gt; FinishesUiState) = _state.update { change(it).copy(result = null) }</span>
+
+<span class="fc" id="L98">    fun setHeight(v: String) = edit { it.copy(height = v) }</span>
+<span class="fc" id="L99">    fun setContractor(on: Boolean) = edit { it.copy(contractor = on) }</span>
+<span class="fc" id="L100">    fun addOpening(kind: String) = edit {</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        val new = if (kind == &quot;door&quot;) OpeningInput() else OpeningInput(kind = &quot;window&quot;, width = &quot;1.20&quot;, height = &quot;1.00&quot;)</span>
+<span class="fc" id="L102">        it.copy(openings = it.openings + new)</span>
+<span class="fc" id="L103">    }</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">    fun removeOpening(i: Int) = edit { it.copy(openings = it.openings.filterIndexed { k, _ -&gt; k != i }) }</span>
+<span class="fc" id="L105">    fun updateOpening(i: Int, wall: Int, kind: String, width: String, height: String) = edit {</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        it.copy(openings = it.openings.mapIndexed { k, o -&gt; if (k == i) OpeningInput(wall, kind, width, height) else o })</span>
+<span class="fc" id="L107">    }</span>
+
+<span class="fc" id="L109">    fun loadPrices() = busy { _state.update { it.copy(prices = finishPrices()) } }</span>
+
+    /**
+     * Solo los insumos de acabados interiores. El catálogo de la tienda también trae los del cerco perimétrico
+     * (madera, alambre de púas, grapas, piedra, ladrillo, fierro), que corresponden a la medición exterior con GPS.
+     */
+<span class="fc" id="L115">    private suspend fun finishPrices(): List&lt;PriceDto&gt; = repo.prices().filter { it.key in FINISH_MATERIALS }</span>
+
+    fun setOwnPrice(key: String, text: String) {
+<span class="pc bpc" id="L118" title="3 of 6 branches missed.">        val price = number(text)?.takeIf { it &gt;= 0 }</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (price == null) {</span>
+<span class="nc" id="L120">            _state.update { it.copy(error = &quot;El precio debe ser un número mayor o igual que 0&quot;) }</span>
+<span class="nc" id="L121">            return</span>
+        }
+<span class="fc" id="L123">        busy { repo.setPrice(key, price); val prices = finishPrices(); edit { it.copy(prices = prices) } }</span>
+<span class="fc" id="L124">    }</span>
+
+<span class="fc" id="L126">    fun resetPrice(key: String) = busy { repo.resetPrice(key); val prices = finishPrices(); edit { it.copy(prices = prices) } }</span>
+
+    fun calculate() {
+<span class="fc" id="L129">        val s = _state.value</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        val body = runCatching { request(s) }.getOrElse { t -&gt;</span>
+<span class="fc" id="L131">            _state.update { it.copy(error = t.message) }</span>
+<span class="fc" id="L132">            return</span>
+        }
+<span class="fc" id="L134">        busy {</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">            val survey = s.survey ?: error(&quot;Recorrido no cargado&quot;)</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            val synced = if (survey.synced) survey else surveys.sync(survey.id)</span>
+<span class="fc" id="L137">            _state.update { it.copy(survey = synced) }</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            val out = repo.finishes(requireNotNull(synced.remoteId), body)</span>
+<span class="fc" id="L139">            _state.update { it.copy(result = out) }</span>
+<span class="fc" id="L140">        }</span>
+<span class="fc" id="L141">    }</span>
+
+    private fun request(s: FinishesUiState): FinishesInDto {
+<span class="pc bpc" id="L144" title="1 of 10 branches missed.">        val height = number(s.height)?.takeIf { it in 1.8..6.0 } ?: error(&quot;La altura debe estar entre 1,8 y 6 m&quot;)</span>
+<span class="fc" id="L145">        val openings = s.openings.mapIndexed { i, o -&gt;</span>
+<span class="pc bpc" id="L146" title="4 of 8 branches missed.">            val w = number(o.width)?.takeIf { it &gt; 0 } ?: error(&quot;El ancho del vano ${i + 1} debe ser un número mayor que 0&quot;)</span>
+<span class="pc bpc" id="L147" title="2 of 8 branches missed.">            val h = number(o.height)?.takeIf { it &gt; 0 } ?: error(&quot;El alto del vano ${i + 1} debe ser un número mayor que 0&quot;)</span>
+<span class="fc" id="L148">            OpeningDto(o.wall, o.kind, w, h)</span>
+        }
+<span class="fc" id="L150">        return FinishesInDto(</span>
+<span class="fc" id="L151">            heightM = height, openings = openings,</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            overheadPct = if (s.contractor) CONTRACTOR_OVERHEAD_PCT else 0.0,</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            profitPct = if (s.contractor) CONTRACTOR_PROFIT_PCT else 0.0,</span>
+        )
+    }
+
+    private fun busy(block: suspend () -&gt; Unit) {
+<span class="fc" id="L158">        _state.update { it.copy(busy = true, error = null) }</span>
+<span class="fc" id="L159">        viewModelScope.launch {</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            runCatching { block() }.onFailure { t -&gt; _state.update { it.copy(error = t.userMessage()) } }</span>
+<span class="fc" id="L161">            _state.update { it.copy(busy = false) }</span>
+<span class="fc" id="L162">        }</span>
+<span class="fc" id="L163">    }</span>
+
+    private companion object {
+        /** Acepta coma o punto decimal (&quot;2,60&quot; o &quot;2.60&quot;). */
+<span class="pc bpc" id="L167" title="2 of 6 branches missed.">        fun number(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }</span>
+    }
+}
+
+<span class="nc" id="L171">private fun Double.soles(): String = String.format(Locale.US, &quot;S/ %,.2f&quot;, this)</span>
+
+private fun Double.qty(unit: String): String =
+<span class="nc bnc" id="L174" title="All 2 branches missed.">    if (unit in setOf(&quot;caja&quot;, &quot;bolsa&quot;, &quot;saco&quot;, &quot;galón&quot;, &quot;balde&quot;, &quot;kg&quot;, &quot;und&quot;)) String.format(Locale.US, &quot;%.0f %s&quot;, this, unit)</span>
+<span class="nc" id="L175">    else String.format(Locale.US, &quot;%.2f %s&quot;, this, unit)</span>
+
+@Composable
+<span class="nc" id="L178">fun FinishesScreen(vm: FinishesViewModel, onBack: () -&gt; Unit) {</span>
+<span class="nc" id="L179">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L180">    Scaffold(topBar = { MetrikTopBar(&quot;Metrado de acabados&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L181">        Column(</span>
+<span class="nc" id="L182">            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),</span>
+<span class="nc" id="L183">            verticalArrangement = Arrangement.spacedBy(8.dp),</span>
+        ) {
+<span class="nc bnc" id="L185" title="All 2 branches missed.">            if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L186">            ErrorBanner(s.error)</span>
+<span class="nc" id="L187">            val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)</span>
+<span class="nc" id="L188">            OutlinedTextField(</span>
+<span class="nc" id="L189">                s.height, vm::setHeight, Modifier.fillMaxWidth().testTag(&quot;finishes_height&quot;),</span>
+<span class="nc" id="L190">                label = { Text(&quot;Altura del piso al techo (m)&quot;) }, singleLine = true, keyboardOptions = decimal,</span>
+            )
+
+<span class="nc" id="L193">            Text(&quot;Puertas y ventanas&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L194">            s.openings.forEachIndexed { i, o -&gt; OpeningCard(i, o, s.walls, vm) }</span>
+<span class="nc" id="L195">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                OutlinedButton(onClick = { vm.addOpening(&quot;door&quot;) }, enabled = s.walls &gt;= 3) { Text(&quot;Agregar puerta&quot;) }</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">                OutlinedButton(onClick = { vm.addOpening(&quot;window&quot;) }, enabled = s.walls &gt;= 3) { Text(&quot;Agregar ventana&quot;) }</span>
+<span class="nc" id="L198">            }</span>
+
+<span class="nc" id="L200">            ContractorSwitch(s.contractor, vm::setContractor)</span>
+<span class="nc" id="L201">            Button(</span>
+<span class="nc bnc" id="L202" title="All 4 branches missed.">                onClick = vm::calculate, enabled = !s.busy &amp;&amp; s.survey != null,</span>
+<span class="nc" id="L203">                modifier = Modifier.fillMaxWidth().testTag(&quot;finishes_calculate&quot;),</span>
+<span class="nc" id="L204">            ) { Text(&quot;Calcular metrado y presupuesto de materiales&quot;) }</span>
+
+<span class="nc bnc" id="L206" title="All 2 branches missed.">            s.result?.let { FinishesResult(it) }</span>
+<span class="nc" id="L207">            HorizontalDivider()</span>
+<span class="nc" id="L208">            PriceCatalog(s.prices, vm)</span>
+<span class="nc" id="L209">        }</span>
+<span class="nc" id="L210">    }</span>
+<span class="nc" id="L211">}</span>
+
+@Composable
+<span class="nc" id="L214">private fun OpeningCard(i: Int, o: OpeningInput, walls: Int, vm: FinishesViewModel) {</span>
+<span class="nc" id="L215">    val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)</span>
+<span class="nc" id="L216">    Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L217">        Column(Modifier.padding(8.dp)) {</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">            Text(if (o.kind == &quot;door&quot;) &quot;Puerta ${i + 1}: muro&quot; else &quot;Ventana ${i + 1}: muro&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L219">            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {</span>
+<span class="nc bnc" id="L220" title="All 4 branches missed.">                repeat(walls) { w -&gt; FilterChip(o.wall == w, { vm.updateOpening(i, w, o.kind, o.width, o.height) }, { Text(&quot;${w + 1}&quot;) }) }</span>
+<span class="nc" id="L221">            }</span>
+<span class="nc" id="L222">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L223">                OutlinedTextField(</span>
+<span class="nc" id="L224">                    o.width, { vm.updateOpening(i, o.wall, o.kind, it, o.height) }, Modifier.weight(1f),</span>
+<span class="nc" id="L225">                    label = { Text(&quot;Ancho (m)&quot;) }, singleLine = true, keyboardOptions = decimal,</span>
+                )
+<span class="nc" id="L227">                OutlinedTextField(</span>
+<span class="nc" id="L228">                    o.height, { vm.updateOpening(i, o.wall, o.kind, o.width, it) }, Modifier.weight(1f),</span>
+<span class="nc" id="L229">                    label = { Text(&quot;Alto (m)&quot;) }, singleLine = true, keyboardOptions = decimal,</span>
+                )
+<span class="nc" id="L231">                TextButton(onClick = { vm.removeOpening(i) }) { Text(&quot;Quitar&quot;) }</span>
+<span class="nc" id="L232">            }</span>
+<span class="nc" id="L233">        }</span>
+<span class="nc" id="L234">    }</span>
+<span class="nc" id="L235">}</span>
+
+@Composable
+<span class="nc" id="L238">private fun FinishesResult(r: FinishesOutDto) {</span>
+<span class="nc" id="L239">    HorizontalDivider()</span>
+<span class="nc" id="L240">    Text(&quot;Metrado&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">    r.items.forEach { StatRow(it.description + if (it.priceable) &quot;&quot; else &quot; (sin precio)&quot;, it.quantity.qty(it.unit)) }</span>
+<span class="nc" id="L242">    r.notes.forEach { Text(&quot;• $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">    r.budget?.let { b -&gt;</span>
+<span class="nc" id="L244">        Text(&quot;Presupuesto&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L245">        b.lines.forEach { StatRow(&quot;${it.description} (${it.quantity.qty(it.unit)} × ${it.unitPrice.soles()})&quot;, it.subtotal.soles()) }</span>
+<span class="nc" id="L246">        StatRow(&quot;Costo directo&quot;, b.directCost.soles())</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">        if (b.overheadPct &gt; 0) StatRow(&quot;Gastos generales (${b.overheadPct.toInt()} %)&quot;, b.overhead.soles())</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (b.profitPct &gt; 0) StatRow(&quot;Utilidad (${b.profitPct.toInt()} %)&quot;, b.profit.soles())</span>
+<span class="nc bnc" id="L249" title="All 4 branches missed.">        if (b.overheadPct &gt; 0 || b.profitPct &gt; 0) StatRow(&quot;Subtotal&quot;, b.subtotal.soles())</span>
+<span class="nc" id="L250">        StatRow(&quot;IGV (${b.igvPct.toInt()} %)&quot;, b.igv.soles())</span>
+<span class="nc" id="L251">        StatRow(&quot;Total&quot;, b.total.soles(), Modifier.testTag(&quot;finishes_total&quot;))</span>
+<span class="nc bnc" id="L252" title="All 4 branches missed.">        if (b.missingPrices.isNotEmpty()) {</span>
+<span class="nc" id="L253">            Text(</span>
+<span class="nc" id="L254">                &quot;Sin precio (no incluidas en el total): ${b.missingLabels(r.items).joinToString()}. &quot; +</span>
+                    &quot;Ponles tu precio en «Precios de materiales».&quot;,
+<span class="nc" id="L256">                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,</span>
+            )
+<span class="nc" id="L258">        }</span>
+<span class="nc" id="L259">    }</span>
+<span class="nc" id="L260">    Text(&quot;Supuestos&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L261">    r.assumptions.forEach { Text(&quot;• $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc" id="L262">}</span>
+
+@Composable
+<span class="nc" id="L265">private fun PriceCatalog(prices: List&lt;PriceDto&gt;, vm: FinishesViewModel) {</span>
+<span class="nc" id="L266">    Text(&quot;Precios de materiales&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L267">    Text(&quot;Precios de la tienda con su fecha de consulta; se actualizan solos cada día.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L268">    prices.forEach { p -&gt;</span>
+<span class="nc" id="L269">        Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L270">            Column(Modifier.padding(8.dp)) {</span>
+<span class="nc" id="L271">                Text(&quot;${p.description} (${p.unit})&quot;, style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L272">                val origin = when (p.source) {</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">                    &quot;user&quot; -&gt; &quot;tu precio&quot;</span>
+<span class="nc bnc" id="L274" title="All 6 branches missed.">                    &quot;store&quot; -&gt; &quot;${p.store} · ${p.fetchedAt?.take(10).orEmpty()}&quot;</span>
+<span class="nc" id="L275">                    else -&gt; &quot;sin precio&quot;</span>
+                }
+<span class="nc bnc" id="L277" title="All 4 branches missed.">                Text(&quot;${p.price?.soles() ?: &quot;—&quot;} · $origin&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L278">            }</span>
+<span class="nc" id="L279">        }</span>
+<span class="nc" id="L280">    }</span>
+<span class="nc" id="L281">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

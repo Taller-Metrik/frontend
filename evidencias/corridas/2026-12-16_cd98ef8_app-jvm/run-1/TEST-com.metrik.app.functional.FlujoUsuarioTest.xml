@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.functional.FlujoUsuarioTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:43.101Z" hostname="XINEFDEV" time="0.2">
+  <properties/>
+  <testcase name="sesionCaducada" classname="com.metrik.app.functional.FlujoUsuarioTest" time="0.089"/>
+  <testcase name="sinConexionYReintento" classname="com.metrik.app.functional.FlujoUsuarioTest" time="0.072"/>
+  <testcase name="flujoPrincipal" classname="com.metrik.app.functional.FlujoUsuarioTest" time="0.038"/>
+  <system-out><![CDATA[[FF-06] Sesión caducada a mitad del flujo y cierre de sesión
+  Requisito : RF-16
+  Entrada   : Login correcto; saveLocal; sync → 401; logout()
+  Esperado  : Mensaje de sesión no válida; recorrido sigue pendiente; token nulo tras logout
+  Obtenido  : mensaje='Token expirado'; pendientes=1; token tras logout=null
+EVIDENCIA_JSON {"id":"FF-06","nombre":"Sesión caducada a mitad del flujo y cierre de sesión","requisito":"RF-16","objetivo":"Verificar que un 401 con sesión iniciada da un mensaje claro, que el recorrido local no se pierde y que cerrar sesión borra el token.","precondiciones":"","entrada":"Login correcto; saveLocal; sync → 401; logout()","esperado":"Mensaje de sesión no válida; recorrido sigue pendiente; token nulo tras logout","obtenido":"mensaje='Token expirado'; pendientes=1; token tras logout=null","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"sesionCaducada"}
+[FF-05] Sin conexión: el recorrido queda pendiente y se envía al volver la red
+  Requisito : RF-17
+  Entrada   : saveLocal; sync con el servidor caído; servidor nuevo en la misma URL; syncPending()
+  Esperado  : 1 pendiente tras el fallo con mensaje 'Sin conexión…'; syncPending envía 1; 0 pendientes y remoteId asignado
+  Obtenido  : fallo='Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'; pendientes sin red=1; reenviados=1; pendientes ahora=0; remoteId=55
+EVIDENCIA_JSON {"id":"FF-05","nombre":"Sin conexión: el recorrido queda pendiente y se envía al volver la red","requisito":"RF-17","objetivo":"Verificar el trabajo sin conexión: guardar localmente, fallar al sincronizar sin red con mensaje claro y sincronizar después.","precondiciones":"","entrada":"saveLocal; sync con el servidor caído; servidor nuevo en la misma URL; syncPending()","esperado":"1 pendiente tras el fallo con mensaje 'Sin conexión…'; syncPending envía 1; 0 pendientes y remoteId asignado","obtenido":"fallo='Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'; pendientes sin red=1; reenviados=1; pendientes ahora=0; remoteId=55","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"sinConexionYReintento"}
+[FF-04] Flujo completo: registro → proyecto → recorrido → DXF → wincha
+  Requisito : CU-01 a CU-05
+  Entrada   : Usuario nuevo registra cuenta, crea proyecto, guarda y sincroniza un recorrido, descarga el DXF y envía lecturas de wincha
+  Esperado  : 8 llamadas en orden; solo las posteriores al login llevan 'Bearer'; recorrido sincronizado (0 pendientes)
+  Obtenido  : rutas=[POST /auth/register, POST /auth/login, GET /auth/me, POST /projects, POST /projects/3/surveys, GET /surveys/55/export/dxf, PUT /surveys/55/references]; con token=[false, false, true, true, true, true, true]; pendientes=0; DXF=6 bytes; cumple wincha=true
+EVIDENCIA_JSON {"id":"FF-04","nombre":"Flujo completo: registro → proyecto → recorrido → DXF → wincha","requisito":"CU-01 a CU-05","objetivo":"Recorrer el flujo principal de un usuario nuevo y verificar el orden de las llamadas y que, tras iniciar sesión, todas llevan el token.","precondiciones":"","entrada":"Usuario nuevo registra cuenta, crea proyecto, guarda y sincroniza un recorrido, descarga el DXF y envía lecturas de wincha","esperado":"8 llamadas en orden; solo las posteriores al login llevan 'Bearer'; recorrido sincronizado (0 pendientes)","obtenido":"rutas=[POST /auth/register, POST /auth/login, GET /auth/me, POST /projects, POST /projects/3/surveys, GET /surveys/55/export/dxf, PUT /surveys/55/references]; con token=[false, false, true, true, true, true, true]; pendientes=0; DXF=6 bytes; cumple wincha=true","estado":"APROBADO","clase":"com.metrik.app.functional.FlujoUsuarioTest","metodo":"flujoPrincipal"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.GpsArranqueViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:42.060Z" hostname="XINEFDEV" time="0.06">
+  <properties/>
+  <testcase name="brujulaEncendidaDesdeLaPrecision" classname="com.metrik.app.feature.GpsArranqueViewModelTest" time="0.046"/>
+  <testcase name="lecturaViejaDescartada" classname="com.metrik.app.feature.GpsArranqueViewModelTest" time="0.014"/>
+  <system-out><![CDATA[[FU-83] Brújula encendida desde la medición de precisión
+  Requisito : RF-07
+  Entrada   : Medición a pie: medir precisión con 3 lecturas y empezar a grabar
+  Esperado  : Durante la precisión: 1 suscriptor a la brújula; al grabar: sigue 1 (no se reinicia)
+  Obtenido  : brújula al medir precisión=1, al grabar=1
+EVIDENCIA_JSON {"id":"FU-83","nombre":"Brújula encendida desde la medición de precisión","requisito":"RF-07","objetivo":"Verificar que la brújula se enciende al medir la precisión (se asienta mientras la persona está quieta) y que no se apaga y vuelve a encender al empezar a grabar (arranque sin asentar).","precondiciones":"","entrada":"Medición a pie: medir precisión con 3 lecturas y empezar a grabar","esperado":"Durante la precisión: 1 suscriptor a la brújula; al grabar: sigue 1 (no se reinicia)","obtenido":"brújula al medir precisión=1, al grabar=1","estado":"APROBADO","clase":"com.metrik.app.feature.GpsArranqueViewModelTest","metodo":"brujulaEncendidaDesdeLaPrecision"}
+[FU-84] Una lectura GPS vieja al empezar no entra al recorrido
+  Requisito : RF-08
+  Entrada   : En bicicleta (solo GPS): precisión con lecturas en t = 0..2 s; al grabar llega una lectura de t = 1,5 s a 40 m y luego una nueva de t = 3 s a 8 m
+  Esperado  : La lectura vieja se descarta (descartadas = 1) y el recorrido queda con la partida y la lectura nueva
+  Obtenido  : lecturas en el recorrido=2, descartadas=1, último punto=Point(x=7.999999999874721, y=0.0)
+EVIDENCIA_JSON {"id":"FU-84","nombre":"Una lectura GPS vieja al empezar no entra al recorrido","requisito":"RF-08","objetivo":"Verificar que una lectura con hora anterior a la partida (ubicación guardada o atrasada) se descarta y no mueve el comienzo del recorrido.","precondiciones":"","entrada":"En bicicleta (solo GPS): precisión con lecturas en t = 0..2 s; al grabar llega una lectura de t = 1,5 s a 40 m y luego una nueva de t = 3 s a 8 m","esperado":"La lectura vieja se descarta (descartadas = 1) y el recorrido queda con la partida y la lectura nueva","obtenido":"lecturas en el recorrido=2, descartadas=1, último punto=Point(x=7.999999999874721, y=0.0)","estado":"APROBADO","clase":"com.metrik.app.feature.GpsArranqueViewModelTest","metodo":"lecturaViejaDescartada"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

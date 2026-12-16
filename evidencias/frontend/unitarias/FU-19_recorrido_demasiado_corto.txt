@@ -11,5 +11,5 @@ Resultado obtenido: error='El recorrido necesita al menos 3 puntos distintos. Re
                     paredes.', polígono=0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:14:07
+Fecha:              2026-12-16 13:16:34
 Captura:            FU-19_recorrido_demasiado_corto.png

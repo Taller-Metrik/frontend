@@ -1,0 +1,7 @@
+fecha: 2026-12-16T12:50:19-05:00
+commit: cd98ef8053f66a6589e41ca14506040486a23750 (docs/evidencias-final)
+grupo: todas · corridas: 3
+python: Python 3.10.0
+java: openjdk version "21.0.8" 2025-07-15
+gradle: Gradle 9.8.2
+so: MINGW64_NT-10.0-26300

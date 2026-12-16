@@ -12,5 +12,5 @@ Resultado obtenido: mensajes correctos para: [vacío, ana@, ana@metrik, válido 
                     llamadas al servidor=0
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FC-01_login_particiones_del_correo_y_contrasena_vacia.png

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.sensors.SensorsTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:08.278Z" hostname="XINEFDEV" time="0.034">
+  <properties/>
+  <testcase name="odometroAcumula" classname="com.metrik.app.sensors.SensorsTest" time="0.003"/>
+  <testcase name="miraSobreElPiso" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="compuertaDeCalibracion" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="derivaAlRecuperar" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="alturaDelPiso" classname="com.metrik.app.sensors.SensorsTest" time="0.004"/>
+  <testcase name="detectorDePasos" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="gpsQuietoNoAvanza" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="gpsPasosYBrujula" classname="com.metrik.app.sensors.SensorsTest" time="0.005"/>
+  <testcase name="miraQuietaYBarrido" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="saltoPorVelocidad" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="pisoEstimado" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="gpsArea" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="gpsMath" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="gpsAnclaFalsa" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="giroConCruce" classname="com.metrik.app.sensors.SensorsTest" time="0.0"/>
+  <testcase name="avisosSinParpadeo" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="quietoConBalanceo" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="saltoDeMiraNoFrena" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <testcase name="perdidaDeSeguimiento" classname="com.metrik.app.sensors.SensorsTest" time="0.002"/>
+  <testcase name="gpsPuntoDePartida" classname="com.metrik.app.sensors.SensorsTest" time="0.0"/>
+  <testcase name="cortesBrevesNoTraban" classname="com.metrik.app.sensors.SensorsTest" time="0.001"/>
+  <system-out><![CDATA[[FU-10] Odómetro acumula distancia y descarta temblor
+  Requisito : RF-01
+  Entrada   : Puntos a 0, 1 mm, 1 m, 2 m y 3 m en línea recta
+  Esperado  : Total 3.0 m, tramo 3.0 m, 4 puntos en el trazo
+  Obtenido  : total=3.0, tramo=3.0, puntos=4
+EVIDENCIA_JSON {"id":"FU-10","nombre":"Odómetro acumula distancia y descarta temblor","requisito":"RF-01","objetivo":"Verificar que el odómetro suma la distancia del tramo como una rueda e ignora el temblor < 5 mm.","precondiciones":"","entrada":"Puntos a 0, 1 mm, 1 m, 2 m y 3 m en línea recta","esperado":"Total 3.0 m, tramo 3.0 m, 4 puntos en el trazo","obtenido":"total=3.0, tramo=3.0, puntos=4","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"odometroAcumula"}
+[FU-33] Mira sobre el piso
+  Requisito : RF-01
+  Entrada   : Celular a 1,40 m del piso mirando 45° hacia abajo hacia −Z; luego horizontal; luego 12° (punto a 6,6 m)
+  Esperado  : Punto a 1,40 m adelante: (0; 1,40); null; null
+  Obtenido  : punto=(0.000; 1.400), horizontal=null, lejos=null
+EVIDENCIA_JSON {"id":"FU-33","nombre":"Mira sobre el piso","requisito":"RF-01","objetivo":"Verificar dónde toca el piso el rayo de la mira y que se descarta si apunta al horizonte o muy lejos.","precondiciones":"","entrada":"Celular a 1,40 m del piso mirando 45° hacia abajo hacia −Z; luego horizontal; luego 12° (punto a 6,6 m)","esperado":"Punto a 1,40 m adelante: (0; 1,40); null; null","obtenido":"punto=(0.000; 1.400), horizontal=null, lejos=null","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"miraSobreElPiso"}
+[FU-29] Calibración de ARCore antes de medir
+  Requisito : EX-02
+  Entrada   : Seguimiento en 0, 1.0 y 1.6 s; pérdida en 2 s; seguimiento en 2.5 y 4.1 s
+  Esperado  : false, false, true, false, false, true
+  Obtenido  : [false, false, true, false, false, true]
+EVIDENCIA_JSON {"id":"FU-29","nombre":"Calibración de ARCore antes de medir","requisito":"EX-02","objetivo":"Verificar que la pose solo se usa tras 1,5 s de seguimiento continuo y que una pérdida reinicia la espera.","precondiciones":"","entrada":"Seguimiento en 0, 1.0 y 1.6 s; pérdida en 2 s; seguimiento en 2.5 y 4.1 s","esperado":"false, false, true, false, false, true","obtenido":"[false, false, true, false, false, true]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"compuertaDeCalibracion"}
+[FU-28] Deriva al recuperar el seguimiento no suma distancia
+  Requisito : EX-02
+  Entrada   : Quieto en 0; seguimiento perdido 2 s; vuelve en 0,9 m (deriva lenta, 0,45 m/s); luego camina 1 m
+  Esperado  : Total 1,0 m (solo lo caminado), 1 salto, trazo 0 → 1 m
+  Obtenido  : total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]
+EVIDENCIA_JSON {"id":"FU-28","nombre":"Deriva al recuperar el seguimiento no suma distancia","requisito":"EX-02","objetivo":"Verificar que, quieto, la pose corrida de ARCore al recuperar el seguimiento se reengancha sin sumar metros.","precondiciones":"","entrada":"Quieto en 0; seguimiento perdido 2 s; vuelve en 0,9 m (deriva lenta, 0,45 m/s); luego camina 1 m","esperado":"Total 1,0 m (solo lo caminado), 1 salto, trazo 0 → 1 m","obtenido":"total=0.9999999999999999, saltos=1, trazo=[0.0, 0.9999999999999999]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"derivaAlRecuperar"}
+[FU-32] Altura del piso sin plano de ARCore
+  Requisito : RF-01
+  Entrada   : Celular a y=0; 200 puntos del piso en y≈−1,40 (±1 cm); 60 de una mesa en y=−0,65; 30 sueltos entre −2,0 y −0,5; luego un plano en y=−1,38
+  Esperado  : Piso ≈ −1,40 m (± 2 cm) por puntos; −1,38 m con el plano
+  Obtenido  : por puntos=-1.400 m, con plano=-1.38 m
+EVIDENCIA_JSON {"id":"FU-32","nombre":"Altura del piso sin plano de ARCore","requisito":"RF-01","objetivo":"Verificar que la altura del piso se estima con la nube de puntos aunque ARCore no declare un plano, ignorando una mesa y puntos sueltos, y que un plano real tiene prioridad.","precondiciones":"","entrada":"Celular a y=0; 200 puntos del piso en y≈−1,40 (±1 cm); 60 de una mesa en y=−0,65; 30 sueltos entre −2,0 y −0,5; luego un plano en y=−1,38","esperado":"Piso ≈ −1,40 m (± 2 cm) por puntos; −1,38 m con el plano","obtenido":"por puntos=-1.400 m, con plano=-1.38 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"alturaDelPiso"}
+[FU-13] Detector de pasos del acelerómetro
+  Requisito : EX-03
+  Entrada   : Señal 9.81 + 3·sen(2π·2t) m/s² muestreada a 50 Hz + vibración de 0.2 m/s²
+  Esperado  : 20 pasos (± 1)
+  Obtenido  : 20 pasos
+EVIDENCIA_JSON {"id":"FU-13","nombre":"Detector de pasos del acelerómetro","requisito":"EX-03","objetivo":"Verificar el conteo de pasos con una señal de caminata simulada de 2 pasos/s durante 10 s.","precondiciones":"","entrada":"Señal 9.81 + 3·sen(2π·2t) m/s² muestreada a 50 Hz + vibración de 0.2 m/s²","esperado":"20 pasos (± 1)","obtenido":"20 pasos","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"detectorDePasos"}
+[FU-40] GPS: quieto no avanza aunque la señal pasee
+  Requisito : RF-08
+  Entrada   : Partida en el origen; 60 lecturas (1 por s) paseando hasta 2,5 m del origen con precisión 5 m
+  Esperado  : 0 puntos agregados a pie sin pasos y 0 en carro (el paseo no supera la precisión de 5 m)
+  Obtenido  : a pie=0, carro=0
+EVIDENCIA_JSON {"id":"FU-40","nombre":"GPS: quieto no avanza aunque la señal pasee","requisito":"RF-08","objetivo":"Verificar que, quieto, las lecturas que 'pasean' varios metros no agregan recorrido: a pie por falta de pasos y en vehículo por el avance mínimo.","precondiciones":"","entrada":"Partida en el origen; 60 lecturas (1 por s) paseando hasta 2,5 m del origen con precisión 5 m","esperado":"0 puntos agregados a pie sin pasos y 0 en carro (el paseo no supera la precisión de 5 m)","obtenido":"a pie=0, carro=0","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsQuietoNoAvanza"}
+[FU-41] GPS a pie: pasos + brújula corregidos con GPS
+  Requisito : RF-08
+  Entrada   : Cuadrado de 21×21 m (30 pasos por lado); largo real 0,77 m pero calibrado 0,70 m (−9 %); brújula desviada 8°; GPS cada 2 pasos con ruido de 4 m (precisión 5 m)
+  Esperado  : Partida + un punto por paso (121); error de área menor que solo con pasos y menor al 10 %
+  Obtenido  : puntos=121, área real=533.6 m², combinada=486.7 m² (8.8 %), solo pasos=441.0 m² (17.4 %)
+EVIDENCIA_JSON {"id":"FU-41","nombre":"GPS a pie: pasos + brújula corregidos con GPS","requisito":"RF-08","objetivo":"Verificar que la combinación sigue la caminata con línea continua y que el GPS corrige los errores de los pasos (largo de paso y brújula).","precondiciones":"","entrada":"Cuadrado de 21×21 m (30 pasos por lado); largo real 0,77 m pero calibrado 0,70 m (−9 %); brújula desviada 8°; GPS cada 2 pasos con ruido de 4 m (precisión 5 m)","esperado":"Partida + un punto por paso (121); error de área menor que solo con pasos y menor al 10 %","obtenido":"puntos=121, área real=533.6 m², combinada=486.7 m² (8.8 %), solo pasos=441.0 m² (17.4 %)","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsPasosYBrujula"}
+[FU-34] Mira: temblor quieto no suma, barrido deliberado sí
+  Requisito : RF-01
+  Entrada   : Celular fijo; 5 s de mira temblando ±5 cm; la mira avanza 1 m en 2 s; luego camina 1 m más
+  Esperado  : 0 m con temblor; ~0,9 m tras el barrido (de a 30 cm); 2,0 m (± 6 cm) al final
+  Obtenido  : temblor=0.0 m, barrido=0.904138126514911 m, total tras caminar=2.0041381265149107 m
+EVIDENCIA_JSON {"id":"FU-34","nombre":"Mira: temblor quieto no suma, barrido deliberado sí","requisito":"RF-01","objetivo":"Verificar que, con la persona quieta, el temblor de la mira (±5 cm) no suma y que llevar la mira 1 m a lo largo de la pared sí suma, como una rueda empujada.","precondiciones":"","entrada":"Celular fijo; 5 s de mira temblando ±5 cm; la mira avanza 1 m en 2 s; luego camina 1 m más","esperado":"0 m con temblor; ~0,9 m tras el barrido (de a 30 cm); 2,0 m (± 6 cm) al final","obtenido":"temblor=0.0 m, barrido=0.904138126514911 m, total tras caminar=2.0041381265149107 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"miraQuietaYBarrido"}
+[FU-27] Saltos del seguimiento por velocidad imposible
+  Requisito : EX-02
+  Entrada   : Camina 1 m en 1 s; luego salta 0,8 m en 0,1 s (8 m/s); luego sigue 1 m en 1 s
+  Esperado  : Total 2,0 m, 1 salto y trazo continuo 0 → 1 → 2 m (sin línea cruzada)
+  Obtenido  : total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]
+EVIDENCIA_JSON {"id":"FU-27","nombre":"Saltos del seguimiento por velocidad imposible","requisito":"EX-02","objetivo":"Verificar que un salto de posición imposible al caminar (piso liso, ARCore se relocaliza) no suma distancia.","precondiciones":"","entrada":"Camina 1 m en 1 s; luego salta 0,8 m en 0,1 s (8 m/s); luego sigue 1 m en 1 s","esperado":"Total 2,0 m, 1 salto y trazo continuo 0 → 1 → 2 m (sin línea cruzada)","obtenido":"total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"saltoPorVelocidad"}
+[FU-36] Piso estimado en superficies sin textura
+  Requisito : RF-01
+  Entrada   : Celular en y=0, sin datos → estimar; luego 100 puntos reales en y=−1,45
+  Esperado  : Estimado −1,30 m (origen 'estimado'); luego −1,45 m (origen 'puntos')
+  Obtenido  : estimado=-1.3 (estimado), real=-1.455 (puntos)
+EVIDENCIA_JSON {"id":"FU-36","nombre":"Piso estimado en superficies sin textura","requisito":"RF-01","objetivo":"Verificar que sin plano ni puntos se puede estimar el piso por la altura del celular y que los datos reales lo reemplazan.","precondiciones":"","entrada":"Celular en y=0, sin datos → estimar; luego 100 puntos reales en y=−1,45","esperado":"Estimado −1,30 m (origen 'estimado'); luego −1,45 m (origen 'puntos')","obtenido":"estimado=-1.3 (estimado), real=-1.455 (puntos)","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"pisoEstimado"}
+[FU-15] Área de un terreno con lecturas GPS
+  Requisito : RF-08
+  Entrada   : Recorrido cada 2 m (precisión 4 m) + 5 lecturas con precisión 30 m
+  Esperado  : Área 6000 m² ± 3 %
+  Obtenido  : área=5899.4 m², perímetro=318.0 m
+EVIDENCIA_JSON {"id":"FU-15","nombre":"Área de un terreno con lecturas GPS","requisito":"RF-08","objetivo":"Verificar el área en el celular a partir de un recorrido GPS de 100×60 m, descartando lecturas imprecisas.","precondiciones":"","entrada":"Recorrido cada 2 m (precisión 4 m) + 5 lecturas con precisión 30 m","esperado":"Área 6000 m² ± 3 %","obtenido":"área=5899.4 m², perímetro=318.0 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsArea"}
+[FU-14] GPS: Haversine, proyección y margen de error
+  Requisito : RF-08, RF-09
+  Entrada   : 1° de latitud; 40 lecturas en círculo de 2 m y de 12 m alrededor de Trujillo
+  Esperado  : ≈111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar
+  Obtenido  : haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true
+EVIDENCIA_JSON {"id":"FU-14","nombre":"GPS: Haversine, proyección y margen de error","requisito":"RF-08, RF-09","objetivo":"Verificar los cálculos GPS del celular: distancia geodésica, CEP con lecturas quietas y decisión de calibrar.","precondiciones":"","entrada":"1° de latitud; 40 lecturas en círculo de 2 m y de 12 m alrededor de Trujillo","esperado":"≈111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar","obtenido":"haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsMath"}
+[FU-38] GPS: se recupera de un ancla falsa (rebote de señal)
+  Requisito : RF-08
+  Entrada   : Ancla falsa a 40 m; luego 8 lecturas reales cada 1 s caminando 1,3 m/s desde el origen (precisión 4 m)
+  Esperado  : Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3; después solo al avanzar ≥ 4 m (la precisión)
+  Obtenido  : primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]
+EVIDENCIA_JSON {"id":"FU-38","nombre":"GPS: se recupera de un ancla falsa (rebote de señal)","requisito":"RF-08","objetivo":"Verificar que si la primera lectura aceptada era un rebote, las lecturas buenas siguientes no quedan bloqueadas como 'salto imposible'.","precondiciones":"","entrada":"Ancla falsa a 40 m; luego 8 lecturas reales cada 1 s caminando 1,3 m/s desde el origen (precisión 4 m)","esperado":"Las 2 primeras quedan en espera; a la 3.ª se aceptan las 3; después solo al avanzar ≥ 4 m (la precisión)","obtenido":"primera=1, luego=[0, 0, 3, 0, 0, 0, 1, 0]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsAnclaFalsa"}
+[FU-12] Giro entre esquinas con cruce de ±180°
+  Requisito : RF-02
+  Entrada   : Rumbo 170° → 179° → -175° → -98° (giro real ≈ 92°)
+  Esperado  : Giro crudo 92°, ajustado 90°
+  Obtenido  : crudo=92.0°, ajustado=90.0°
+EVIDENCIA_JSON {"id":"FU-12","nombre":"Giro entre esquinas con cruce de ±180°","requisito":"RF-02","objetivo":"Verificar que el rumbo del giroscopio se desenrolla y el giro se ajusta a 90°.","precondiciones":"","entrada":"Rumbo 170° → 179° → -175° → -98° (giro real ≈ 92°)","esperado":"Giro crudo 92°, ajustado 90°","obtenido":"crudo=92.0°, ajustado=90.0°","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"giroConCruce"}
+[FU-30] Avisos sin parpadeo
+  Requisito : EX-02
+  Entrada   : "A" un frame (0 s) y nada a 0,03 s; luego "B" desde 1 s hasta 1,8 s
+  Esperado  : null, null, null, null, B
+  Obtenido  : [null, null, null, null, B]
+EVIDENCIA_JSON {"id":"FU-30","nombre":"Avisos sin parpadeo","requisito":"EX-02","objetivo":"Verificar que un aviso de ARCore solo se muestra si se mantiene 0,7 s y que los cambios de un frame se ignoran.","precondiciones":"","entrada":"\"A\" un frame (0 s) y nada a 0,03 s; luego \"B\" desde 1 s hasta 1,8 s","esperado":"null, null, null, null, B","obtenido":"[null, null, null, null, B]","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"avisosSinParpadeo"}
+[FU-31] Quieto con balanceo no suma distancia
+  Requisito : RF-01
+  Entrada   : 10 s quieto con balanceo de ±4 cm a 30 Hz; luego 3 m en línea recta a 1 m/s con el mismo balanceo lateral
+  Esperado  : 0 m quieto; 3 m (± 10 cm) al caminar
+  Obtenido  : quieto=0.0 m, caminando=3.087776144478019 m
+EVIDENCIA_JSON {"id":"FU-31","nombre":"Quieto con balanceo no suma distancia","requisito":"RF-01","objetivo":"Verificar que el balanceo natural del cuerpo estando quieto (±4 cm) no suma metros y que caminar sí se mide completo.","precondiciones":"","entrada":"10 s quieto con balanceo de ±4 cm a 30 Hz; luego 3 m en línea recta a 1 m/s con el mismo balanceo lateral","esperado":"0 m quieto; 3 m (± 10 cm) al caminar","obtenido":"quieto=0.0 m, caminando=3.087776144478019 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"quietoConBalanceo"}
+[FU-37] Tras un salto de la mira se sigue midiendo
+  Requisito : RF-01
+  Entrada   : Camina 1 m a 1 m/s con la mira; la mira salta 1,5 m en un frame; sigue caminando 1 m
+  Esperado  : Total 2,0 m (± 6 cm) y 1 salto
+  Obtenido  : total=1.9666666666666668 m, saltos=1
+EVIDENCIA_JSON {"id":"FU-37","nombre":"Tras un salto de la mira se sigue midiendo","requisito":"RF-01","objetivo":"Verificar que, caminando, un salto brusco de la mira (inclinar el celular rápido) se descarta pero la medición continúa al instante.","precondiciones":"","entrada":"Camina 1 m a 1 m/s con la mira; la mira salta 1,5 m en un frame; sigue caminando 1 m","esperado":"Total 2,0 m (± 6 cm) y 1 salto","obtenido":"total=1.9666666666666668 m, saltos=1","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"saltoDeMiraNoFrena"}
+[FU-11] Tiempo sin seguimiento y relocalización
+  Requisito : EX-02
+  Entrada   : Seguimiento perdido 1.5 s y luego salto de 3 m
+  Esperado  : trackingLoss=1.5 s, saltos=1, total=0
+  Obtenido  : pérdida=1.5 s, saltos=1, total=0.0
+EVIDENCIA_JSON {"id":"FU-11","nombre":"Tiempo sin seguimiento y relocalización","requisito":"EX-02","objetivo":"Verificar que se mide el tiempo sin seguimiento de ARCore y que un salto > 1 m no suma distancia.","precondiciones":"","entrada":"Seguimiento perdido 1.5 s y luego salto de 3 m","esperado":"trackingLoss=1.5 s, saltos=1, total=0","obtenido":"pérdida=1.5 s, saltos=1, total=0.0","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"perdidaDeSeguimiento"}
+[FU-39] GPS: punto de partida desde la calibración
+  Requisito : RF-08
+  Entrada   : 14 lecturas en el origen con precisión 3 m y 1 lectura a 30 m con precisión 20 m
+  Esperado  : Partida a menos de 0,2 m del origen; precisión 3 m
+  Obtenido  : distancia al origen=0.048 m, precisión=3.0 m
+EVIDENCIA_JSON {"id":"FU-39","nombre":"GPS: punto de partida desde la calibración","requisito":"RF-08","objetivo":"Verificar que el punto de partida es el promedio ponderado por precisión de las lecturas quietas y que una lectura imprecisa pesa poco.","precondiciones":"","entrada":"14 lecturas en el origen con precisión 3 m y 1 lectura a 30 m con precisión 20 m","esperado":"Partida a menos de 0,2 m del origen; precisión 3 m","obtenido":"distancia al origen=0.048 m, precisión=3.0 m","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"gpsPuntoDePartida"}
+[FU-35] Cortes breves del seguimiento no traban la calibración
+  Requisito : EX-02
+  Entrada   : Seguimiento desde 0 s con cortes de 0,1 s cada 0,5 s; consulta a 1,6 s
+  Esperado  : Calibración lista a 1,6 s
+  Obtenido  : listo=true
+EVIDENCIA_JSON {"id":"FU-35","nombre":"Cortes breves del seguimiento no traban la calibración","requisito":"EX-02","objetivo":"Verificar que cortes del seguimiento de un instante (< 0,3 s) no reinician la espera de calibración.","precondiciones":"","entrada":"Seguimiento desde 0 s con cortes de 0,1 s cada 0,5 s; consulta a 1,6 s","esperado":"Calibración lista a 1,6 s","obtenido":"listo=true","estado":"APROBADO","clase":"com.metrik.app.sensors.SensorsTest","metodo":"cortesBrevesNoTraban"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

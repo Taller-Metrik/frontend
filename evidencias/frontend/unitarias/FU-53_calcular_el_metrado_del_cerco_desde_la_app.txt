@@ -1,0 +1,19 @@
+ID:                 FU-53
+Nombre:             Calcular el metrado del cerco desde la app
+Tipo:               Unitaria (frontend)
+Requisito:          RF-27 (CU-09)
+Archivo:            com.metrik.app.feature.FenceViewModelTest :: calcularMetrado
+Objetivo:           Verificar que la pantalla sincroniza el terreno, envía el tipo de cerco, el
+                    portón y los parámetros, y muestra el metrado.
+Precondiciones:     Ninguna.
+Datos de entrada:   Terreno solo en el celular; cerco de alambre, 5 hilos, postes cada 2,5 m y
+                    portón de '4,5' m en el lado 2
+Resultado esperado: Una petición al id remoto con kind=wire, strands=5, post_spacing_m=2.5 y portón
+                    (side=1, 4.5 m); 3 partidas mostradas
+Resultado obtenido: id=100, body=FenceInDto(kind=wire, gates=[GateDto(side=1, widthM=4.5)],
+                    postSpacingM=2.5, strands=5, wallHeightM=2.4, columnSpacingM=3.0, prices=null,
+                    overheadPct=0.0, profitPct=0.0, purchaseBasis=auto), partidas=3, error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:22:34
+Captura:            FU-53_calcular_el_metrado_del_cerco_desde_la_app.png

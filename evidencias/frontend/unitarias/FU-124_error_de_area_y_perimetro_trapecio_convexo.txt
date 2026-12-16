@@ -11,5 +11,5 @@ Resultado obtenido: Trapecio (exacto 15.000 m², 16.325 m) · |error| medio áre
                     después 6.027% · perímetro: antes 39.188% → después 2.859% · suavizado OK 10/10
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:13:02
+Fecha:              2026-12-16 13:12:06
 Captura:            FU-124_error_de_area_y_perimetro_trapecio_convexo.png

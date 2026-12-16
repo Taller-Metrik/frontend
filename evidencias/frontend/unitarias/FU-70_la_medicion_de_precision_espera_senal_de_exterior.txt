@@ -12,5 +12,5 @@ Resultado esperado: Con 15 m: 0 lecturas contadas y aviso de señal débil; con 
 Resultado obtenido: interior: contadas=0, aviso=15.0; exterior: fase=READY, aviso=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:18:27
+Fecha:              2026-12-16 13:25:12
 Captura:            FU-70_la_medicion_de_precision_espera_senal_de_exterior.png

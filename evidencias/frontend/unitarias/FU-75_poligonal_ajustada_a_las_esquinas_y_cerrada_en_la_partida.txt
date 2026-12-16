@@ -19,5 +19,5 @@ Resultado obtenido: errores por vértice=[0.00, 0.73, 0.92, 1.53], área=6059.9,
                     recorrido=Point(x=-5.9674487573602164E-15, y=-7.105427357601002E-15)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:19:10
+Fecha:              2026-12-16 13:26:47
 Captura:            FU-75_poligonal_ajustada_a_las_esquinas_y_cerrada_en_la_partida.png

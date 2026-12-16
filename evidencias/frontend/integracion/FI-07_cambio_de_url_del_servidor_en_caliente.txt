@@ -11,5 +11,5 @@ Resultado esperado: Cada llamada llega al servidor configurado en ese momento
 Resultado obtenido: servidor 1: 1 petición(es), servidor 2: 1 petición(es)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:07:47
+Fecha:              2026-12-16 13:01:42
 Captura:            FI-07_cambio_de_url_del_servidor_en_caliente.png

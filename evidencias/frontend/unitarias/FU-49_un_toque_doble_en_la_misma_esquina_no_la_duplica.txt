@@ -11,5 +11,5 @@ Resultado esperado: 1 esquina marcada
 Resultado obtenido: esquinas=1, puntos de esquina=1
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:17:50
+Fecha:              2026-12-16 13:21:54
 Captura:            FU-49_un_toque_doble_en_la_misma_esquina_no_la_duplica.png

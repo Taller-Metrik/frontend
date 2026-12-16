@@ -10,5 +10,5 @@ Resultado esperado: 1.0 (piso), 2.0 (5 % de 40), 3.0 (techo) y base 5 m domina �
 Resultado obtenido: 10 m→1.0, 40 m→2.0, 100 m→3.0, 100 m con base 5→5.0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:05:27
+Fecha:              2026-12-16 12:59:15
 Captura:            FB-02_closuretolerance_piso_base_tramo_proporcional_y_techo_de_3_m.png

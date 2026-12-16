@@ -12,5 +12,5 @@ Resultado esperado: La copia local queda con 5 vértices y el mismo id local
 Resultado obtenido: petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:07:55
+Fecha:              2026-12-16 13:01:54
 Captura:            FI-10_abrir_una_medicion_del_servidor_con_sus_vertices.png

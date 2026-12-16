@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.DxfComparisonSaveTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:51:20.673Z" hostname="XINEFDEV" time="0.085">
+  <properties/>
+  <testcase name="avisoAlSalir" classname="com.metrik.app.feature.DxfComparisonSaveTest" time="0.04"/>
+  <testcase name="cancelarImportacion" classname="com.metrik.app.feature.DxfComparisonSaveTest" time="0.016"/>
+  <testcase name="guardarYRecuperar" classname="com.metrik.app.feature.DxfComparisonSaveTest" time="0.029"/>
+  <system-out><![CDATA[[FU-136] Aviso al salir solo cuando hay algo sin guardar
+  Requisito : RF-11
+  Entrada   : Plano guardado; luego cambiar la esquina de partida; luego elegir 'foto.png'
+  Esperado  : Guardado: sin aviso; tras cambiar la esquina: aviso; foto.png: error y 0 llamadas nuevas al servidor
+  Obtenido  : inicio=false, guardado=false, tras cambiar esquina=true, png: error=El plano debe estar en formato DXF (LibreCAD o AutoCAD), llamadas=[lote.dxf]
+EVIDENCIA_JSON {"id":"FU-136","nombre":"Aviso al salir solo cuando hay algo sin guardar","requisito":"RF-11","objetivo":"Verificar cuándo la pantalla pregunta «¿En verdad quieres salir?» y que un archivo que no es DXF no se envía.","precondiciones":"","entrada":"Plano guardado; luego cambiar la esquina de partida; luego elegir 'foto.png'","esperado":"Guardado: sin aviso; tras cambiar la esquina: aviso; foto.png: error y 0 llamadas nuevas al servidor","obtenido":"inicio=false, guardado=false, tras cambiar esquina=true, png: error=El plano debe estar en formato DXF (LibreCAD o AutoCAD), llamadas=[lote.dxf]","estado":"APROBADO","clase":"com.metrik.app.feature.DxfComparisonSaveTest","metodo":"avisoAlSalir"}
+[FU-134] Cancelar la importación del plano DXF
+  Requisito : RF-11
+  Entrada   : Importar 'lote.dxf' con el servidor demorado; tocar «Cancelar importación»; luego el servidor responde
+  Esperado  : Durante la lectura: importando y aviso al salir; tras cancelar: sin plano, sin aviso, mensaje «Importación cancelada»
+  Obtenido  : durante: importando=true, aviso=true; después: plano=null, importando=false, aviso=false, mensaje=Importación cancelada
+EVIDENCIA_JSON {"id":"FU-134","nombre":"Cancelar la importación del plano DXF","requisito":"RF-11","objetivo":"Verificar que mientras el servidor lee el plano se puede cancelar, que no queda ningún plano a medias y que la respuesta que llega tarde se ignora.","precondiciones":"","entrada":"Importar 'lote.dxf' con el servidor demorado; tocar «Cancelar importación»; luego el servidor responde","esperado":"Durante la lectura: importando y aviso al salir; tras cancelar: sin plano, sin aviso, mensaje «Importación cancelada»","obtenido":"durante: importando=true, aviso=true; después: plano=null, importando=false, aviso=false, mensaje=Importación cancelada","estado":"APROBADO","clase":"com.metrik.app.feature.DxfComparisonSaveTest","metodo":"cancelarImportacion"}
+[FU-135] Guardar la comparación con el plano DXF y recuperarla al volver
+  Requisito : RF-11, RF-13
+  Entrada   : Importar plano 10×5 m, elegir esquina 3 en sentido inverso, «Guardar comparación»; abrir de nuevo; quitar
+  Esperado  : Antes de guardar: aviso al salir; al reabrir: mismo plano, esquina 3 inversa, «Guardada» y sin aviso; tras quitar: nada guardado
+  Obtenido  : sin guardar: aviso=true; reabierto: archivo=lote.dxf, esquina=2, inverso=true, guardada=true, aviso=false; tras quitar: plano=null
+EVIDENCIA_JSON {"id":"FU-135","nombre":"Guardar la comparación con el plano DXF y recuperarla al volver","requisito":"RF-11, RF-13","objetivo":"Verificar que la comparación guardada (plano, esquina de partida y sentido) sigue ahí al salir y volver a abrir el plano, y que «Quitar plano» la borra.","precondiciones":"","entrada":"Importar plano 10×5 m, elegir esquina 3 en sentido inverso, «Guardar comparación»; abrir de nuevo; quitar","esperado":"Antes de guardar: aviso al salir; al reabrir: mismo plano, esquina 3 inversa, «Guardada» y sin aviso; tras quitar: nada guardado","obtenido":"sin guardar: aviso=true; reabierto: archivo=lote.dxf, esquina=2, inverso=true, guardada=true, aviso=false; tras quitar: plano=null","estado":"APROBADO","clase":"com.metrik.app.feature.DxfComparisonSaveTest","metodo":"guardarYRecuperar"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

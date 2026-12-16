@@ -17,5 +17,5 @@ Resultado obtenido: rectangulo: igual; L: igual; U: igual; triangulo: mejoró; n
                     puente_FU99_s1: mejoró; cierre_FU100: igual; sin_gps: mejoró
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:11:46
+Fecha:              2026-12-16 13:08:38
 Captura:            FU-110_el_ajuste_gps_no_empeora_las_mediciones_que_ya_salen_bien.png

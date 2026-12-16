@@ -10,5 +10,5 @@ Resultado esperado: Plano cerrado de 4 vértices
 Resultado obtenido: vértices=4, cerrado=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:06:40
+Fecha:              2026-12-16 13:00:28
 Captura:            FH-02_humo_un_recorrido_simple_se_suaviza_a_un_plano_de_4_vertices.png

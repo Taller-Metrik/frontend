@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Fence
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Psychology
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrik.app.core.geometry.Geometry
 import com.metrik.app.core.geometry.Scale
+import com.metrik.app.data.repository.DxfStage
 import com.metrik.app.domain.SurveyMode
 import com.metrik.app.ui.components.ErrorBanner
 import com.metrik.app.ui.components.MetrikTopBar
@@ -60,123 +64,158 @@ fun PlanScreen(
     vm: PlanViewModel,
     onBack: () -&gt; Unit,
     onValidate: (Long) -&gt; Unit,
-<span class="nc bnc" id="L63" title="All 2 branches missed.">    onDashboard: (Long) -&gt; Unit = {},</span>
-<span class="nc" id="L64">    onGpsReference: (Long) -&gt; Unit = {},</span>
-<span class="nc bnc" id="L65" title="All 2 branches missed.">) {</span>
-<span class="nc" id="L66">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc" id="L67">    val snackbar = remember { SnackbarHostState() }</span>
-<span class="nc bnc" id="L68" title="All 8 branches missed.">    LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.consumeMessage() } }</span>
-<span class="nc" id="L69">    val survey = s.survey</span>
-<span class="nc" id="L70">    val a = s.analysis</span>
-<span class="nc" id="L71">    var renaming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }</span>
-<span class="nc bnc" id="L72" title="All 4 branches missed.">    if (renaming &amp;&amp; survey != null) {</span>
-<span class="nc bnc" id="L73" title="All 6 branches missed.">        com.metrik.app.ui.components.RenameDialog(&quot;Cambiar nombre del plano&quot;, survey.name, onConfirm = { vm.rename(it); renaming = false }, onDismiss = { renaming = false })</span>
-<span class="nc" id="L74">    }</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">    onDashboard: (Long) -&gt; Unit = {},</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">    onGpsReference: (Long) -&gt; Unit = {},</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">    onFence: (Long) -&gt; Unit = {},</span>
+<span class="nc" id="L70">    onFinishes: (Long) -&gt; Unit = {},</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L72">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L73">    val snackbar = remember { SnackbarHostState() }</span>
+<span class="nc bnc" id="L74" title="All 8 branches missed.">    LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.consumeMessage() } }</span>
+<span class="nc" id="L75">    val survey = s.survey</span>
+<span class="nc" id="L76">    val a = s.analysis</span>
+<span class="nc" id="L77">    var renaming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }</span>
+    // Salir con una importación en curso o una comparación sin guardar: se pregunta antes de perderla
+<span class="nc" id="L79">    var askLeave by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }</span>
+<span class="nc bnc" id="L80" title="All 4 branches missed.">    val tryBack = { if (s.dxf.hasUnsavedWork) askLeave = true else onBack() }</span>
+<span class="nc" id="L81">    androidx.activity.compose.BackHandler(enabled = s.dxf.hasUnsavedWork) { askLeave = true }</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">    if (askLeave) {</span>
+<span class="nc" id="L83">        LeavePlanDialog(</span>
+<span class="nc" id="L84">            s.dxf,</span>
+<span class="nc bnc" id="L85" title="All 8 branches missed.">            onSaveAndLeave = { askLeave = false; vm.saveDxfComparison(onSaved = onBack) },</span>
+<span class="nc bnc" id="L86" title="All 8 branches missed.">            onLeave = { askLeave = false; vm.cancelDxfImport(); onBack() },</span>
+<span class="nc" id="L87">            onStay = { askLeave = false },</span>
+        )
+<span class="nc" id="L89">    }</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">    if (renaming &amp;&amp; survey != null) {</span>
+<span class="nc bnc" id="L91" title="All 6 branches missed.">        com.metrik.app.ui.components.RenameDialog(&quot;Cambiar nombre del plano&quot;, survey.name, onConfirm = { vm.rename(it); renaming = false }, onDismiss = { renaming = false })</span>
+<span class="nc" id="L92">    }</span>
 
-<span class="nc" id="L76">    Scaffold(</span>
-<span class="nc" id="L77">        topBar = {</span>
-<span class="nc bnc" id="L78" title="All 4 branches missed.">            MetrikTopBar(survey?.name ?: &quot;Plano&quot;, onBack = onBack, actions = {</span>
-<span class="nc bnc" id="L79" title="All 2 branches missed.">                if (survey != null) androidx.compose.material3.IconButton(onClick = { renaming = true }, modifier = Modifier.testTag(&quot;rename_plan&quot;)) {</span>
-<span class="nc" id="L80">                    Icon(androidx.compose.material.icons.Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
-<span class="nc" id="L81">                }</span>
-<span class="nc" id="L82">            })</span>
-<span class="nc" id="L83">        },</span>
-<span class="nc" id="L84">        snackbarHost = { SnackbarHost(snackbar) },</span>
-<span class="nc" id="L85">    ) { padding -&gt;</span>
-<span class="nc" id="L86">        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {</span>
-<span class="nc bnc" id="L87" title="All 2 branches missed.">            if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
-<span class="nc" id="L88">            ErrorBanner(s.error)</span>
-<span class="nc bnc" id="L89" title="All 4 branches missed.">            Card(Modifier.fillMaxWidth().height(320.dp)) { PlanDrawing(polygon = survey?.vertices.orEmpty()) }</span>
-<span class="nc bnc" id="L90" title="All 4 branches missed.">            if (survey == null || a == null) return@Column</span>
+<span class="nc" id="L94">    Scaffold(</span>
+<span class="nc" id="L95">        topBar = {</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed.">            MetrikTopBar(survey?.name ?: &quot;Plano&quot;, onBack = tryBack, actions = {</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">                if (survey != null) androidx.compose.material3.IconButton(onClick = { renaming = true }, modifier = Modifier.testTag(&quot;rename_plan&quot;)) {</span>
+<span class="nc" id="L98">                    Icon(androidx.compose.material.icons.Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
+<span class="nc" id="L99">                }</span>
+<span class="nc" id="L100">            })</span>
+<span class="nc" id="L101">        },</span>
+<span class="nc" id="L102">        snackbarHost = { SnackbarHost(snackbar) },</span>
+<span class="nc" id="L103">    ) { padding -&gt;</span>
+<span class="nc" id="L104">        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">            if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L106">            ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L107" title="All 8 branches missed.">            Card(Modifier.fillMaxWidth().height(320.dp)) { PlanDrawing(polygon = survey?.vertices.orEmpty(), straighten = survey?.mode == SurveyMode.INTERIOR) }</span>
+<span class="nc bnc" id="L108" title="All 4 branches missed.">            if (survey == null || a == null) return@Column</span>
 
-<span class="nc" id="L92">            Spacer(Modifier.height(12.dp))</span>
-<span class="nc" id="L93">            Button(onClick = { onDashboard(survey.id) }, modifier = Modifier.fillMaxWidth().testTag(&quot;plan_dashboard&quot;)) {</span>
-<span class="nc" id="L94">                Icon(Icons.Filled.Insights, null); Spacer(Modifier.width(6.dp)); Text(&quot;Ver precisión y margen de error&quot;)</span>
-<span class="nc" id="L95">            }</span>
-<span class="nc" id="L96">            Spacer(Modifier.height(12.dp))</span>
-<span class="nc" id="L97">            Text(&quot;Resumen&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc bnc" id="L98" title="All 2 branches missed.">            StatRow(&quot;Modo&quot;, if (survey.mode == SurveyMode.INTERIOR) &quot;Interior&quot; else &quot;Exterior (GPS)&quot;)</span>
-<span class="nc" id="L99">            StatRow(&quot;Área&quot;, a.areaM2.m2())</span>
-<span class="nc" id="L100">            StatRow(&quot;Perímetro&quot;, a.perimeterM.m())</span>
-<span class="nc bnc" id="L101" title="All 2 branches missed.">            StatRow(&quot;Forma&quot;, if (a.isConvex) &quot;Convexa&quot; else &quot;Cóncava (${a.concaveVertices.size} vértice(s))&quot;)</span>
-<span class="nc" id="L102">            StatRow(&quot;Suma de ángulos&quot;, &quot;${a.angleSumDeg.deg()} (esperado ${a.expectedAngleSumDeg.deg()})&quot;)</span>
-<span class="nc bnc" id="L103" title="All 2 branches missed.">            StatRow(&quot;Estado&quot;, if (survey.synced) &quot;Sincronizado (#${survey.remoteId})&quot; else &quot;Solo en el celular&quot;, Modifier.testTag(&quot;plan_sync_state&quot;))</span>
+<span class="nc" id="L110">            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L111">            Button(onClick = { onDashboard(survey.id) }, modifier = Modifier.fillMaxWidth().testTag(&quot;plan_dashboard&quot;)) {</span>
+<span class="nc" id="L112">                Icon(Icons.Filled.Insights, null); Spacer(Modifier.width(6.dp)); Text(&quot;Ver precisión y margen de error&quot;)</span>
+<span class="nc" id="L113">            }</span>
+<span class="nc" id="L114">            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L115">            PlanSummaryCard(survey, a)</span>
 
-<span class="nc" id="L105">            Spacer(Modifier.height(12.dp))</span>
-<span class="nc" id="L106">            Text(&quot;Escala del plano&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L107">            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L108">                Scale.STANDARD.forEach { d -&gt;</span>
-<span class="nc bnc" id="L109" title="All 2 branches missed.">                    FilterChip(selected = s.scale == d, onClick = { vm.setScale(d) }, label = { Text(&quot;1:$d&quot;) }, modifier = Modifier.testTag(&quot;scale_$d&quot;))</span>
-<span class="nc" id="L110">                }</span>
-<span class="nc" id="L111">            }</span>
+<span class="nc" id="L117">            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L118">            PaperScaleCard(s.scale, vm::setScale)</span>
 
-<span class="nc bnc" id="L113" title="All 2 branches missed.">            if (survey.mode == SurveyMode.EXTERIOR) {</span>
-<span class="nc" id="L114">                Spacer(Modifier.height(12.dp))</span>
-<span class="nc" id="L115">                ReferenceMapCard(a.vertices)</span>
-<span class="nc" id="L116">            }</span>
+            // Plano oficial de LibreCAD/AutoCAD frente al recorrido, anclados en el punto de partida (todos los modos)
+<span class="nc" id="L121">            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L122">            DxfPlanCard(</span>
+<span class="nc" id="L123">                a.vertices, s.dxf,</span>
+<span class="nc" id="L124">                onImport = { name, bytes -&gt; vm.importDxf(name, bytes) },</span>
+<span class="nc" id="L125">                onUnits = vm::setDxfUnits, onCancel = vm::cancelDxfImport, onStart = vm::setDxfStart,</span>
+<span class="nc" id="L126">                onSave = { vm.saveDxfComparison() }, onRemove = vm::removeDxf,</span>
+            )
 
-<span class="nc" id="L118">            Spacer(Modifier.height(8.dp))</span>
-<span class="nc" id="L119">            Text(&quot;Muros&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L120">            val paper = vm.paperMm()</span>
-<span class="nc" id="L121">            a.wallLengthsM.forEachIndexed { i, len -&gt;</span>
-<span class="nc" id="L122">                val angle = a.interiorAnglesDeg[(i + 1) % a.vertices.size]</span>
-<span class="nc" id="L123">                StatRow(</span>
-<span class="nc" id="L124">                    &quot;Muro ${i + 1}&quot;,</span>
-<span class="nc" id="L125">                    &quot;${len.m()} · ${String.format(Locale.US, &quot;%.1f mm&quot;, paper[i])} en papel · ángulo ${angle.deg()}&quot;,</span>
-<span class="nc" id="L126">                    Modifier.testTag(&quot;wall_$i&quot;),</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (survey.mode == SurveyMode.EXTERIOR) {</span>
+<span class="nc" id="L130">                Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L131">                ReferenceMapCard(a.vertices)</span>
+<span class="nc" id="L132">            }</span>
+
+<span class="nc" id="L134">            Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L135">            Text(&quot;Muros&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L136">            val paper = vm.paperMm()</span>
+<span class="nc" id="L137">            a.wallLengthsM.forEachIndexed { i, len -&gt;</span>
+<span class="nc" id="L138">                val angle = a.interiorAnglesDeg[(i + 1) % a.vertices.size]</span>
+<span class="nc" id="L139">                StatRow(</span>
+<span class="nc" id="L140">                    &quot;Muro ${i + 1}&quot;,</span>
+<span class="nc" id="L141">                    &quot;${len.m()} · ${String.format(Locale.US, &quot;%.1f mm&quot;, paper[i])} en papel · ángulo ${angle.deg()}&quot;,</span>
+<span class="nc" id="L142">                    Modifier.testTag(&quot;wall_$i&quot;),</span>
                 )
-<span class="nc" id="L128">            }</span>
+<span class="nc" id="L144">            }</span>
 
-<span class="nc" id="L130">            Spacer(Modifier.height(8.dp))</span>
-<span class="nc" id="L131">            Text(&quot;Distancia entre vértices&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L132">            val n = a.vertices.size</span>
-<span class="nc" id="L133">            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L134">                Text(&quot;A:&quot;, Modifier.padding(top = 14.dp))</span>
-<span class="nc bnc" id="L135" title="All 2 branches missed.">                (0 until n).forEach { i -&gt; FilterChip(s.pointA == i, { vm.setPoints(i, s.pointB) }, { Text(&quot;V${i + 1}&quot;) }) }</span>
-<span class="nc" id="L136">            }</span>
-<span class="nc" id="L137">            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L138">                Text(&quot;B:&quot;, Modifier.padding(top = 14.dp))</span>
-<span class="nc bnc" id="L139" title="All 2 branches missed.">                (0 until n).forEach { i -&gt; FilterChip(s.pointB == i, { vm.setPoints(s.pointA, i) }, { Text(&quot;V${i + 1}&quot;) }) }</span>
-<span class="nc" id="L140">            }</span>
-<span class="nc" id="L141">            val pa = a.vertices[s.pointA.coerceIn(0, n - 1)]</span>
-<span class="nc" id="L142">            val pb = a.vertices[s.pointB.coerceIn(0, n - 1)]</span>
-<span class="nc" id="L143">            StatRow(&quot;Euclidiana (línea recta)&quot;, Geometry.euclidean(pa, pb).m(), Modifier.testTag(&quot;dist_euclid&quot;))</span>
-<span class="nc" id="L144">            StatRow(&quot;Manhattan (recorrido en ejes)&quot;, Geometry.manhattan(pa, pb).m(), Modifier.testTag(&quot;dist_manhattan&quot;))</span>
+<span class="nc" id="L146">            Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L147">            VertexDistanceCard(</span>
+<span class="nc" id="L148">                a.vertices, s.pointA, s.pointB, vm::setFrom, vm::setTo,</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                straighten = survey.mode == SurveyMode.INTERIOR,</span>
+            )
 
-<span class="nc bnc" id="L146" title="All 2 branches missed.">            s.ml?.let { ml -&gt;</span>
-<span class="nc" id="L147">                Spacer(Modifier.height(8.dp))</span>
-<span class="nc" id="L148">                HorizontalDivider()</span>
-<span class="nc" id="L149">                Text(&quot;Análisis ML&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L150">                StatRow(&quot;Probabilidad de confiable&quot;, (ml.reliabilityProbability * 100).pct(), Modifier.testTag(&quot;ml_probability&quot;))</span>
-<span class="nc bnc" id="L151" title="All 2 branches missed.">                Text(ml.recommendation, color = if (ml.reliable) MetrikColors.Ok else MetrikColors.Bad)</span>
-<span class="nc bnc" id="L152" title="All 4 branches missed.">                if (ml.correctionNote.isNotBlank()) Text(ml.correctionNote, style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc bnc" id="L153" title="All 2 branches missed.">                if (ml.correctionApplied) {</span>
-<span class="nc" id="L154">                    ml.walls.forEach { w -&gt; StatRow(&quot;Muro ${w.wallIndex + 1} corregido&quot;, &quot;${w.measuredM.m()} → ${w.correctedM.m()}&quot;) }</span>
-<span class="nc" id="L155">                }</span>
-<span class="nc" id="L156">            }</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            s.ml?.let { ml -&gt;</span>
+<span class="nc" id="L153">                Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L154">                HorizontalDivider()</span>
+<span class="nc" id="L155">                Text(&quot;Análisis ML&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L156">                StatRow(&quot;Probabilidad de confiable&quot;, (ml.reliabilityProbability * 100).pct(), Modifier.testTag(&quot;ml_probability&quot;))</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                Text(ml.recommendation, color = if (ml.reliable) MetrikColors.Ok else MetrikColors.Bad)</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">                if (ml.correctionNote.isNotBlank()) Text(ml.correctionNote, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                if (ml.correctionApplied) {</span>
+<span class="nc" id="L160">                    ml.walls.forEach { w -&gt; StatRow(&quot;Muro ${w.wallIndex + 1} corregido&quot;, &quot;${w.measuredM.m()} → ${w.correctedM.m()}&quot;) }</span>
+<span class="nc" id="L161">                }</span>
+<span class="nc" id="L162">            }</span>
 
-<span class="nc" id="L158">            Spacer(Modifier.height(12.dp))</span>
-<span class="nc" id="L159">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc bnc" id="L160" title="All 4 branches missed.">                OutlinedButton(onClick = vm::sync, enabled = !s.busy &amp;&amp; !survey.synced, modifier = Modifier.weight(1f).testTag(&quot;plan_sync&quot;)) {</span>
-<span class="nc" id="L161">                    Icon(Icons.Filled.CloudUpload, null); Spacer(Modifier.width(4.dp)); Text(&quot;Sincronizar&quot;)</span>
-<span class="nc" id="L162">                }</span>
-<span class="nc bnc" id="L163" title="All 2 branches missed.">                Button(onClick = vm::exportDxf, enabled = !s.busy, modifier = Modifier.weight(1f).testTag(&quot;plan_export_dxf&quot;)) {</span>
-<span class="nc" id="L164">                    Icon(Icons.Filled.Download, null); Spacer(Modifier.width(4.dp)); Text(&quot;Exportar CAD&quot;)</span>
-<span class="nc" id="L165">                }</span>
-<span class="nc" id="L166">            }</span>
-<span class="nc" id="L167">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L168">                OutlinedButton(</span>
-<span class="nc bnc" id="L169" title="All 4 branches missed.">                    onClick = vm::analyzeMl, enabled = !s.busy &amp;&amp; survey.mode == SurveyMode.INTERIOR,</span>
-<span class="nc" id="L170">                    modifier = Modifier.weight(1f).testTag(&quot;plan_ml&quot;),</span>
-<span class="nc" id="L171">                ) { Icon(Icons.Filled.Psychology, null); Spacer(Modifier.width(4.dp)); Text(&quot;Confiabilidad IA&quot;) }</span>
-<span class="nc" id="L172">                OutlinedButton(</span>
-<span class="nc bnc" id="L173" title="All 2 branches missed.">                    onClick = { if (survey.mode == SurveyMode.EXTERIOR) onGpsReference(survey.id) else onValidate(survey.id) },</span>
-<span class="nc" id="L174">                    modifier = Modifier.weight(1f).testTag(&quot;plan_validate&quot;),</span>
-<span class="nc" id="L175">                ) {</span>
-<span class="nc bnc" id="L176" title="All 2 branches missed.">                    Icon(Icons.Filled.Rule, null); Spacer(Modifier.width(4.dp)); Text(if (survey.mode == SurveyMode.EXTERIOR) &quot;Validar con referencia&quot; else &quot;Medir con wincha&quot;)</span>
-<span class="nc" id="L177">                }</span>
-<span class="nc" id="L178">            }</span>
-<span class="nc" id="L179">        }</span>
-<span class="nc" id="L180">    }</span>
-<span class="nc" id="L181">}</span>
+<span class="nc" id="L164">            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L165">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc bnc" id="L166" title="All 4 branches missed.">                OutlinedButton(onClick = vm::sync, enabled = !s.busy &amp;&amp; !survey.synced, modifier = Modifier.weight(1f).testTag(&quot;plan_sync&quot;)) {</span>
+<span class="nc" id="L167">                    Icon(Icons.Filled.CloudUpload, null); Spacer(Modifier.width(4.dp)); Text(&quot;Sincronizar&quot;)</span>
+<span class="nc" id="L168">                }</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">                Button(onClick = vm::exportDxf, enabled = !s.busy, modifier = Modifier.weight(1f).testTag(&quot;plan_export_dxf&quot;)) {</span>
+<span class="nc" id="L170">                    Icon(Icons.Filled.Download, null); Spacer(Modifier.width(4.dp)); Text(&quot;Exportar CAD&quot;)</span>
+<span class="nc" id="L171">                }</span>
+<span class="nc" id="L172">            }</span>
+            // Validación experimental: el trazo antes del suavizado, solo o superpuesto al plano, para medirlo en CAD.
+            // Un plano importado no se suaviza, así que no tiene trazo crudo.
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            if (survey.mode != SurveyMode.IMPORTED) {</span>
+<span class="nc" id="L176">                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L177">                    OutlinedButton(</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">                        onClick = { vm.exportDxfStage(DxfStage.RAW) }, enabled = !s.busy,</span>
+<span class="nc" id="L179">                        modifier = Modifier.weight(1f).testTag(&quot;plan_export_dxf_raw&quot;),</span>
+<span class="nc" id="L180">                    ) { Text(&quot;DXF sin suavizar&quot;) }</span>
+<span class="nc" id="L181">                    OutlinedButton(</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">                        onClick = { vm.exportDxfStage(DxfStage.COMPARE) }, enabled = !s.busy,</span>
+<span class="nc" id="L183">                        modifier = Modifier.weight(1f).testTag(&quot;plan_export_dxf_compare&quot;),</span>
+<span class="nc" id="L184">                    ) { Text(&quot;DXF comparar&quot;) }</span>
+<span class="nc" id="L185">                }</span>
+<span class="nc" id="L186">            }</span>
+<span class="nc" id="L187">            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L188">                OutlinedButton(</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">                    onClick = vm::analyzeMl, enabled = !s.busy &amp;&amp; survey.mode == SurveyMode.INTERIOR,</span>
+<span class="nc" id="L190">                    modifier = Modifier.weight(1f).testTag(&quot;plan_ml&quot;),</span>
+<span class="nc" id="L191">                ) { Icon(Icons.Filled.Psychology, null); Spacer(Modifier.width(4.dp)); Text(&quot;Confiabilidad IA&quot;) }</span>
+<span class="nc" id="L192">                OutlinedButton(</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                    onClick = { if (survey.mode == SurveyMode.EXTERIOR) onGpsReference(survey.id) else onValidate(survey.id) },</span>
+<span class="nc" id="L194">                    modifier = Modifier.weight(1f).testTag(&quot;plan_validate&quot;),</span>
+<span class="nc" id="L195">                ) {</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                    Icon(Icons.Filled.Rule, null); Spacer(Modifier.width(4.dp)); Text(if (survey.mode == SurveyMode.EXTERIOR) &quot;Validar con referencia&quot; else &quot;Medir con wincha&quot;)</span>
+<span class="nc" id="L197">                }</span>
+<span class="nc" id="L198">            }</span>
+            // Informe técnico en PDF (CU-10): datos, método, plano, resultados con incertidumbre y validación
+<span class="nc" id="L200">            OutlinedButton(</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">                onClick = vm::exportReport, enabled = !s.busy,</span>
+<span class="nc" id="L202">                modifier = Modifier.fillMaxWidth().testTag(&quot;plan_report&quot;),</span>
+<span class="nc" id="L203">            ) { Icon(Icons.Filled.Description, null); Spacer(Modifier.width(4.dp)); Text(&quot;Informe técnico (PDF)&quot;) }</span>
+            // Metrado de acabados (CU-07): ambientes interiores o planos importados (no terrenos)
+<span class="nc bnc" id="L205" title="All 2 branches missed.">            if (survey.mode.isRoom) {</span>
+<span class="nc" id="L206">                OutlinedButton(</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                    onClick = { onFinishes(survey.id) }, enabled = !s.busy,</span>
+<span class="nc" id="L208">                    modifier = Modifier.fillMaxWidth().testTag(&quot;plan_finishes&quot;),</span>
+<span class="nc" id="L209">                ) { Icon(Icons.Filled.Calculate, null); Spacer(Modifier.width(4.dp)); Text(&quot;Metrado de acabados y presupuesto&quot;) }</span>
+<span class="nc" id="L210">            }</span>
+            // Cerco perimétrico (CU-09): solo para terrenos medidos con GPS
+<span class="nc bnc" id="L212" title="All 2 branches missed.">            if (survey.mode == SurveyMode.EXTERIOR) {</span>
+<span class="nc" id="L213">                OutlinedButton(</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">                    onClick = { onFence(survey.id) }, enabled = !s.busy,</span>
+<span class="nc" id="L215">                    modifier = Modifier.fillMaxWidth().testTag(&quot;plan_fence&quot;),</span>
+<span class="nc" id="L216">                ) { Icon(Icons.Filled.Fence, null); Spacer(Modifier.width(4.dp)); Text(&quot;Cerco perimétrico y presupuesto&quot;) }</span>
+<span class="nc" id="L217">            }</span>
+<span class="nc" id="L218">        }</span>
+<span class="nc" id="L219">    }</span>
+<span class="nc" id="L220">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -13,5 +13,5 @@ Resultado esperado: A) 1 punto (la partida), 0 correcciones; B) 11 puntos, el ú
 Resultado obtenido: A) puntos=1, correcciones=0; B) puntos=11, último=(0.00; 7.00)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:16:53
+Fecha:              2026-12-16 13:20:27
 Captura:            FU-42_gps_a_pie_en_el_viewmodel_quieto_no_avanza_caminando_dibuja_.png

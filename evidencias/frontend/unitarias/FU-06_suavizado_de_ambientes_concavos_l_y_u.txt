@@ -10,5 +10,5 @@ Resultado esperado: L: 6 vértices (1 cóncavo); U: 8 vértices (2 cóncavos); �
 Resultado obtenido: L: 6 v, cóncavos=1, área=23.955 | U: 8 v, cóncavos=2, área=23.968
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:10:06
+Fecha:              2026-12-16 13:06:15
 Captura:            FU-06_suavizado_de_ambientes_concavos_l_y_u.png

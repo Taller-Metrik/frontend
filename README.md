@@ -227,7 +227,7 @@ Evidencias (captura + descripción por prueba):
 ```
 
 El script escribe en `../evidencias/frontend/` (fuera del repo); la copia entregada está en [`evidencias/frontend/`](evidencias/frontend/README.md).
-Corridas con N repeticiones (`scripts/correr_pruebas.sh`): [`evidencias/corridas/`](evidencias/corridas/2026-12-16_752a877-con-cambios_app-jvm/resumen.md).
+Corridas con N repeticiones (`scripts/correr_pruebas.sh`): [`evidencias/corridas/`](evidencias/corridas/2026-12-16_cd98ef8_app-jvm/resumen.md).
 
 ## Solución de problemas (ARCore)
 
@@ -276,3 +276,12 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
   Debe haber seguimiento `OK` y piso distinto de `buscando`.
 - **"La cámara no responde":** cierra otras apps que usen la cámara y vuelve a entrar.
 - **Se queda en "Iniciando ARCore…":** actualiza Google Play Services for AR desde Play Store.
+
+## Licencia
+
+| Qué | Licencia | Archivo |
+|-----|----------|---------|
+| **Código fuente** | [MIT](https://opensource.org/license/mit) | [`LICENSE`](LICENSE) |
+| **Datos y resultados** (`tests/fixtures/`, `evidencias/`, `pruebas/resultados/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) | [`LICENSE-DATA`](LICENSE-DATA) |
+
+Autores: Diego Jara Tirado, Tatiana Espejo Loyaya y Pedro Saldarriaga Urquizo.

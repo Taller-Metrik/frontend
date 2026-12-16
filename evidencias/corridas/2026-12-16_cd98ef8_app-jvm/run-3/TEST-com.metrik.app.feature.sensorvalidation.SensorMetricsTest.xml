@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:52:33.390Z" hostname="XINEFDEV" time="0.141">
+  <properties/>
+  <testcase name="rmse_sin_distancias_es_nulo" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.004"/>
+  <testcase name="referencia_100_con_96_detectados_da_4_por_ciento" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="el_sentido_cambia_el_signo_de_la_referencia" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="la_referencia_acepta_signos_menos_unicode_y_espacios" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="el_colector_calcula_la_distancia_con_las_coordenadas_y_no_con_accuracy" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.005"/>
+  <testcase name="el_csv_de_pasos_y_giro_tiene_una_fila_resumen_con_referencia_observado_error_y_unidad" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.016"/>
+  <testcase name="giro_a_la_derecha_que_cruza_180_no_da_salto" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.003"/>
+  <testcase name="el_csv_permite_recalcular_el_rmse_de_gps" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.003"/>
+  <testcase name="los_pasos_de_referencia_son_solo_enteros_positivos" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="giro_estimado_de_86_se_mide_desde_la_marca_de_inicio" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="rmse_con_una_lectura_es_su_distancia" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.003"/>
+  <testcase name="los_ensayos_se_guardan_y_se_leen_del_archivo_local" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.052"/>
+  <testcase name="giro_a_la_izquierda_que_cruza_180_conserva_el_sentido" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.003"/>
+  <testcase name="error_de_pasos_es_absoluto_y_con_cero_detectados_es_100" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="el_colector_clasifica_lecturas_invalidas_repetidas_y_obsoletas" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="el_giro_se_mide_en_crudo_sin_ajustar_a_90" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="rmse_de_3_y_4_metros_es_3_54" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="un_archivo_dañado_no_rompe_la_lectura" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.019"/>
+  <testcase name="el_colector_sin_lecturas_validas_no_tiene_rmse" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="el_csv_no_redondea_los_numeros" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="validacion_de_la_referencia_gps" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="validacion_del_angulo_de_referencia" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.003"/>
+  <testcase name="giro_de_90_con_estimado_86_da_error_de_4_grados" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <testcase name="referencia_de_pasos_cero_no_se_acepta" classname="com.metrik.app.feature.sensorvalidation.SensorMetricsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -14,5 +14,5 @@ Resultado obtenido: error mostrado con contrase√±a incorrecta; proyecto 'Pabell√
                     /projects, POST /projects, GET /projects, GET /projects/1/surveys]
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FF-01_inicio_de_sesion_y_creacion_de_proyecto.png

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Common.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.ui.components</a> &gt; <span class="el_source">Common.kt</span></div><h1>Common.kt</h1><pre class="source lang-java linenums">package com.metrik.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,121 +36,158 @@ import java.util.Locale
 @Composable
 fun MetrikTopBar(
     title: String,
-<span class="nc bnc" id="L38" title="All 2 branches missed.">    onBack: (() -&gt; Unit)? = null,</span>
-<span class="nc" id="L39">    actions: @Composable () -&gt; Unit = {},</span>
-<span class="nc bnc" id="L40" title="All 2 branches missed.">) {</span>
-<span class="nc" id="L41">    TopAppBar(</span>
-<span class="nc" id="L42">        title = { Text(title, maxLines = 1) },</span>
-<span class="nc" id="L43">        navigationIcon = {</span>
-<span class="nc bnc" id="L44" title="All 2 branches missed.">            if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.testTag(&quot;nav_back&quot;)) {</span>
-<span class="nc" id="L45">                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = &quot;Volver&quot;)</span>
-<span class="nc" id="L46">            }</span>
-<span class="nc" id="L47">        },</span>
-<span class="nc" id="L48">        actions = { actions() },</span>
-<span class="nc" id="L49">        colors = TopAppBarDefaults.topAppBarColors(</span>
-<span class="nc" id="L50">            containerColor = MaterialTheme.colorScheme.primary,</span>
-<span class="nc" id="L51">            titleContentColor = MaterialTheme.colorScheme.onPrimary,</span>
-<span class="nc" id="L52">            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,</span>
-<span class="nc" id="L53">            actionIconContentColor = MaterialTheme.colorScheme.onPrimary,</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">    onBack: (() -&gt; Unit)? = null,</span>
+<span class="nc" id="L40">    actions: @Composable () -&gt; Unit = {},</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L42">    TopAppBar(</span>
+<span class="nc" id="L43">        title = { Text(title, maxLines = 1) },</span>
+<span class="nc" id="L44">        navigationIcon = {</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.testTag(&quot;nav_back&quot;)) {</span>
+<span class="nc" id="L46">                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = &quot;Volver&quot;)</span>
+<span class="nc" id="L47">            }</span>
+<span class="nc" id="L48">        },</span>
+<span class="nc" id="L49">        actions = { actions() },</span>
+<span class="nc" id="L50">        colors = TopAppBarDefaults.topAppBarColors(</span>
+<span class="nc" id="L51">            containerColor = MaterialTheme.colorScheme.primary,</span>
+<span class="nc" id="L52">            titleContentColor = MaterialTheme.colorScheme.onPrimary,</span>
+<span class="nc" id="L53">            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,</span>
+<span class="nc" id="L54">            actionIconContentColor = MaterialTheme.colorScheme.onPrimary,</span>
         ),
     )
-<span class="nc" id="L56">}</span>
+<span class="nc" id="L57">}</span>
 
 @Composable
-<span class="nc bnc" id="L59" title="All 2 branches missed.">fun ErrorBanner(message: String?, modifier: Modifier = Modifier) {</span>
-<span class="nc bnc" id="L60" title="All 6 branches missed.">    if (message.isNullOrBlank()) return</span>
-<span class="nc" id="L61">    Card(</span>
-<span class="nc" id="L62">        modifier = modifier.fillMaxWidth().testTag(&quot;error_banner&quot;),</span>
-<span class="nc" id="L63">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),</span>
-<span class="nc" id="L64">    ) {</span>
-<span class="nc" id="L65">        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {</span>
-<span class="nc" id="L66">            Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)</span>
-<span class="nc" id="L67">            Spacer(Modifier.width(8.dp))</span>
-<span class="nc" id="L68">            Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)</span>
-<span class="nc" id="L69">        }</span>
-<span class="nc" id="L70">    }</span>
-<span class="nc" id="L71">}</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">fun ErrorBanner(message: String?, modifier: Modifier = Modifier) {</span>
+<span class="nc bnc" id="L61" title="All 6 branches missed.">    if (message.isNullOrBlank()) return</span>
+<span class="nc" id="L62">    Card(</span>
+<span class="nc" id="L63">        modifier = modifier.fillMaxWidth().testTag(&quot;error_banner&quot;),</span>
+<span class="nc" id="L64">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),</span>
+<span class="nc" id="L65">    ) {</span>
+<span class="nc" id="L66">        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L67">            Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)</span>
+<span class="nc" id="L68">            Spacer(Modifier.width(8.dp))</span>
+<span class="nc" id="L69">            Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L70">        }</span>
+<span class="nc" id="L71">    }</span>
+<span class="nc" id="L72">}</span>
 
 @Composable
 fun LoadingButton(
     text: String,
     loading: Boolean,
     onClick: () -&gt; Unit,
-<span class="nc bnc" id="L78" title="All 2 branches missed.">    modifier: Modifier = Modifier,</span>
-<span class="nc" id="L79">    enabled: Boolean = true,</span>
-<span class="nc bnc" id="L80" title="All 2 branches missed.">) {</span>
-<span class="nc bnc" id="L81" title="All 4 branches missed.">    Button(onClick = onClick, enabled = enabled &amp;&amp; !loading, modifier = modifier) {</span>
-<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (loading) {</span>
-<span class="nc" id="L83">            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)</span>
-<span class="nc" id="L84">            Spacer(Modifier.width(8.dp))</span>
-<span class="nc" id="L85">        }</span>
-<span class="nc" id="L86">        Text(text)</span>
-<span class="nc" id="L87">    }</span>
-<span class="nc" id="L88">}</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">    modifier: Modifier = Modifier,</span>
+<span class="nc" id="L80">    enabled: Boolean = true,</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">) {</span>
+<span class="nc bnc" id="L82" title="All 4 branches missed.">    Button(onClick = onClick, enabled = enabled &amp;&amp; !loading, modifier = modifier) {</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (loading) {</span>
+<span class="nc" id="L84">            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)</span>
+<span class="nc" id="L85">            Spacer(Modifier.width(8.dp))</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">        Text(text)</span>
+<span class="nc" id="L88">    }</span>
+<span class="nc" id="L89">}</span>
 
 @Composable
-<span class="nc bnc" id="L91" title="All 2 branches missed.">fun StatRow(label: String, value: String, modifier: Modifier = Modifier) {</span>
-<span class="nc" id="L92">    Row(modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {</span>
-<span class="nc" id="L93">        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
-<span class="nc" id="L94">        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L95">    }</span>
-<span class="nc" id="L96">}</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">fun StatRow(label: String, value: String, modifier: Modifier = Modifier) {</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">    if (statRowStacked(value)) {</span>
+        // Valor largo (p. ej. «27.42 m · 274.2 mm en papel · ángulo 120°»): va debajo de la etiqueta. En una sola fila
+        // ocupaba todo el ancho y la etiqueta quedaba partida letra a letra («Mur / o 1»)
+<span class="nc" id="L96">        Column(modifier.fillMaxWidth().padding(vertical = 2.dp)) {</span>
+<span class="nc" id="L97">            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L98">            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L99">        }</span>
+<span class="nc" id="L100">        return</span>
+<span class="nc" id="L101">    }</span>
+    // El texto largo baja de línea y el valor queda siempre visible a la derecha (pantallas angostas)
+<span class="nc" id="L103">    Row(modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {</span>
+<span class="nc" id="L104">        Text(</span>
+<span class="nc" id="L105">            label, Modifier.weight(1f).padding(end = 8.dp),</span>
+<span class="nc" id="L106">            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+        )
+<span class="nc" id="L108">        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)</span>
+<span class="nc" id="L109">    }</span>
+<span class="nc" id="L110">}</span>
+
+/** Largo desde el que el valor de una [StatRow] va debajo de la etiqueta (un monto o una medida suelta caben al lado). */
+const val STAT_ROW_INLINE_MAX_CHARS = 22
+
+/** true si el valor no cabe al lado de la etiqueta en un celular angosto. */
+<span class="fc bfc" id="L116" title="All 2 branches covered.">fun statRowStacked(value: String): Boolean = value.length &gt; STAT_ROW_INLINE_MAX_CHARS</span>
+
+/**
+ * Presupuesto solo de materiales: los gastos generales (10 %) y la utilidad (5 %) son del contratista. Si la persona
+ * compra el material ella misma no corresponden; se activan al contratar la obra.
+ */
+@Composable
+<span class="nc bnc" id="L123" title="All 2 branches missed.">fun ContractorSwitch(checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L124">    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L125">        Column(Modifier.weight(1f).padding(end = 8.dp)) {</span>
+<span class="nc" id="L126">            Text(&quot;Contrato a alguien para la obra&quot;, style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L127">            Text(</span>
+<span class="nc" id="L128">                &quot;Suma gastos generales (10 %) y utilidad (5 %). Si compras tú el material, déjalo apagado.&quot;,</span>
+<span class="nc" id="L129">                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+            )
+<span class="nc" id="L131">        }</span>
+<span class="nc" id="L132">        androidx.compose.material3.Switch(checked, onChange, Modifier.testTag(&quot;contractor_switch&quot;))</span>
+<span class="nc" id="L133">    }</span>
+<span class="nc" id="L134">}</span>
 
 /** Tarjeta de ayuda con pasos numerados (para que cada pantalla se explique sola). */
 @Composable
-<span class="nc bnc" id="L100" title="All 4 branches missed.">fun StepsGuide(title: String, steps: List&lt;String&gt;, current: Int? = null, modifier: Modifier = Modifier) {</span>
-<span class="nc" id="L101">    Card(</span>
-<span class="nc" id="L102">        modifier = modifier.fillMaxWidth().testTag(&quot;steps_guide&quot;),</span>
-<span class="nc" id="L103">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),</span>
-<span class="nc" id="L104">    ) {</span>
-<span class="nc" id="L105">        androidx.compose.foundation.layout.Column(Modifier.padding(14.dp)) {</span>
-<span class="nc" id="L106">            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)</span>
-<span class="nc" id="L107">            steps.forEachIndexed { i, step -&gt;</span>
-<span class="nc bnc" id="L108" title="All 4 branches missed.">                val active = current == i</span>
-<span class="nc" id="L109">                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {</span>
-<span class="nc" id="L110">                    Text(</span>
-<span class="nc" id="L111">                        &quot;${i + 1}&quot;,</span>
-<span class="nc" id="L112">                        modifier = Modifier.width(22.dp),</span>
-<span class="nc" id="L113">                        fontWeight = FontWeight.Bold,</span>
-<span class="nc bnc" id="L114" title="All 2 branches missed.">                        color = if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onPrimaryContainer,</span>
+<span class="nc bnc" id="L138" title="All 4 branches missed.">fun StepsGuide(title: String, steps: List&lt;String&gt;, current: Int? = null, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L139">    Card(</span>
+<span class="nc" id="L140">        modifier = modifier.fillMaxWidth().testTag(&quot;steps_guide&quot;),</span>
+<span class="nc" id="L141">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),</span>
+<span class="nc" id="L142">    ) {</span>
+<span class="nc" id="L143">        androidx.compose.foundation.layout.Column(Modifier.padding(14.dp)) {</span>
+<span class="nc" id="L144">            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)</span>
+<span class="nc" id="L145">            steps.forEachIndexed { i, step -&gt;</span>
+<span class="nc bnc" id="L146" title="All 4 branches missed.">                val active = current == i</span>
+<span class="nc" id="L147">                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {</span>
+<span class="nc" id="L148">                    Text(</span>
+<span class="nc" id="L149">                        &quot;${i + 1}&quot;,</span>
+<span class="nc" id="L150">                        modifier = Modifier.width(22.dp),</span>
+<span class="nc" id="L151">                        fontWeight = FontWeight.Bold,</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">                        color = if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onPrimaryContainer,</span>
                     )
-<span class="nc" id="L116">                    Text(</span>
-<span class="nc" id="L117">                        step,</span>
-<span class="nc" id="L118">                        style = MaterialTheme.typography.bodyMedium,</span>
-<span class="nc bnc" id="L119" title="All 2 branches missed.">                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,</span>
-<span class="nc bnc" id="L120" title="All 4 branches missed.">                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = if (current == null || active) 1f else 0.6f),</span>
+<span class="nc" id="L154">                    Text(</span>
+<span class="nc" id="L155">                        step,</span>
+<span class="nc" id="L156">                        style = MaterialTheme.typography.bodyMedium,</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = if (current == null || active) 1f else 0.6f),</span>
                     )
-<span class="nc" id="L122">                }</span>
-<span class="nc" id="L123">            }</span>
-<span class="nc" id="L124">        }</span>
-<span class="nc" id="L125">    }</span>
-<span class="nc" id="L126">}</span>
+<span class="nc" id="L160">                }</span>
+<span class="nc" id="L161">            }</span>
+<span class="nc" id="L162">        }</span>
+<span class="nc" id="L163">    }</span>
+<span class="nc" id="L164">}</span>
 
-<span class="nc" id="L128">fun Double.m(decimals: Int = 2): String = String.format(Locale.US, &quot;%.${decimals}f m&quot;, this)</span>
-<span class="nc" id="L129">fun Double.m2(): String = String.format(Locale.US, &quot;%.2f m²&quot;, this)</span>
-<span class="nc" id="L130">fun Double.deg(): String = String.format(Locale.US, &quot;%.0f°&quot;, this)</span>
-<span class="nc" id="L131">fun Double.pct(): String = String.format(Locale.US, &quot;%.2f %%&quot;, this)</span>
+<span class="nc" id="L166">fun Double.m(decimals: Int = 2): String = String.format(Locale.US, &quot;%.${decimals}f m&quot;, this)</span>
+<span class="nc" id="L167">fun Double.m2(): String = String.format(Locale.US, &quot;%.2f m²&quot;, this)</span>
+<span class="nc" id="L168">fun Double.deg(): String = String.format(Locale.US, &quot;%.0f°&quot;, this)</span>
+<span class="nc" id="L169">fun Double.pct(): String = String.format(Locale.US, &quot;%.2f %%&quot;, this)</span>
 
 /** Diálogo para cambiar el nombre de una carpeta (proyecto) o de un plano. */
 @Composable
-<span class="nc" id="L135">fun RenameDialog(title: String, initial: String, onConfirm: (String) -&gt; Unit, onDismiss: () -&gt; Unit) {</span>
-<span class="nc" id="L136">    var text by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(initial) }</span>
-<span class="nc" id="L137">    androidx.compose.material3.AlertDialog(</span>
-<span class="nc" id="L138">        onDismissRequest = onDismiss,</span>
-<span class="nc" id="L139">        title = { Text(title) },</span>
-<span class="nc" id="L140">        text = {</span>
-<span class="nc" id="L141">            androidx.compose.material3.OutlinedTextField(</span>
-<span class="nc" id="L142">                text, { text = it }, singleLine = true, label = { Text(&quot;Nombre&quot;) },</span>
-<span class="nc" id="L143">                modifier = Modifier.fillMaxWidth().testTag(&quot;rename_field&quot;),</span>
+<span class="nc" id="L173">fun RenameDialog(title: String, initial: String, onConfirm: (String) -&gt; Unit, onDismiss: () -&gt; Unit) {</span>
+<span class="nc" id="L174">    var text by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(initial) }</span>
+<span class="nc" id="L175">    androidx.compose.material3.AlertDialog(</span>
+<span class="nc" id="L176">        onDismissRequest = onDismiss,</span>
+<span class="nc" id="L177">        title = { Text(title) },</span>
+<span class="nc" id="L178">        text = {</span>
+<span class="nc" id="L179">            androidx.compose.material3.OutlinedTextField(</span>
+<span class="nc" id="L180">                text, { text = it }, singleLine = true, label = { Text(&quot;Nombre&quot;) },</span>
+<span class="nc" id="L181">                modifier = Modifier.fillMaxWidth().testTag(&quot;rename_field&quot;),</span>
             )
-<span class="nc" id="L145">        },</span>
-<span class="nc" id="L146">        confirmButton = {</span>
-<span class="nc" id="L147">            androidx.compose.material3.TextButton(</span>
-<span class="nc bnc" id="L148" title="All 4 branches missed.">                onClick = { if (text.isNotBlank()) onConfirm(text.trim()) },</span>
-<span class="nc" id="L149">                modifier = Modifier.testTag(&quot;rename_confirm&quot;),</span>
-<span class="nc" id="L150">            ) { Text(&quot;Guardar&quot;) }</span>
-<span class="nc" id="L151">        },</span>
-<span class="nc" id="L152">        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(&quot;Cancelar&quot;) } },</span>
+<span class="nc" id="L183">        },</span>
+<span class="nc" id="L184">        confirmButton = {</span>
+<span class="nc" id="L185">            androidx.compose.material3.TextButton(</span>
+<span class="nc bnc" id="L186" title="All 4 branches missed.">                onClick = { if (text.isNotBlank()) onConfirm(text.trim()) },</span>
+<span class="nc" id="L187">                modifier = Modifier.testTag(&quot;rename_confirm&quot;),</span>
+<span class="nc" id="L188">            ) { Text(&quot;Guardar&quot;) }</span>
+<span class="nc" id="L189">        },</span>
+<span class="nc" id="L190">        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(&quot;Cancelar&quot;) } },</span>
     )
-<span class="nc" id="L154">}</span>
+<span class="nc" id="L192">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

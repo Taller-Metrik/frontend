@@ -109,7 +109,11 @@ import java.util.Locale
 <span class="fc" id="L109">    val weakSignalM: Double? = null,</span>
     /** Arranque del GPS al medir la precisión (calentando, estabilizando, estable o sin estabilizar). */
 <span class="pc" id="L111">    val startStatus: GpsStartGate.Status? = null,</span>
-<span class="fc" id="L112">)</span>
+    /** Trazo tal como se veía al tocar «Finalizar», antes de cualquier ajuste (se guarda para medir el error). */
+<span class="fc" id="L113">    val shownTrack: List&lt;Point&gt; = emptyList(),</span>
+    /** Resultado de cada etapa del procesamiento final (metros respecto de la partida), en orden. */
+<span class="fc" id="L115">    val stages: Map&lt;String, List&lt;Point&gt;&gt; = emptyMap(),</span>
+<span class="fc" id="L116">)</span>
 
 /**
  * Medición exterior con GPS (CU-02): precisión al inicio, recorrido con esquinas al toque y área (RF-08, RF-09, RF-18 a RF-21).
@@ -120,106 +124,106 @@ import java.util.Locale
  * - Al **finalizar** se asume que se terminó en la partida: las lecturas quietas del final miden el cierre y
  *   [GpsTraverse] reparte ese error entre las esquinas y corrige el recorrido tramo a tramo.
  */
-<span class="fc" id="L123">class GpsViewModel(</span>
-<span class="fc" id="L124">    private val projectId: Int,</span>
-<span class="fc" id="L125">    private val location: LocationSource,</span>
-<span class="fc" id="L126">    private val surveys: SurveyRepository,</span>
-<span class="fc" id="L127">    private val calibrationTarget: Int = 15,</span>
+<span class="fc" id="L127">class GpsViewModel(</span>
+<span class="fc" id="L128">    private val projectId: Int,</span>
+<span class="fc" id="L129">    private val location: LocationSource,</span>
+<span class="fc" id="L130">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L131">    private val calibrationTarget: Int = 15,</span>
     /**
      * Pasos con brújula (rumbo absoluto en radianes por paso). A pie, el recorrido se arma con ellos
      * y el GPS solo corrige (ver [PdrGpsFusion]). Null = solo GPS.
      */
-<span class="fc" id="L132">    private val compassSteps: Flow&lt;Double&gt;? = null,</span>
+<span class="fc" id="L136">    private val compassSteps: Flow&lt;Double&gt;? = null,</span>
     /** Largo de paso calibrado (Calibración → pasos). */
-<span class="fc" id="L134">    private val stepLengthM: Double = 0.70,</span>
-<span class="fc" id="L135">    private val nanoClock: () -&gt; Long = System::nanoTime,</span>
-<span class="fc" id="L136">    private val wallClockS: () -&gt; Double = { System.currentTimeMillis() / 1000.0 },</span>
+<span class="fc" id="L138">    private val stepLengthM: Double = 0.70,</span>
+<span class="fc" id="L139">    private val nanoClock: () -&gt; Long = System::nanoTime,</span>
+<span class="fc" id="L140">    private val wallClockS: () -&gt; Double = { System.currentTimeMillis() / 1000.0 },</span>
     /** Decide desde qué lectura la posición ya es confiable al medir la precisión (calentamiento + convergencia). */
-<span class="pc" id="L138">    private val startGate: () -&gt; GpsStartGate = { GpsStartGate() },</span>
-<span class="fc" id="L139">) : ViewModel() {</span>
+<span class="pc" id="L142">    private val startGate: () -&gt; GpsStartGate = { GpsStartGate() },</span>
+<span class="fc" id="L143">) : ViewModel() {</span>
     private var lastStepNs: Long? = null
     /**
      * La brújula se enciende una sola vez, al medir la precisión, y sigue encendida al grabar: así no empieza sin
      * asentar justo cuando la persona empieza a caminar. Los pasos detectados mientras mide la precisión se ignoran.
      */
-<span class="fc bfc" id="L145" title="All 2 branches covered.">    private val compassFeed: SharedFlow&lt;Double&gt;? by lazy { compassSteps?.shareIn(viewModelScope, SharingStarted.Eagerly) }</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">    private val compassFeed: SharedFlow&lt;Double&gt;? by lazy { compassSteps?.shareIn(viewModelScope, SharingStarted.Eagerly) }</span>
     /** Hora de la partida: una lectura anterior (guardada o atrasada) no entra al recorrido. */
-<span class="fc" id="L147">    private var startTimestampS = Double.NEGATIVE_INFINITY</span>
+<span class="fc" id="L151">    private var startTimestampS = Double.NEGATIVE_INFINITY</span>
     /** Aplica el ajuste completo de pasos + GPS al trazo (en pantalla se acerca de a poco); null = solo GPS. */
     private var settleSteps: (() -&gt; Unit)? = null
     /** Lecturas quietas etiquetadas con su vértice (0 = partida al final, 1.. = esquinas); se guardan aparte del trazo. */
-<span class="fc" id="L151">    private val cornerSamples = mutableListOf&lt;GpsSample&gt;()</span>
+<span class="fc" id="L155">    private val cornerSamples = mutableListOf&lt;GpsSample&gt;()</span>
     /** Índice del punto del recorrido en el que se tocó cada esquina. */
-<span class="fc" id="L153">    private val cornerIdx = mutableListOf&lt;Int&gt;()</span>
+<span class="fc" id="L157">    private val cornerIdx = mutableListOf&lt;Int&gt;()</span>
     /** Esquina en la que la persona sigue quieta desde el toque; null en cuanto vuelve a caminar. */
     private var currentCorner: Int? = null
     /** Dónde se avisó «lado corto» o «estás en la partida» al tocar «Esquina»: tocar de nuevo ahí confirma la esquina. */
     private var warnedAt: Point? = null
     /** Esquinas (posición en [cornerIdx]) que la persona confirmó con un segundo toque: la limpieza final no las borra. */
-<span class="fc" id="L159">    private val lockedCorners = mutableSetOf&lt;Int&gt;()</span>
+<span class="fc" id="L163">    private val lockedCorners = mutableSetOf&lt;Int&gt;()</span>
     /** Aplica los pasos que el filtro de caminata aún retiene (null = solo GPS, sin pasos). */
     private var flushSteps: (() -&gt; Unit)? = null
     /** Lecturas quietas que había cuando llegó el primer paso retenido: las siguientes ya son del lugar nuevo. */
     private var stillMarkAtPending: Int? = null
     /** Lecturas quietas desde el último movimiento (la pausa natural en una esquina o en la partida). */
-<span class="fc" id="L165">    private val stillBuffer = mutableListOf&lt;GpsSample&gt;()</span>
+<span class="fc" id="L169">    private val stillBuffer = mutableListOf&lt;GpsSample&gt;()</span>
     /** Lecturas GPS en movimiento usadas para corregir los pasos, con el punto del recorrido al que corresponden. */
-<span class="fc" id="L167">    private val gpsObs = mutableListOf&lt;GpsTraverse.GpsObs&gt;()</span>
-<span class="fc" id="L168">    private var maxAccuracyM = Transport.of(&quot;walk&quot;).maxAccuracyM</span>
-<span class="fc" id="L169">    private val _state = MutableStateFlow(GpsUiState())</span>
-<span class="fc" id="L170">    val state: StateFlow&lt;GpsUiState&gt; = _state</span>
+<span class="fc" id="L171">    private val gpsObs = mutableListOf&lt;GpsTraverse.GpsObs&gt;()</span>
+<span class="fc" id="L172">    private var maxAccuracyM = Transport.of(&quot;walk&quot;).maxAccuracyM</span>
+<span class="fc" id="L173">    private val _state = MutableStateFlow(GpsUiState())</span>
+<span class="fc" id="L174">    val state: StateFlow&lt;GpsUiState&gt; = _state</span>
     private var job: Job? = null
-<span class="fc" id="L172">    private val calibration = mutableListOf&lt;GpsSample&gt;()</span>
+<span class="fc" id="L176">    private val calibration = mutableListOf&lt;GpsSample&gt;()</span>
     /** Precisión de todas las lecturas del recorrido (para saber si el terreno es más grande que el error). */
-<span class="fc" id="L174">    private val recordAccuracies = mutableListOf&lt;Double&gt;()</span>
-<span class="fc" id="L175">    private val diag = StringBuilder()</span>
+<span class="fc" id="L178">    private val recordAccuracies = mutableListOf&lt;Double&gt;()</span>
+<span class="fc" id="L179">    private val diag = StringBuilder()</span>
     /** true si el celular informa datos de satélites: entonces una lectura sin ellos es de Wi-Fi o red celular. */
     private var sawGnss = false
 
     /** Lecturas con el celular quieto para estimar el margen de error inicial y fijar la partida. */
     fun calibrate() {
-<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        job?.cancel()</span>
-<span class="fc" id="L182">        calibration.clear()</span>
-<span class="fc" id="L183">        diag.clear()</span>
-<span class="fc" id="L184">        diag.append(DIAG_HEADER).append('\n')</span>
-<span class="fc" id="L185">        _state.update { it.copy(phase = GpsPhase.CALIBRATING, calibrationSamples = 0, error = null) }</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        job?.cancel()</span>
+<span class="fc" id="L186">        calibration.clear()</span>
+<span class="fc" id="L187">        diag.clear()</span>
+<span class="fc" id="L188">        diag.append(DIAG_HEADER).append('\n')</span>
+<span class="fc" id="L189">        _state.update { it.copy(phase = GpsPhase.CALIBRATING, calibrationSamples = 0, error = null) }</span>
         // A pie: la brújula se enciende ya, para que se asiente mientras la persona está quieta
-<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (Transport.of(_state.value.transport).key == &quot;walk&quot;) compassFeed</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (Transport.of(_state.value.transport).key == &quot;walk&quot;) compassFeed</span>
         // Las primeras lecturas tras encender el GPS salen corridas aunque informen buena precisión: no cuentan
         // hasta que la posición se estabiliza (ver GpsStartGate)
-<span class="fc" id="L190">        val gate = startGate()</span>
-<span class="fc" id="L191">        _state.update { it.copy(startStatus = gate.status) }</span>
-<span class="fc" id="L192">        job = viewModelScope.launch {</span>
-<span class="fc" id="L193">            location.samples.collect { s -&gt;</span>
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                if (s.satellites != null) sawGnss = true</span>
-<span class="fc" id="L195">                val counted = gate.offer(s)</span>
+<span class="fc" id="L194">        val gate = startGate()</span>
+<span class="fc" id="L195">        _state.update { it.copy(startStatus = gate.status) }</span>
+<span class="fc" id="L196">        job = viewModelScope.launch {</span>
+<span class="fc" id="L197">            location.samples.collect { s -&gt;</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">                if (s.satellites != null) sawGnss = true</span>
+<span class="fc" id="L199">                val counted = gate.offer(s)</span>
                 // Bajo techo o junto a una pared el error es de 10–20 m: esas lecturas no sirven para el punto de partida
-<span class="fc bfc" id="L197" title="All 2 branches covered.">                val weak = s.accuracyM &gt; CALIBRATION_MAX_ACCURACY_M</span>
-<span class="fc" id="L198">                log(&quot;gps&quot;, s, note = when {</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">                    weak -&gt; &quot;calibracion descartada&quot;</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">                    counted.isEmpty() -&gt; &quot;calibracion: ${gate.status.name.lowercase()}&quot;</span>
-<span class="fc" id="L201">                    else -&gt; &quot;calibracion&quot;</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                val weak = s.accuracyM &gt; CALIBRATION_MAX_ACCURACY_M</span>
+<span class="fc" id="L202">                log(&quot;gps&quot;, s, note = when {</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                    weak -&gt; &quot;calibracion descartada&quot;</span>
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">                    counted.isEmpty() -&gt; &quot;calibracion: ${gate.status.name.lowercase()}&quot;</span>
+<span class="fc" id="L205">                    else -&gt; &quot;calibracion&quot;</span>
                 })
-<span class="fc" id="L203">                calibration += counted</span>
-<span class="fc" id="L204">                _state.update {</span>
-<span class="fc" id="L205">                    it.copy(</span>
-<span class="fc" id="L206">                        calibrationSamples = calibration.size, lastAccuracyM = s.accuracyM,</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">                        weakSignalM = if (weak) s.accuracyM else null, startStatus = gate.status,</span>
-<span class="fc" id="L208">                    )</span>
+<span class="fc" id="L207">                calibration += counted</span>
+<span class="fc" id="L208">                _state.update {</span>
+<span class="fc" id="L209">                    it.copy(</span>
+<span class="fc" id="L210">                        calibrationSamples = calibration.size, lastAccuracyM = s.accuracyM,</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">                        weakSignalM = if (weak) s.accuracyM else null, startStatus = gate.status,</span>
+<span class="fc" id="L212">                    )</span>
                 }
-<span class="fc bfc" id="L210" title="All 2 branches covered.">                if (calibration.size &gt;= calibrationTarget) {</span>
-<span class="fc" id="L211">                    val err = GpsMath.staticError(calibration).let {</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                if (calibration.size &gt;= calibrationTarget) {</span>
+<span class="fc" id="L215">                    val err = GpsMath.staticError(calibration).let {</span>
                         // Sin estabilizarse en el tope: la partida es dudosa aunque las lecturas parezcan juntas
-<span class="pc bpc" id="L213" title="1 of 2 branches missed.">                        if (gate.status == GpsStartGate.Status.UNSTABLE) it.copy(needsCalibration = true) else it</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">                        if (gate.status == GpsStartGate.Status.UNSTABLE) it.copy(needsCalibration = true) else it</span>
                     }
-<span class="fc" id="L215">                    _state.update { it.copy(phase = GpsPhase.READY, calibration = err) }</span>
-<span class="fc bfc" id="L216" title="All 2 branches covered.">                    job?.cancel()</span>
+<span class="fc" id="L219">                    _state.update { it.copy(phase = GpsPhase.READY, calibration = err) }</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                    job?.cancel()</span>
                 }
-<span class="fc" id="L218">            }</span>
-<span class="fc" id="L219">        }</span>
-<span class="fc" id="L220">    }</span>
+<span class="fc" id="L222">            }</span>
+<span class="fc" id="L223">        }</span>
+<span class="fc" id="L224">    }</span>
 
-<span class="fc" id="L222">    fun setTransport(key: String) = _state.update { it.copy(transport = Transport.of(key).key) }</span>
+<span class="fc" id="L226">    fun setTransport(key: String) = _state.update { it.copy(transport = Transport.of(key).key) }</span>
 
     /**
      * Marca la esquina donde está la persona, al toque (RF-18). Las lecturas quietas desde que se detuvo y las que
@@ -227,153 +231,153 @@ import java.util.Locale
      * lo dice, y un lado corto o una esquina junto a la partida se confirman tocando otra vez en el mismo lugar.
      */
     fun fixCorner() {
-<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        if (_state.value.phase != GpsPhase.RECORDING) return</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        if (_state.value.phase != GpsPhase.RECORDING) return</span>
         // Tocar «Esquina» confirma que se caminó: los 1–2 pasos que el filtro retiene tras una pausa son el lado corto
-<span class="fc bfc" id="L232" title="All 2 branches covered.">        flushSteps?.invoke()</span>
-<span class="fc" id="L233">        val s = _state.value</span>
-<span class="fc" id="L234">        val idx = s.track.lastIndex</span>
-<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        if (idx &lt;= 0) {</span>
-<span class="nc" id="L236">            _state.update { it.copy(error = &quot;Todavía no hay recorrido: camina hasta la esquina y vuelve a tocar «Esquina»&quot;) }</span>
-<span class="nc" id="L237">            return</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        flushSteps?.invoke()</span>
+<span class="fc" id="L237">        val s = _state.value</span>
+<span class="fc" id="L238">        val idx = s.track.lastIndex</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">        if (idx &lt;= 0) {</span>
+<span class="nc" id="L240">            _state.update { it.copy(error = &quot;Todavía no hay recorrido: camina hasta la esquina y vuelve a tocar «Esquina»&quot;) }</span>
+<span class="nc" id="L241">            return</span>
         }
-<span class="pc bpc" id="L239" title="1 of 8 branches missed.">        if (currentCorner != null || (cornerIdx.isNotEmpty() &amp;&amp; idx &lt;= cornerIdx.last())) {</span>
-<span class="fc" id="L240">            log(&quot;esquina&quot;, null, note = &quot;ignorada: sin caminar desde la esquina ${s.cornersFixed}&quot;)</span>
-<span class="fc" id="L241">            _state.update {</span>
-<span class="fc" id="L242">                it.copy(error = &quot;Ya marcaste la esquina ${s.cornersFixed}: camina hasta la siguiente y vuelve a tocar «Esquina».&quot;)</span>
+<span class="pc bpc" id="L243" title="1 of 8 branches missed.">        if (currentCorner != null || (cornerIdx.isNotEmpty() &amp;&amp; idx &lt;= cornerIdx.last())) {</span>
+<span class="fc" id="L244">            log(&quot;esquina&quot;, null, note = &quot;ignorada: sin caminar desde la esquina ${s.cornersFixed}&quot;)</span>
+<span class="fc" id="L245">            _state.update {</span>
+<span class="fc" id="L246">                it.copy(error = &quot;Ya marcaste la esquina ${s.cornersFixed}: camina hasta la siguiente y vuelve a tocar «Esquina».&quot;)</span>
             }
-<span class="fc" id="L244">            return</span>
+<span class="fc" id="L248">            return</span>
         }
-<span class="fc" id="L246">        val here = s.track[idx]</span>
-<span class="fc bfc" id="L247" title="All 2 branches covered.">        val last = cornerIdx.lastOrNull()?.let(s.track::getOrNull)</span>
-<span class="pc bpc" id="L248" title="1 of 2 branches missed.">        val radius = GpsCornerTap.startRadiusM(s.calibration?.r95M)</span>
-<span class="fc" id="L249">        val decision = GpsCornerTap.decide(here, s.track.first(), last, s.cornersFixed, radius, warnedAt)</span>
-<span class="fc bfc" id="L250" title="All 3 branches covered.">        when (decision) {</span>
+<span class="fc" id="L250">        val here = s.track[idx]</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        val last = cornerIdx.lastOrNull()?.let(s.track::getOrNull)</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">        val radius = GpsCornerTap.startRadiusM(s.calibration?.r95M)</span>
+<span class="fc" id="L253">        val decision = GpsCornerTap.decide(here, s.track.first(), last, s.cornersFixed, radius, warnedAt)</span>
+<span class="fc bfc" id="L254" title="All 3 branches covered.">        when (decision) {</span>
             GpsCornerTap.Decision.SHORT_SIDE -&gt; {
-<span class="fc" id="L252">                warnedAt = here</span>
-<span class="fc" id="L253">                val d = Geometry.euclidean(here, last!!)</span>
-<span class="fc" id="L254">                log(&quot;esquina&quot;, null, x = here.x, y = here.y, note = &quot;por confirmar: lado corto ${&quot;%.1f&quot;.format(Locale.US, d)} m&quot;)</span>
-<span class="fc" id="L255">                _state.update {</span>
-<span class="fc" id="L256">                    it.copy(error = &quot;Lado corto: estás a ${&quot;%.1f&quot;.format(Locale.US, d)} m de la esquina ${s.cornersFixed}. &quot; +</span>
-<span class="fc" id="L257">                        &quot;Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.&quot;)</span>
+<span class="fc" id="L256">                warnedAt = here</span>
+<span class="fc" id="L257">                val d = Geometry.euclidean(here, last!!)</span>
+<span class="fc" id="L258">                log(&quot;esquina&quot;, null, x = here.x, y = here.y, note = &quot;por confirmar: lado corto ${&quot;%.1f&quot;.format(Locale.US, d)} m&quot;)</span>
+<span class="fc" id="L259">                _state.update {</span>
+<span class="fc" id="L260">                    it.copy(error = &quot;Lado corto: estás a ${&quot;%.1f&quot;.format(Locale.US, d)} m de la esquina ${s.cornersFixed}. &quot; +</span>
+<span class="fc" id="L261">                        &quot;Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.&quot;)</span>
                 }
-<span class="fc" id="L259">                return</span>
+<span class="fc" id="L263">                return</span>
             }
             GpsCornerTap.Decision.AT_START -&gt; {
-<span class="fc" id="L262">                warnedAt = here</span>
-<span class="fc" id="L263">                log(&quot;esquina&quot;, null, x = here.x, y = here.y, note = &quot;por confirmar: en la partida&quot;)</span>
-<span class="fc" id="L264">                _state.update {</span>
-<span class="fc" id="L265">                    it.copy(error = &quot;Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.&quot;)</span>
+<span class="fc" id="L266">                warnedAt = here</span>
+<span class="fc" id="L267">                log(&quot;esquina&quot;, null, x = here.x, y = here.y, note = &quot;por confirmar: en la partida&quot;)</span>
+<span class="fc" id="L268">                _state.update {</span>
+<span class="fc" id="L269">                    it.copy(error = &quot;Estás en la partida: toca Finalizar. Si de verdad es una esquina, vuelve a tocar «Esquina» aquí.&quot;)</span>
                 }
-<span class="fc" id="L267">                return</span>
+<span class="fc" id="L271">                return</span>
             }
-<span class="fc" id="L269">            GpsCornerTap.Decision.MARK, GpsCornerTap.Decision.CONFIRMED -&gt; warnedAt = null</span>
+<span class="fc" id="L273">            GpsCornerTap.Decision.MARK, GpsCornerTap.Decision.CONFIRMED -&gt; warnedAt = null</span>
         }
-<span class="fc" id="L271">        val vertex = s.cornersFixed + 1</span>
-<span class="fc" id="L272">        cornerIdx += idx</span>
-<span class="fc bfc" id="L273" title="All 2 branches covered.">        if (decision == GpsCornerTap.Decision.CONFIRMED) lockedCorners += cornerIdx.lastIndex</span>
-<span class="fc" id="L274">        currentCorner = vertex</span>
-<span class="fc" id="L275">        cornerSamples += stillBuffer.map { it.copy(vertexId = vertex) }</span>
-<span class="fc" id="L276">        log(&quot;esquina&quot;, null, x = s.track[idx].x, y = s.track[idx].y,</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">            note = &quot;esquina $vertex${if (decision == GpsCornerTap.Decision.CONFIRMED) &quot; (confirmada)&quot; else &quot;&quot;}, ${stillBuffer.size} lecturas quietas previas&quot;)</span>
-<span class="fc" id="L278">        _state.update {</span>
-<span class="fc" id="L279">            it.copy(</span>
-<span class="fc" id="L280">                cornersFixed = vertex, cornerPoints = it.cornerPoints + s.track[idx], atCorner = vertex,</span>
-<span class="fc" id="L281">                stillReadings = stillBuffer.size, error = null,</span>
-<span class="fc" id="L282">            )</span>
+<span class="fc" id="L275">        val vertex = s.cornersFixed + 1</span>
+<span class="fc" id="L276">        cornerIdx += idx</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">        if (decision == GpsCornerTap.Decision.CONFIRMED) lockedCorners += cornerIdx.lastIndex</span>
+<span class="fc" id="L278">        currentCorner = vertex</span>
+<span class="fc" id="L279">        cornerSamples += stillBuffer.map { it.copy(vertexId = vertex) }</span>
+<span class="fc" id="L280">        log(&quot;esquina&quot;, null, x = s.track[idx].x, y = s.track[idx].y,</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">            note = &quot;esquina $vertex${if (decision == GpsCornerTap.Decision.CONFIRMED) &quot; (confirmada)&quot; else &quot;&quot;}, ${stillBuffer.size} lecturas quietas previas&quot;)</span>
+<span class="fc" id="L282">        _state.update {</span>
+<span class="fc" id="L283">            it.copy(</span>
+<span class="fc" id="L284">                cornersFixed = vertex, cornerPoints = it.cornerPoints + s.track[idx], atCorner = vertex,</span>
+<span class="fc" id="L285">                stillReadings = stillBuffer.size, error = null,</span>
+<span class="fc" id="L286">            )</span>
         }
-<span class="fc" id="L284">    }</span>
+<span class="fc" id="L288">    }</span>
 
     /** Quita la última esquina marcada (tocada por error), con sus lecturas quietas. */
     fun undoCorner() {
-<span class="pc bpc" id="L288" title="2 of 4 branches missed.">        if (_state.value.phase != GpsPhase.RECORDING || cornerIdx.isEmpty()) return</span>
-<span class="fc" id="L289">        val vertex = cornerIdx.size</span>
-<span class="fc" id="L290">        cornerIdx.removeAt(cornerIdx.lastIndex)</span>
-<span class="fc" id="L291">        lockedCorners -= cornerIdx.size</span>
-<span class="pc bnc" id="L292" title="All 4 branches missed.">        cornerSamples.removeAll { it.vertexId == vertex }</span>
-<span class="pc bpc" id="L293" title="2 of 4 branches missed.">        if (currentCorner == vertex) currentCorner = null</span>
-<span class="fc" id="L294">        warnedAt = null</span>
-<span class="fc" id="L295">        log(&quot;esquina&quot;, null, note = &quot;deshecha $vertex&quot;)</span>
-<span class="fc" id="L296">        _state.update {</span>
-<span class="fc" id="L297">            it.copy(cornersFixed = vertex - 1, cornerPoints = it.cornerPoints.dropLast(1), atCorner = null, error = null)</span>
+<span class="pc bpc" id="L292" title="2 of 4 branches missed.">        if (_state.value.phase != GpsPhase.RECORDING || cornerIdx.isEmpty()) return</span>
+<span class="fc" id="L293">        val vertex = cornerIdx.size</span>
+<span class="fc" id="L294">        cornerIdx.removeAt(cornerIdx.lastIndex)</span>
+<span class="fc" id="L295">        lockedCorners -= cornerIdx.size</span>
+<span class="pc bnc" id="L296" title="All 4 branches missed.">        cornerSamples.removeAll { it.vertexId == vertex }</span>
+<span class="pc bpc" id="L297" title="2 of 4 branches missed.">        if (currentCorner == vertex) currentCorner = null</span>
+<span class="fc" id="L298">        warnedAt = null</span>
+<span class="fc" id="L299">        log(&quot;esquina&quot;, null, note = &quot;deshecha $vertex&quot;)</span>
+<span class="fc" id="L300">        _state.update {</span>
+<span class="fc" id="L301">            it.copy(cornersFixed = vertex - 1, cornerPoints = it.cornerPoints.dropLast(1), atCorner = null, error = null)</span>
         }
-<span class="fc" id="L299">    }</span>
+<span class="fc" id="L303">    }</span>
 
     /** La persona volvió a moverse: termina el promedio de la esquina (si lo había) y empieza una pausa nueva. */
     private fun onMoved() {
-<span class="fc" id="L303">        currentCorner = null</span>
-<span class="fc" id="L304">        stillBuffer.clear()</span>
-<span class="fc bfc" id="L305" title="All 4 branches covered.">        if (_state.value.atCorner != null || _state.value.stillReadings != 0) _state.update { it.copy(atCorner = null, stillReadings = 0) }</span>
-<span class="fc" id="L306">    }</span>
+<span class="fc" id="L307">        currentCorner = null</span>
+<span class="fc" id="L308">        stillBuffer.clear()</span>
+<span class="fc bfc" id="L309" title="All 4 branches covered.">        if (_state.value.atCorner != null || _state.value.stillReadings != 0) _state.update { it.copy(atCorner = null, stillReadings = 0) }</span>
+<span class="fc" id="L310">    }</span>
 
     /** Lectura con la persona quieta: se guarda para promediar la esquina actual o el cierre en la partida. */
     private fun onStillSample(s: GpsSample) {
-<span class="pc bpc" id="L310" title="1 of 2 branches missed.">        if (s.accuracyM &gt; maxAccuracyM) {</span>
-<span class="nc" id="L311">            log(&quot;gps&quot;, s, note = &quot;quieto, baja precision&quot;)</span>
-<span class="nc" id="L312">            _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
-<span class="nc" id="L313">            return</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        if (s.accuracyM &gt; maxAccuracyM) {</span>
+<span class="nc" id="L315">            log(&quot;gps&quot;, s, note = &quot;quieto, baja precision&quot;)</span>
+<span class="nc" id="L316">            _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
+<span class="nc" id="L317">            return</span>
         }
-<span class="fc" id="L315">        stillBuffer += s</span>
-<span class="fc bfc" id="L316" title="All 2 branches covered.">        currentCorner?.let { cornerSamples += s.copy(vertexId = it) }</span>
-<span class="fc bfc" id="L317" title="All 4 branches covered.">        log(&quot;gps&quot;, s, note = &quot;quieto&quot; + (currentCorner?.let { &quot; en esquina $it&quot; } ?: &quot;&quot;))</span>
-<span class="fc" id="L318">        _state.update { it.copy(stillReadings = stillBuffer.size, lastAccuracyM = s.accuracyM) }</span>
-<span class="fc" id="L319">    }</span>
+<span class="fc" id="L319">        stillBuffer += s</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">        currentCorner?.let { cornerSamples += s.copy(vertexId = it) }</span>
+<span class="fc bfc" id="L321" title="All 4 branches covered.">        log(&quot;gps&quot;, s, note = &quot;quieto&quot; + (currentCorner?.let { &quot; en esquina $it&quot; } ?: &quot;&quot;))</span>
+<span class="fc" id="L322">        _state.update { it.copy(stillReadings = stillBuffer.size, lastAccuracyM = s.accuracyM) }</span>
+<span class="fc" id="L323">    }</span>
 
     fun startRecording() {
-<span class="pc bpc" id="L322" title="1 of 2 branches missed.">        job?.cancel()</span>
-<span class="fc" id="L323">        settleSteps = null</span>
-<span class="fc" id="L324">        cornerSamples.clear()</span>
-<span class="fc" id="L325">        cornerIdx.clear()</span>
-<span class="fc" id="L326">        stillBuffer.clear()</span>
-<span class="fc" id="L327">        gpsObs.clear()</span>
-<span class="fc" id="L328">        currentCorner = null</span>
-<span class="fc" id="L329">        warnedAt = null</span>
-<span class="fc" id="L330">        lockedCorners.clear()</span>
-<span class="fc" id="L331">        flushSteps = null</span>
-<span class="fc" id="L332">        recordAccuracies.clear()</span>
-<span class="fc" id="L333">        val profile = Transport.of(_state.value.transport)</span>
-<span class="fc" id="L334">        maxAccuracyM = profile.maxAccuracyM</span>
-<span class="fc" id="L335">        val filter = GpsTrackFilter(profile)</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">        job?.cancel()</span>
+<span class="fc" id="L327">        settleSteps = null</span>
+<span class="fc" id="L328">        cornerSamples.clear()</span>
+<span class="fc" id="L329">        cornerIdx.clear()</span>
+<span class="fc" id="L330">        stillBuffer.clear()</span>
+<span class="fc" id="L331">        gpsObs.clear()</span>
+<span class="fc" id="L332">        currentCorner = null</span>
+<span class="fc" id="L333">        warnedAt = null</span>
+<span class="fc" id="L334">        lockedCorners.clear()</span>
+<span class="fc" id="L335">        flushSteps = null</span>
+<span class="fc" id="L336">        recordAccuracies.clear()</span>
+<span class="fc" id="L337">        val profile = Transport.of(_state.value.transport)</span>
+<span class="fc" id="L338">        maxAccuracyM = profile.maxAccuracyM</span>
+<span class="fc" id="L339">        val filter = GpsTrackFilter(profile)</span>
         // Punto de partida = centro de las lecturas de calibración (la persona estaba quieta en el inicio).
         // Centro robusto (mediana + descarte de rebotes) y precisión según su incertidumbre real, no la mejor lectura
-<span class="pc bpc" id="L338" title="4 of 8 branches missed.">        val start = robustStart(calibration)?.sample?.takeIf { it.accuracyM &lt;= profile.maxAccuracyM }</span>
-<span class="pc bpc" id="L339" title="1 of 2 branches missed.">        start?.let(filter::seed)</span>
-<span class="fc" id="L340">        val initial = listOfNotNull(start)</span>
-<span class="pc bpc" id="L341" title="2 of 6 branches missed.">        startTimestampS = (calibration.maxOfOrNull { it.timestampS } ?: Double.NEGATIVE_INFINITY)</span>
-<span class="fc" id="L342">        _state.update {</span>
-<span class="fc" id="L343">            it.copy(</span>
-<span class="fc" id="L344">                phase = GpsPhase.RECORDING, samples = initial,</span>
-<span class="pc bpc" id="L345" title="1 of 2 branches missed.">                track = if (initial.isEmpty()) emptyList() else GpsMath.toEnu(initial), error = null, discarded = 0,</span>
-<span class="fc" id="L346">                cornersFixed = 0, cornerPoints = emptyList(), atCorner = null, stillReadings = 0,</span>
-<span class="fc" id="L347">                uncertainty = null, closureM = null, closureConsistent = null, polygon = emptyList(), analysis = null,</span>
-<span class="fc" id="L348">            )</span>
+<span class="pc bpc" id="L342" title="4 of 8 branches missed.">        val start = robustStart(calibration)?.sample?.takeIf { it.accuracyM &lt;= profile.maxAccuracyM }</span>
+<span class="pc bpc" id="L343" title="1 of 2 branches missed.">        start?.let(filter::seed)</span>
+<span class="fc" id="L344">        val initial = listOfNotNull(start)</span>
+<span class="pc bpc" id="L345" title="2 of 6 branches missed.">        startTimestampS = (calibration.maxOfOrNull { it.timestampS } ?: Double.NEGATIVE_INFINITY)</span>
+<span class="fc" id="L346">        _state.update {</span>
+<span class="fc" id="L347">            it.copy(</span>
+<span class="fc" id="L348">                phase = GpsPhase.RECORDING, samples = initial,</span>
+<span class="pc bpc" id="L349" title="1 of 2 branches missed.">                track = if (initial.isEmpty()) emptyList() else GpsMath.toEnu(initial), error = null, discarded = 0,</span>
+<span class="fc" id="L350">                cornersFixed = 0, cornerPoints = emptyList(), atCorner = null, stillReadings = 0,</span>
+<span class="fc" id="L351">                uncertainty = null, closureM = null, closureConsistent = null, polygon = emptyList(), analysis = null,</span>
+<span class="fc" id="L352">            )</span>
         }
-<span class="fc" id="L350">        lastStepNs = null</span>
-<span class="fc" id="L351">        log(&quot;inicio&quot;, start, note = &quot;partida = centro de ${calibration.size} lecturas quietas&quot;)</span>
+<span class="fc" id="L354">        lastStepNs = null</span>
+<span class="fc" id="L355">        log(&quot;inicio&quot;, start, note = &quot;partida = centro de ${calibration.size} lecturas quietas&quot;)</span>
         // A pie con brújula: pasos + brújula corregidos con GPS. En bici, moto o carro no hay pasos: solo GPS.
-<span class="fc" id="L353">        val compass = compassFeed</span>
-<span class="pc bpc" id="L354" title="1 of 4 branches missed.">        if (compass != null &amp;&amp; profile.key == &quot;walk&quot;) {</span>
-<span class="fc" id="L355">            recordWithSteps(profile, start, compass)</span>
-<span class="fc" id="L356">            return</span>
+<span class="fc" id="L357">        val compass = compassFeed</span>
+<span class="pc bpc" id="L358" title="1 of 4 branches missed.">        if (compass != null &amp;&amp; profile.key == &quot;walk&quot;) {</span>
+<span class="fc" id="L359">            recordWithSteps(profile, start, compass)</span>
+<span class="fc" id="L360">            return</span>
         }
-<span class="fc" id="L358">        job = viewModelScope.launch {</span>
-<span class="fc" id="L359">            location.samples.collect { s -&gt;</span>
-<span class="fc bfc" id="L360" title="All 2 branches covered.">                if (isStale(s)) return@collect</span>
-<span class="fc" id="L361">                recordAccuracies += s.accuracyM</span>
-<span class="fc bfc" id="L362" title="All 2 branches covered.">                val accepted = filter.offer(s, moving = !GpsMath.isStill(s))</span>
-<span class="fc bfc" id="L363" title="All 2 branches covered.">                if (accepted.isEmpty()) {</span>
-<span class="pc bpc" id="L364" title="1 of 2 branches missed.">                    if (s.accuracyM &lt;= profile.maxAccuracyM) onStillSample(s)</span>
-<span class="nc" id="L365">                    else { log(&quot;gps&quot;, s, note = &quot;descartada&quot;); _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) } }</span>
-<span class="fc" id="L366">                    return@collect</span>
+<span class="fc" id="L362">        job = viewModelScope.launch {</span>
+<span class="fc" id="L363">            location.samples.collect { s -&gt;</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">                if (isStale(s)) return@collect</span>
+<span class="fc" id="L365">                recordAccuracies += s.accuracyM</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">                val accepted = filter.offer(s, moving = !GpsMath.isStill(s))</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">                if (accepted.isEmpty()) {</span>
+<span class="pc bpc" id="L368" title="1 of 2 branches missed.">                    if (s.accuracyM &lt;= profile.maxAccuracyM) onStillSample(s)</span>
+<span class="nc" id="L369">                    else { log(&quot;gps&quot;, s, note = &quot;descartada&quot;); _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) } }</span>
+<span class="fc" id="L370">                    return@collect</span>
                 }
-<span class="fc" id="L368">                onMoved()</span>
-<span class="fc" id="L369">                accepted.forEach { log(&quot;gps&quot;, it, note = &quot;aceptada&quot;) }</span>
-<span class="fc" id="L370">                val samples = _state.value.samples + accepted</span>
-<span class="fc" id="L371">                _state.update {</span>
-<span class="fc" id="L372">                    it.copy(samples = samples, lastAccuracyM = s.accuracyM, track = GpsMath.toEnu(samples))</span>
+<span class="fc" id="L372">                onMoved()</span>
+<span class="fc" id="L373">                accepted.forEach { log(&quot;gps&quot;, it, note = &quot;aceptada&quot;) }</span>
+<span class="fc" id="L374">                val samples = _state.value.samples + accepted</span>
+<span class="fc" id="L375">                _state.update {</span>
+<span class="fc" id="L376">                    it.copy(samples = samples, lastAccuracyM = s.accuracyM, track = GpsMath.toEnu(samples))</span>
                 }
-<span class="fc" id="L374">            }</span>
-<span class="fc" id="L375">        }</span>
-<span class="fc" id="L376">    }</span>
+<span class="fc" id="L378">            }</span>
+<span class="fc" id="L379">        }</span>
+<span class="fc" id="L380">    }</span>
 
     /**
      * Recorrido a pie: cada paso agrega un punto (línea continua, sigue la caminata) y el GPS corrige
@@ -381,266 +385,284 @@ import java.util.Locale
      * promedian para la esquina.
      */
     private fun recordWithSteps(profile: com.metrik.app.gps.TransportProfile, start: GpsSample?, compass: Flow&lt;Double&gt;) {
-<span class="fc" id="L384">        var origin: GpsSample? = start</span>
-<span class="pc bpc" id="L385" title="1 of 2 branches missed.">        var fusion: PdrGpsFusion? = start?.let { PdrGpsFusion(stepLengthM, it.accuracyM) }</span>
-<span class="pc bpc" id="L386" title="1 of 2 branches missed.">        val times = mutableListOf&lt;Double&gt;().apply { start?.let { add(it.timestampS) } }</span>
+<span class="fc" id="L388">        var origin: GpsSample? = start</span>
+<span class="pc bpc" id="L389" title="1 of 2 branches missed.">        var fusion: PdrGpsFusion? = start?.let { PdrGpsFusion(stepLengthM, it.accuracyM) }</span>
+<span class="pc bpc" id="L390" title="1 of 2 branches missed.">        val times = mutableListOf&lt;Double&gt;().apply { start?.let { add(it.timestampS) } }</span>
         // El ajuste con GPS corrige la figura entera: se rehace la lista de puntos completa
         fun publish(f: PdrGpsFusion, o: GpsSample, extra: (GpsUiState) -&gt; GpsUiState) {
-<span class="fc" id="L389">            val samples = f.track().mapIndexed { i, p -&gt;</span>
-<span class="pc bpc" id="L390" title="3 of 8 branches missed.">                if (i == 0) o else GpsMath.fromEnu(p, o.lat, o.lon, STEP_POINT_ACCURACY_M, times.getOrElse(i) { wallClockS() })</span>
+<span class="fc" id="L393">            val samples = f.track().mapIndexed { i, p -&gt;</span>
+<span class="pc bpc" id="L394" title="3 of 8 branches missed.">                if (i == 0) o else GpsMath.fromEnu(p, o.lat, o.lon, STEP_POINT_ACCURACY_M, times.getOrElse(i) { wallClockS() })</span>
             }
-<span class="fc" id="L392">            val track = GpsMath.toEnu(samples)</span>
+<span class="fc" id="L396">            val track = GpsMath.toEnu(samples)</span>
             // Las esquinas se dibujan sobre el trazo ya corregido (no donde estaba al marcarlas)
-<span class="fc" id="L394">            _state.update { extra(it.copy(samples = samples, track = track, cornerPoints = cornerIdx.mapNotNull(track::getOrNull))) }</span>
-<span class="fc" id="L395">        }</span>
-<span class="fc" id="L396">        _state.update { it.copy(usingSteps = true, steps = 0, gpsCorrections = 0) }</span>
-<span class="fc" id="L397">        settleSteps = {</span>
-<span class="fc" id="L398">            val f = fusion</span>
-<span class="fc" id="L399">            val o = origin</span>
-<span class="pc bpc" id="L400" title="2 of 4 branches missed.">            if (f != null &amp;&amp; o != null) { f.settle(); publish(f, o) { it } }</span>
-<span class="fc" id="L401">        }</span>
+<span class="fc" id="L398">            _state.update { extra(it.copy(samples = samples, track = track, cornerPoints = cornerIdx.mapNotNull(track::getOrNull))) }</span>
+<span class="fc" id="L399">        }</span>
+<span class="fc" id="L400">        _state.update { it.copy(usingSteps = true, steps = 0, gpsCorrections = 0) }</span>
+<span class="fc" id="L401">        settleSteps = {</span>
+<span class="fc" id="L402">            val f = fusion</span>
+<span class="fc" id="L403">            val o = origin</span>
+<span class="pc bpc" id="L404" title="2 of 4 branches missed.">            if (f != null &amp;&amp; o != null) { f.settle(); publish(f, o) { it } }</span>
+<span class="fc" id="L405">        }</span>
         // Un paso suelto (mover el celular en la mano) no cuenta: solo los de una racha de caminata
-<span class="fc" id="L403">        val gate = com.metrik.app.sensors.WalkingGate()</span>
-<span class="fc" id="L404">        fun applySteps(confirmed: List&lt;Double&gt;, retained: Boolean = false) {</span>
-<span class="pc bpc" id="L405" title="1 of 2 branches missed.">            val f = fusion ?: return // sin punto de partida todavía: se espera el primer GPS</span>
-<span class="pc bpc" id="L406" title="1 of 2 branches missed.">            val o = origin ?: return</span>
-<span class="fc bfc" id="L407" title="All 2 branches covered.">            if (confirmed.isEmpty()) return</span>
-<span class="fc bfc" id="L408" title="All 2 branches covered.">            if (!retained) {</span>
-<span class="fc" id="L409">                lastStepNs = nanoClock(); onMoved()</span>
+<span class="fc" id="L407">        val gate = com.metrik.app.sensors.WalkingGate()</span>
+<span class="fc" id="L408">        fun applySteps(confirmed: List&lt;Double&gt;, retained: Boolean = false) {</span>
+<span class="pc bpc" id="L409" title="1 of 2 branches missed.">            val f = fusion ?: return // sin punto de partida todavía: se espera el primer GPS</span>
+<span class="pc bpc" id="L410" title="1 of 2 branches missed.">            val o = origin ?: return</span>
+<span class="fc bfc" id="L411" title="All 2 branches covered.">            if (confirmed.isEmpty()) return</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">            if (!retained) {</span>
+<span class="fc" id="L413">                lastStepNs = nanoClock(); onMoved()</span>
             } else {
                 // Pasos retenidos tras una pausa: las lecturas quietas de después ya son del lugar nuevo (la esquina
                 // que se toca o la partida al finalizar), no de la esquina anterior
-<span class="pc bpc" id="L413" title="1 of 2 branches missed.">                val mark = (stillMarkAtPending ?: stillBuffer.size).coerceAtMost(stillBuffer.size)</span>
-<span class="fc" id="L414">                val after = stillBuffer.drop(mark)</span>
-<span class="pc bpc" id="L415" title="1 of 2 branches missed.">                currentCorner?.let { c -&gt;</span>
-<span class="fc" id="L416">                    val moved = after.map { it.timestampS }.toSet()</span>
-<span class="pc bpc" id="L417" title="1 of 6 branches missed.">                    cornerSamples.removeAll { it.vertexId == c &amp;&amp; it.timestampS in moved }</span>
+<span class="pc bpc" id="L417" title="1 of 2 branches missed.">                val mark = (stillMarkAtPending ?: stillBuffer.size).coerceAtMost(stillBuffer.size)</span>
+<span class="fc" id="L418">                val after = stillBuffer.drop(mark)</span>
+<span class="pc bpc" id="L419" title="1 of 2 branches missed.">                currentCorner?.let { c -&gt;</span>
+<span class="fc" id="L420">                    val moved = after.map { it.timestampS }.toSet()</span>
+<span class="pc bpc" id="L421" title="1 of 6 branches missed.">                    cornerSamples.removeAll { it.vertexId == c &amp;&amp; it.timestampS in moved }</span>
                 }
-<span class="fc" id="L419">                currentCorner = null</span>
-<span class="fc" id="L420">                stillBuffer.clear(); stillBuffer += after</span>
-<span class="fc" id="L421">                _state.update { it.copy(atCorner = null, stillReadings = after.size) }</span>
+<span class="fc" id="L423">                currentCorner = null</span>
+<span class="fc" id="L424">                stillBuffer.clear(); stillBuffer += after</span>
+<span class="fc" id="L425">                _state.update { it.copy(atCorner = null, stillReadings = after.size) }</span>
             }
-<span class="fc" id="L423">            stillMarkAtPending = null</span>
-<span class="fc" id="L424">            confirmed.forEach { h -&gt;</span>
-<span class="fc" id="L425">                val now = wallClockS()</span>
-<span class="fc" id="L426">                f.onStep(h, now); times += now</span>
-<span class="fc" id="L427">                log(&quot;paso&quot;, null, headingDeg = Math.toDegrees(h), x = f.position.x, y = f.position.y)</span>
-<span class="fc" id="L428">            }</span>
-<span class="fc" id="L429">            publish(f, o) { it.copy(steps = it.steps + confirmed.size) }</span>
-<span class="fc" id="L430">        }</span>
-<span class="pc bpc" id="L431" title="2 of 4 branches missed.">        flushSteps = { if (fusion != null &amp;&amp; origin != null) applySteps(gate.flushPending(), retained = true) }</span>
-<span class="fc" id="L432">        job = viewModelScope.launch {</span>
-<span class="fc" id="L433">            launch {</span>
-<span class="fc" id="L434">                compass.collect { headingRad -&gt;</span>
-<span class="pc bpc" id="L435" title="2 of 4 branches missed.">                    if (fusion == null || origin == null) return@collect</span>
-<span class="fc" id="L436">                    val confirmed = gate.onStep(nanoClock(), headingRad)</span>
+<span class="fc" id="L427">            stillMarkAtPending = null</span>
+<span class="fc" id="L428">            confirmed.forEach { h -&gt;</span>
+<span class="fc" id="L429">                val now = wallClockS()</span>
+<span class="fc" id="L430">                f.onStep(h, now); times += now</span>
+<span class="fc" id="L431">                log(&quot;paso&quot;, null, headingDeg = Math.toDegrees(h), x = f.position.x, y = f.position.y)</span>
+<span class="fc" id="L432">            }</span>
+<span class="fc" id="L433">            publish(f, o) { it.copy(steps = it.steps + confirmed.size) }</span>
+<span class="fc" id="L434">        }</span>
+<span class="pc bpc" id="L435" title="2 of 4 branches missed.">        flushSteps = { if (fusion != null &amp;&amp; origin != null) applySteps(gate.flushPending(), retained = true) }</span>
+<span class="fc" id="L436">        job = viewModelScope.launch {</span>
+<span class="fc" id="L437">            launch {</span>
+<span class="fc" id="L438">                compass.collect { headingRad -&gt;</span>
+<span class="pc bpc" id="L439" title="2 of 4 branches missed.">                    if (fusion == null || origin == null) return@collect</span>
+<span class="fc" id="L440">                    val confirmed = gate.onStep(nanoClock(), headingRad)</span>
                     // Primer paso de una racha nueva: lo que quede quieto después ya no es de la pausa anterior
-<span class="fc bfc" id="L438" title="All 4 branches covered.">                    if (confirmed.isEmpty() &amp;&amp; gate.pendingCount == 1) stillMarkAtPending = stillBuffer.size</span>
-<span class="fc" id="L439">                    applySteps(confirmed)</span>
-<span class="fc" id="L440">                }</span>
-<span class="nc" id="L441">            }</span>
-<span class="fc" id="L442">            location.samples.collect { s -&gt;</span>
-<span class="pc bpc" id="L443" title="1 of 2 branches missed.">                if (isStale(s)) return@collect</span>
-<span class="pc bpc" id="L444" title="1 of 2 branches missed.">                if (s.satellites != null) sawGnss = true</span>
-<span class="fc" id="L445">                recordAccuracies += s.accuracyM</span>
-<span class="fc" id="L446">                val o = origin</span>
-<span class="fc" id="L447">                val f = fusion</span>
-<span class="pc bpc" id="L448" title="2 of 4 branches missed.">                if (o == null || f == null) {</span>
-<span class="nc bnc" id="L449" title="All 2 branches missed.">                    if (s.accuracyM &gt; profile.maxAccuracyM) { _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }; return@collect }</span>
+<span class="fc bfc" id="L442" title="All 4 branches covered.">                    if (confirmed.isEmpty() &amp;&amp; gate.pendingCount == 1) stillMarkAtPending = stillBuffer.size</span>
+<span class="fc" id="L443">                    applySteps(confirmed)</span>
+<span class="fc" id="L444">                }</span>
+<span class="nc" id="L445">            }</span>
+<span class="fc" id="L446">            location.samples.collect { s -&gt;</span>
+<span class="pc bpc" id="L447" title="1 of 2 branches missed.">                if (isStale(s)) return@collect</span>
+<span class="pc bpc" id="L448" title="1 of 2 branches missed.">                if (s.satellites != null) sawGnss = true</span>
+<span class="fc" id="L449">                recordAccuracies += s.accuracyM</span>
+<span class="fc" id="L450">                val o = origin</span>
+<span class="fc" id="L451">                val f = fusion</span>
+<span class="pc bpc" id="L452" title="2 of 4 branches missed.">                if (o == null || f == null) {</span>
+<span class="nc bnc" id="L453" title="All 2 branches missed.">                    if (s.accuracyM &gt; profile.maxAccuracyM) { _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }; return@collect }</span>
                     // Sin calibración válida: la primera lectura precisa es el punto de partida
-<span class="nc" id="L451">                    origin = s</span>
-<span class="nc" id="L452">                    fusion = PdrGpsFusion(stepLengthM, s.accuracyM)</span>
-<span class="nc" id="L453">                    times.clear(); times += s.timestampS</span>
-<span class="nc" id="L454">                    log(&quot;inicio&quot;, s, note = &quot;partida = primera lectura precisa&quot;)</span>
-<span class="nc" id="L455">                    _state.update { it.copy(samples = listOf(s), track = GpsMath.toEnu(listOf(s)), lastAccuracyM = s.accuracyM) }</span>
-<span class="nc" id="L456">                    return@collect</span>
+<span class="nc" id="L455">                    origin = s</span>
+<span class="nc" id="L456">                    fusion = PdrGpsFusion(stepLengthM, s.accuracyM)</span>
+<span class="nc" id="L457">                    times.clear(); times += s.timestampS</span>
+<span class="nc" id="L458">                    log(&quot;inicio&quot;, s, note = &quot;partida = primera lectura precisa&quot;)</span>
+<span class="nc" id="L459">                    _state.update { it.copy(samples = listOf(s), track = GpsMath.toEnu(listOf(s)), lastAccuracyM = s.accuracyM) }</span>
+<span class="nc" id="L460">                    return@collect</span>
                 }
                 // Quieto (sin pasos recientes o Doppler ≈ 0): el GPS &quot;pasea&quot; y no debe mover la posición
-<span class="fc bfc" id="L459" title="All 6 branches covered.">                val walking = lastStepNs?.let { nanoClock() - it &lt; STEP_WINDOW_NS } == true</span>
-<span class="fc bfc" id="L460" title="All 4 branches covered.">                if (!walking || GpsMath.isStill(s)) { onStillSample(s); return@collect }</span>
+<span class="fc bfc" id="L463" title="All 6 branches covered.">                val walking = lastStepNs?.let { nanoClock() - it &lt; STEP_WINDOW_NS } == true</span>
+<span class="fc bfc" id="L464" title="All 4 branches covered.">                if (!walking || GpsMath.isStill(s)) { onStillSample(s); return@collect }</span>
                 // Si el celular informa satélites, una lectura sin ellos vino de Wi-Fi o de la red celular: no corrige
                 // el trazo aunque diga buena precisión (causaba picos). Sin datos de satélites nunca: se usa igual.
-<span class="pc bpc" id="L463" title="2 of 4 branches missed.">                val noGnss = s.satellites == null &amp;&amp; sawGnss</span>
-<span class="pc bpc" id="L464" title="3 of 6 branches missed.">                if (s.accuracyM &gt; profile.maxAccuracyM || noGnss || !GpsPrecision.acceptsSignal(s)) {</span>
-<span class="nc bnc" id="L465" title="All 2 branches missed.">                    log(&quot;gps&quot;, s, note = if (noGnss) &quot;descartada (sin satelites)&quot; else &quot;descartada&quot;)</span>
-<span class="nc" id="L466">                    _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
-<span class="nc" id="L467">                    return@collect</span>
+<span class="pc bpc" id="L467" title="2 of 4 branches missed.">                val noGnss = s.satellites == null &amp;&amp; sawGnss</span>
+<span class="pc bpc" id="L468" title="3 of 6 branches missed.">                if (s.accuracyM &gt; profile.maxAccuracyM || noGnss || !GpsPrecision.acceptsSignal(s)) {</span>
+<span class="nc bnc" id="L469" title="All 2 branches missed.">                    log(&quot;gps&quot;, s, note = if (noGnss) &quot;descartada (sin satelites)&quot; else &quot;descartada&quot;)</span>
+<span class="nc" id="L470">                    _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
+<span class="nc" id="L471">                    return@collect</span>
                 }
-<span class="fc" id="L469">                val enu = GpsMath.toEnu(listOf(s), o.lat, o.lon).first()</span>
+<span class="fc" id="L473">                val enu = GpsMath.toEnu(listOf(s), o.lat, o.lon).first()</span>
                 // Con la hora del fix: el GPS llega atrasado y se compara con donde estaban los pasos en ese momento
-<span class="pc bpc" id="L471" title="1 of 2 branches missed.">                val used = f.onGps(enu, s.accuracyM, s.ageS?.let { wallClockS() - it })</span>
-<span class="fc bfc" id="L472" title="All 2 branches covered.">                if (used) gpsObs += GpsTraverse.GpsObs(f.track().lastIndex, enu, GpsPrecision.sigmaFromAccuracy(s.accuracyM))</span>
-<span class="fc bfc" id="L473" title="All 2 branches covered.">                log(&quot;gps&quot;, s, note = if (used) &quot;correccion&quot; else &quot;rebote&quot;)</span>
-<span class="fc bfc" id="L474" title="All 2 branches covered.">                if (used) publish(f, o) { it.copy(gpsCorrections = it.gpsCorrections + 1, lastAccuracyM = s.accuracyM) }</span>
-<span class="fc" id="L475">                else _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
-<span class="fc" id="L476">            }</span>
-<span class="fc" id="L477">        }</span>
-<span class="fc" id="L478">    }</span>
+<span class="pc bpc" id="L475" title="1 of 2 branches missed.">                val used = f.onGps(enu, s.accuracyM, s.ageS?.let { wallClockS() - it })</span>
+<span class="fc bfc" id="L476" title="All 2 branches covered.">                if (used) gpsObs += GpsTraverse.GpsObs(f.track().lastIndex, enu, GpsPrecision.sigmaFromAccuracy(s.accuracyM))</span>
+<span class="fc bfc" id="L477" title="All 2 branches covered.">                log(&quot;gps&quot;, s, note = if (used) &quot;correccion&quot; else &quot;rebote&quot;)</span>
+<span class="fc bfc" id="L478" title="All 2 branches covered.">                if (used) publish(f, o) { it.copy(gpsCorrections = it.gpsCorrections + 1, lastAccuracyM = s.accuracyM) }</span>
+<span class="fc" id="L479">                else _state.update { it.copy(discarded = it.discarded + 1, lastAccuracyM = s.accuracyM) }</span>
+<span class="fc" id="L480">            }</span>
+<span class="fc" id="L481">        }</span>
+<span class="fc" id="L482">    }</span>
 
     /** Lectura con hora anterior a la partida (ubicación guardada o atrasada): se descarta. */
     private fun isStale(s: GpsSample): Boolean {
-<span class="fc bfc" id="L482" title="All 2 branches covered.">        if (s.timestampS &gt; startTimestampS) return false</span>
-<span class="fc" id="L483">        log(&quot;gps&quot;, s, note = &quot;vieja (anterior a la partida)&quot;)</span>
-<span class="fc" id="L484">        _state.update { it.copy(discarded = it.discarded + 1) }</span>
-<span class="fc" id="L485">        return true</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">        if (s.timestampS &gt; startTimestampS) return false</span>
+<span class="fc" id="L487">        log(&quot;gps&quot;, s, note = &quot;vieja (anterior a la partida)&quot;)</span>
+<span class="fc" id="L488">        _state.update { it.copy(discarded = it.discarded + 1) }</span>
+<span class="fc" id="L489">        return true</span>
     }
 
     /** Termina el recorrido en la partida: cierra la poligonal, corrige el recorrido y calcula el área. */
     fun finish() {
         // Los últimos 1–2 pasos hasta la partida (tras detenerse en la última esquina) siguen retenidos: cuentan
-<span class="pc bpc" id="L491" title="1 of 4 branches missed.">        if (_state.value.phase == GpsPhase.RECORDING) flushSteps?.invoke()</span>
-<span class="pc bpc" id="L492" title="1 of 2 branches missed.">        job?.cancel()</span>
+<span class="pc bpc" id="L495" title="1 of 4 branches missed.">        if (_state.value.phase == GpsPhase.RECORDING) flushSteps?.invoke()</span>
+<span class="pc bpc" id="L496" title="1 of 2 branches missed.">        job?.cancel()</span>
+<span class="fc" id="L497">        val shown = _state.value.track</span>
         // El plano final se calcula con el ajuste completo, no con el que se estaba mostrando de a poco
-<span class="fc bfc" id="L494" title="All 2 branches covered.">        settleSteps?.invoke()</span>
-<span class="fc" id="L495">        val s = _state.value</span>
+<span class="fc bfc" id="L499" title="All 2 branches covered.">        settleSteps?.invoke()</span>
+<span class="fc" id="L500">        _state.update { it.copy(shownTrack = shown, stages = mapOf(&quot;trazo_asentado&quot; to it.track)) }</span>
+<span class="fc" id="L501">        val s = _state.value</span>
         // Si ya se caminó después de la última esquina, las lecturas quietas del final son el cierre en la partida
-<span class="pc bpc" id="L497" title="1 of 2 branches missed.">        val endSamples = if (currentCorner == null) stillBuffer.toList() else emptyList()</span>
-<span class="fc" id="L498">        cornerSamples += endSamples.map { it.copy(vertexId = 0) }</span>
-<span class="fc" id="L499">        currentCorner = null</span>
-<span class="fc" id="L500">        _state.update { it.copy(atCorner = null, stillReadings = 0) }</span>
-<span class="fc bfc" id="L501" title="All 2 branches covered.">        tooSmallForGps(s.samples + cornerSamples)?.let { msg -&gt;</span>
-<span class="fc" id="L502">            _state.update { it.copy(phase = GpsPhase.READY, polygon = emptyList(), analysis = null, error = msg) }</span>
-<span class="fc" id="L503">            return</span>
+<span class="pc bpc" id="L503" title="1 of 2 branches missed.">        val endSamples = if (currentCorner == null) stillBuffer.toList() else emptyList()</span>
+<span class="fc" id="L504">        cornerSamples += endSamples.map { it.copy(vertexId = 0) }</span>
+<span class="fc" id="L505">        currentCorner = null</span>
+<span class="fc" id="L506">        _state.update { it.copy(atCorner = null, stillReadings = 0) }</span>
+<span class="fc bfc" id="L507" title="All 2 branches covered.">        tooSmallForGps(s.samples + cornerSamples)?.let { msg -&gt;</span>
+<span class="fc" id="L508">            _state.update { it.copy(phase = GpsPhase.READY, polygon = emptyList(), analysis = null, error = msg) }</span>
+<span class="fc" id="L509">            return</span>
         }
-<span class="pc bpc" id="L505" title="1 of 4 branches missed.">        if (cornerIdx.size &gt;= 2 &amp;&amp; finishWithTraverse(s, endSamples)) return</span>
-<span class="pc" id="L506">        runCatching { GpsMath.closedPolygon(s.samples, Transport.of(s.transport).maxAccuracyM) }</span>
-<span class="pc bpc" id="L507" title="1 of 2 branches missed.">            .onSuccess { r -&gt;</span>
-<span class="pc bpc" id="L508" title="1 of 2 branches missed.">                log(&quot;fin&quot;, null, note = &quot;sin esquinas: vertices=${r.vertices.size}, cierre=${&quot;%.2f&quot;.format(Locale.US, r.closureM ?: 0.0)}&quot;)</span>
-<span class="fc" id="L509">                _state.update {</span>
-<span class="fc" id="L510">                    it.copy(phase = GpsPhase.FINISHED, polygon = r.vertices, analysis = r.analysis, closureM = r.closureM)</span>
+<span class="pc bpc" id="L511" title="1 of 4 branches missed.">        if (cornerIdx.size &gt;= 2 &amp;&amp; finishWithTraverse(s, endSamples)) return</span>
+<span class="pc" id="L512">        runCatching { GpsMath.closedPolygon(s.samples, Transport.of(s.transport).maxAccuracyM) }</span>
+<span class="pc bpc" id="L513" title="1 of 2 branches missed.">            .onSuccess { r -&gt;</span>
+<span class="pc bpc" id="L514" title="1 of 2 branches missed.">                log(&quot;fin&quot;, null, note = &quot;sin esquinas: vertices=${r.vertices.size}, cierre=${&quot;%.2f&quot;.format(Locale.US, r.closureM ?: 0.0)}&quot;)</span>
+<span class="fc" id="L515">                _state.update {</span>
+<span class="fc" id="L516">                    it.copy(</span>
+<span class="fc" id="L517">                        phase = GpsPhase.FINISHED, polygon = r.vertices, analysis = r.analysis, closureM = r.closureM,</span>
+<span class="fc" id="L518">                        stages = it.stages + (&quot;poligono_gps&quot; to r.vertices),</span>
+<span class="fc" id="L519">                    )</span>
                 }
-<span class="fc" id="L512">                warnIfCrossed()</span>
-<span class="fc" id="L513">            }</span>
-<span class="pc bpc" id="L514" title="1 of 2 branches missed.">            .onFailure { t -&gt;</span>
-<span class="nc" id="L515">                _state.update {</span>
-<span class="nc bnc" id="L516" title="All 6 branches missed.">                    it.copy(phase = GpsPhase.READY, error = (t as? GeometryException)?.message ?: &quot;No se pudo calcular el área&quot;)</span>
+<span class="fc" id="L521">                warnIfCrossed()</span>
+<span class="fc" id="L522">            }</span>
+<span class="pc bpc" id="L523" title="1 of 2 branches missed.">            .onFailure { t -&gt;</span>
+<span class="nc" id="L524">                _state.update {</span>
+<span class="nc bnc" id="L525" title="All 6 branches missed.">                    it.copy(phase = GpsPhase.READY, error = (t as? GeometryException)?.message ?: &quot;No se pudo calcular el área&quot;)</span>
                 }
-<span class="nc" id="L518">            }</span>
-<span class="fc" id="L519">    }</span>
+<span class="nc" id="L527">            }</span>
+<span class="fc" id="L528">    }</span>
 
     /**
      * Poligonal con las esquinas al toque (RF-18 a RF-21): ancla cada esquina con sus lecturas quietas, reparte el
      * cierre hasta la partida y corrige el recorrido tramo a tramo. Devuelve false si no se pudo (se usa el trazo).
      */
-<span class="pc" id="L525">    private fun finishWithTraverse(s: GpsUiState, endSamples: List&lt;GpsSample&gt;): Boolean = runCatching {</span>
-<span class="fc" id="L526">        val origin = s.samples.first()</span>
+<span class="pc" id="L534">    private fun finishWithTraverse(s: GpsUiState, endSamples: List&lt;GpsSample&gt;): Boolean = runCatching {</span>
+<span class="fc" id="L535">        val origin = s.samples.first()</span>
         fun anchor(readings: List&lt;GpsSample&gt;): GpsTraverse.Anchor? {
-<span class="fc" id="L528">            val valid = readings.filter(GpsPrecision::acceptsSignal)</span>
-<span class="fc bfc" id="L529" title="All 2 branches covered.">            if (valid.size &lt; GpsPrecision.MIN_READINGS_PER_VERTEX) return null</span>
-<span class="fc" id="L530">            val fix = GpsPrecision.fixCorner(</span>
-<span class="fc" id="L531">                GpsMath.toEnu(valid, origin.lat, origin.lon), valid.map { GpsPrecision.sigmaFromAccuracy(it.accuracyM) },</span>
-<span class="fc" id="L532">                valid.last().timestampS - valid.first().timestampS + 1,</span>
+<span class="fc" id="L537">            val valid = readings.filter(GpsPrecision::acceptsSignal)</span>
+<span class="fc bfc" id="L538" title="All 2 branches covered.">            if (valid.size &lt; GpsPrecision.MIN_READINGS_PER_VERTEX) return null</span>
+<span class="fc" id="L539">            val fix = GpsPrecision.fixCorner(</span>
+<span class="fc" id="L540">                GpsMath.toEnu(valid, origin.lat, origin.lon), valid.map { GpsPrecision.sigmaFromAccuracy(it.accuracyM) },</span>
+<span class="fc" id="L541">                valid.last().timestampS - valid.first().timestampS + 1,</span>
             )
-<span class="fc" id="L534">            return GpsTraverse.Anchor(fix.point, fix.sigmaM)</span>
+<span class="fc" id="L543">            return GpsTraverse.Anchor(fix.point, fix.sigmaM)</span>
         }
-<span class="pc bpc" id="L536" title="1 of 4 branches missed.">        val allAnchors = cornerIdx.indices.map { k -&gt; anchor(cornerSamples.filter { it.vertexId == k + 1 }) }</span>
+<span class="pc bpc" id="L545" title="1 of 4 branches missed.">        val allAnchors = cornerIdx.indices.map { k -&gt; anchor(cornerSamples.filter { it.vertexId == k + 1 }) }</span>
         // Esquinas espurias (doble toque, a mitad de un lado recto, zigzag o ya en la partida) fuera del ajuste
-<span class="fc" id="L538">        val kept = GpsCornerCleanup.keep(s.track, cornerIdx, allAnchors, locked = lockedCorners.toSet())</span>
-<span class="pc bpc" id="L539" title="1 of 2 branches missed.">        if (kept.size &lt; cornerIdx.size) log(&quot;fin&quot;, null, note = &quot;esquinas descartadas: ${(cornerIdx.indices - kept.toSet()).map { it + 1 }}&quot;)</span>
-<span class="fc" id="L540">        val corners = kept.map { cornerIdx[it] }</span>
-<span class="fc" id="L541">        val anchors = kept.map { allAnchors[it] }</span>
-<span class="pc bpc" id="L542" title="1 of 2 branches missed.">        val startSigma = anchor(calibration)?.sigmaM ?: GpsPrecision.sigmaFromAccuracy(origin.accuracyM)</span>
+<span class="fc" id="L547">        val kept = GpsCornerCleanup.keep(s.track, cornerIdx, allAnchors, locked = lockedCorners.toSet())</span>
+<span class="pc bpc" id="L548" title="1 of 2 branches missed.">        if (kept.size &lt; cornerIdx.size) log(&quot;fin&quot;, null, note = &quot;esquinas descartadas: ${(cornerIdx.indices - kept.toSet()).map { it + 1 }}&quot;)</span>
+<span class="fc" id="L549">        val corners = kept.map { cornerIdx[it] }</span>
+<span class="fc" id="L550">        val anchors = kept.map { allAnchors[it] }</span>
+<span class="pc bpc" id="L551" title="1 of 2 branches missed.">        val startSigma = anchor(calibration)?.sigmaM ?: GpsPrecision.sigmaFromAccuracy(origin.accuracyM)</span>
         // Solo GPS (sin pasos): el recorrido ya es GPS, cada tramo vale ±√2·σ de una lectura y no deriva con el largo
-<span class="fc bfc" id="L544" title="All 2 branches covered.">        val gpsOnly = !s.usingSteps</span>
-<span class="fc" id="L545">        val accs = s.samples.drop(1).map { it.accuracyM }.sorted()</span>
-<span class="pc bpc" id="L546" title="2 of 6 branches missed.">        val legSigma0 = if (gpsOnly &amp;&amp; accs.isNotEmpty()) Math.sqrt(2.0) * GpsPrecision.sigmaFromAccuracy(accs[accs.size / 2]) else GpsTraverse.TRACK_SIGMA0_M</span>
-<span class="fc" id="L547">        val adjusted = GpsTraverse.adjust(</span>
-<span class="fc" id="L548">            s.track, corners, anchors, anchor(endSamples), startSigma,</span>
-<span class="fc bfc" id="L549" title="All 2 branches covered.">            gps = if (gpsOnly) emptyList() else gpsObs.toList(),</span>
-<span class="fc bfc" id="L550" title="All 2 branches covered.">            sigma0M = legSigma0, driftPerM = if (gpsOnly) 0.0 else GpsTraverse.TRACK_DRIFT_PER_M,</span>
+<span class="fc bfc" id="L553" title="All 2 branches covered.">        val gpsOnly = !s.usingSteps</span>
+<span class="fc" id="L554">        val accs = s.samples.drop(1).map { it.accuracyM }.sorted()</span>
+<span class="pc bpc" id="L555" title="2 of 6 branches missed.">        val legSigma0 = if (gpsOnly &amp;&amp; accs.isNotEmpty()) Math.sqrt(2.0) * GpsPrecision.sigmaFromAccuracy(accs[accs.size / 2]) else GpsTraverse.TRACK_SIGMA0_M</span>
+<span class="fc" id="L556">        val adjusted = GpsTraverse.adjust(</span>
+<span class="fc" id="L557">            s.track, corners, anchors, anchor(endSamples), startSigma,</span>
+<span class="fc bfc" id="L558" title="All 2 branches covered.">            gps = if (gpsOnly) emptyList() else gpsObs.toList(),</span>
+<span class="fc bfc" id="L559" title="All 2 branches covered.">            sigma0M = legSigma0, driftPerM = if (gpsOnly) 0.0 else GpsTraverse.TRACK_DRIFT_PER_M,</span>
         )
         // Ida y vuelta por el mismo lugar angosto (un puente): la vuelta en zigzag se deja paralela a la ida. Solo si
         // cerró y la figura regularizada es simple; si no, queda la poligonal tal cual
-<span class="pc bpc" id="L554" title="1 of 2 branches missed.">        val corridor = if (adjusted.closed) GpsCorridor.regularize(adjusted.vertices, adjusted.sigmasM) else null</span>
-<span class="pc bpc" id="L555" title="4 of 6 branches missed.">        val r = if (corridor != null &amp;&amp; corridor.vertices != adjusted.vertices &amp;&amp; corridor.sigmasM != null &amp;&amp;</span>
-<span class="nc bnc" id="L556" title="All 4 branches missed.">            runCatching { Geometry.isSimple(corridor.vertices) }.getOrDefault(false)</span>
-<span class="pc" id="L557">        ) adjusted.copy(vertices = corridor.vertices, sigmasM = corridor.sigmasM) else adjusted</span>
-<span class="pc bpc" id="L558" title="1 of 2 branches missed.">        val k = if (r.closed) GpsPrecision.CLOSURE_COVERAGE_FACTOR else GpsPrecision.COVERAGE_FACTOR</span>
-<span class="fc" id="L559">        Triple(r, Geometry.analyze(r.vertices), GpsPrecision.uncertainty(r.vertices, r.sigmasM, k))</span>
-<span class="pc bpc" id="L560" title="1 of 2 branches missed.">    }.onSuccess { (r, analysis, u) -&gt;</span>
-<span class="fc" id="L561">        log(&quot;fin&quot;, null, note = &quot;esquinas=${cornerIdx.size}, anclas=${r.sigmasM.map { &quot;%.1f&quot;.format(Locale.US, it) }}, &quot; +</span>
-<span class="fc" id="L562">            &quot;cierre=${&quot;%.2f&quot;.format(Locale.US, r.closureM)}, cerrado=${r.closed}&quot;)</span>
-<span class="fc" id="L563">        _state.update {</span>
-<span class="fc" id="L564">            it.copy(</span>
-<span class="fc" id="L565">                phase = GpsPhase.FINISHED, polygon = r.vertices, analysis = analysis, uncertainty = u, track = r.track,</span>
-<span class="fc" id="L566">                closureM = r.closureM, closureConsistent = r.closed,</span>
-<span class="pc bpc" id="L567" title="1 of 2 branches missed.">                error = if (r.closed) null else &quot;No terminaste en el punto de partida (quedaste a ${&quot;%.1f&quot;.format(Locale.US, r.closureM)} m): &quot; +</span>
+<span class="pc bpc" id="L563" title="1 of 2 branches missed.">        val corridor = if (adjusted.closed) GpsCorridor.regularize(adjusted.vertices, adjusted.sigmasM) else null</span>
+<span class="pc bpc" id="L564" title="4 of 6 branches missed.">        val r = if (corridor != null &amp;&amp; corridor.vertices != adjusted.vertices &amp;&amp; corridor.sigmasM != null &amp;&amp;</span>
+<span class="nc bnc" id="L565" title="All 4 branches missed.">            runCatching { Geometry.isSimple(corridor.vertices) }.getOrDefault(false)</span>
+<span class="pc" id="L566">        ) adjusted.copy(vertices = corridor.vertices, sigmasM = corridor.sigmasM) else adjusted</span>
+<span class="pc bpc" id="L567" title="1 of 2 branches missed.">        val k = if (r.closed) GpsPrecision.CLOSURE_COVERAGE_FACTOR else GpsPrecision.COVERAGE_FACTOR</span>
+        // Cada etapa por separado: si el plano sale mal, se ve si fue la limpieza, la poligonal o el corredor
+<span class="fc" id="L569">        val start = s.track.first()</span>
+<span class="fc" id="L570">        val stages = buildMap {</span>
+<span class="fc" id="L571">            put(&quot;esquinas_tocadas&quot;, listOf(start) + cornerIdx.map(s.track::get))</span>
+<span class="fc" id="L572">            put(&quot;esquinas_limpias&quot;, listOf(start) + corners.map(s.track::get))</span>
+<span class="fc" id="L573">            put(&quot;poligonal&quot;, adjusted.vertices)</span>
+<span class="pc bpc" id="L574" title="1 of 2 branches missed.">            if (r !== adjusted) put(&quot;corredor&quot;, r.vertices)</span>
+<span class="fc" id="L575">            put(&quot;trazo_ajustado&quot;, r.track)</span>
+<span class="fc" id="L576">        }</span>
+<span class="fc" id="L577">        _state.update { it.copy(stages = it.stages + stages) }</span>
+<span class="fc" id="L578">        Triple(r, Geometry.analyze(r.vertices), GpsPrecision.uncertainty(r.vertices, r.sigmasM, k))</span>
+<span class="pc bpc" id="L579" title="1 of 2 branches missed.">    }.onSuccess { (r, analysis, u) -&gt;</span>
+<span class="fc" id="L580">        log(&quot;fin&quot;, null, note = &quot;esquinas=${cornerIdx.size}, anclas=${r.sigmasM.map { &quot;%.1f&quot;.format(Locale.US, it) }}, &quot; +</span>
+<span class="fc" id="L581">            &quot;cierre=${&quot;%.2f&quot;.format(Locale.US, r.closureM)}, cerrado=${r.closed}&quot;)</span>
+<span class="fc" id="L582">        _state.update {</span>
+<span class="fc" id="L583">            it.copy(</span>
+<span class="fc" id="L584">                phase = GpsPhase.FINISHED, polygon = r.vertices, analysis = analysis, uncertainty = u, track = r.track,</span>
+<span class="fc" id="L585">                closureM = r.closureM, closureConsistent = r.closed,</span>
+<span class="pc bpc" id="L586" title="1 of 2 branches missed.">                error = if (r.closed) null else &quot;No terminaste en el punto de partida (quedaste a ${&quot;%.1f&quot;.format(Locale.US, r.closureM)} m): &quot; +</span>
                     &quot;la figura no se cerró. Vuelve al inicio antes de finalizar para que la medida sea precisa.&quot;,
-<span class="fc" id="L569">            )</span>
+<span class="fc" id="L588">            )</span>
         }
-<span class="pc bpc" id="L571" title="1 of 2 branches missed.">        if (r.closed) warnIfCrossed()</span>
-<span class="pc bpc" id="L572" title="1 of 2 branches missed.">    }.onFailure { t -&gt; log(&quot;fin&quot;, null, note = &quot;poligonal fallida: ${t.message}&quot;) }.isSuccess</span>
+<span class="pc bpc" id="L590" title="1 of 2 branches missed.">        if (r.closed) warnIfCrossed()</span>
+<span class="pc bpc" id="L591" title="1 of 2 branches missed.">    }.onFailure { t -&gt; log(&quot;fin&quot;, null, note = &quot;poligonal fallida: ${t.message}&quot;) }.isSuccess</span>
 
     /**
      * Mensaje si lo recorrido no es claramente mayor que el error del GPS (p. ej. 4 m con ±8 m de error): el
      * polígono saldría de puro ruido. Null si el terreno se puede medir con GPS.
      */
     private fun tooSmallForGps(points: List&lt;GpsSample&gt;): String? {
-<span class="pc bpc" id="L579" title="1 of 2 branches missed.">        val accuracies = recordAccuracies.filter { it &lt;= Transport.of(_state.value.transport).maxAccuracyM }.sorted()</span>
-<span class="pc bpc" id="L580" title="2 of 4 branches missed.">        if (points.size &lt; 2 || accuracies.isEmpty()) return null</span>
-<span class="fc" id="L581">        val typical = accuracies[accuracies.size / 2]</span>
-<span class="fc" id="L582">        val xy = GpsMath.toEnu(points)</span>
-<span class="pc bpc" id="L583" title="3 of 12 branches missed.">        val extent = xy.maxOf { a -&gt; xy.maxOf { b -&gt; Geometry.euclidean(a, b) } }</span>
-<span class="fc bfc" id="L584" title="All 2 branches covered.">        if (extent &gt;= MIN_EXTENT_PER_ERROR * typical) return null</span>
-<span class="fc" id="L585">        return &quot;Recorrido muy pequeño para GPS: abarca ${extent.toInt()} m y cada lectura tiene ±${typical.toInt()} m de error. &quot; +</span>
+<span class="pc bpc" id="L598" title="1 of 2 branches missed.">        val accuracies = recordAccuracies.filter { it &lt;= Transport.of(_state.value.transport).maxAccuracyM }.sorted()</span>
+<span class="pc bpc" id="L599" title="2 of 4 branches missed.">        if (points.size &lt; 2 || accuracies.isEmpty()) return null</span>
+<span class="fc" id="L600">        val typical = accuracies[accuracies.size / 2]</span>
+<span class="fc" id="L601">        val xy = GpsMath.toEnu(points)</span>
+<span class="pc bpc" id="L602" title="3 of 12 branches missed.">        val extent = xy.maxOf { a -&gt; xy.maxOf { b -&gt; Geometry.euclidean(a, b) } }</span>
+<span class="fc bfc" id="L603" title="All 2 branches covered.">        if (extent &gt;= MIN_EXTENT_PER_ERROR * typical) return null</span>
+<span class="fc" id="L604">        return &quot;Recorrido muy pequeño para GPS: abarca ${extent.toInt()} m y cada lectura tiene ±${typical.toInt()} m de error. &quot; +</span>
             &quot;Para ambientes o espacios chicos usa «Medir un ambiente» (cámara o pasos); el GPS es para terrenos grandes.&quot;
     }
 
     /** Aviso si el terreno se cruza consigo mismo (por ejemplo, ida y vuelta por el mismo camino), como en interiores. */
     private fun warnIfCrossed() {
-<span class="pc bpc" id="L591" title="1 of 6 branches missed.">        if (_state.value.analysis?.isSimple == false) {</span>
-<span class="fc" id="L592">            _state.update {</span>
-<span class="fc" id="L593">                it.copy(error = &quot;El terreno se cruza consigo mismo: recorre el borde sin volver por el mismo camino y vuelve al inicio (EX-06).&quot;)</span>
+<span class="pc bpc" id="L610" title="1 of 6 branches missed.">        if (_state.value.analysis?.isSimple == false) {</span>
+<span class="fc" id="L611">            _state.update {</span>
+<span class="fc" id="L612">                it.copy(error = &quot;El terreno se cruza consigo mismo: recorre el borde sin volver por el mismo camino y vuelve al inicio (EX-06).&quot;)</span>
             }
         }
-<span class="fc" id="L596">    }</span>
+<span class="fc" id="L615">    }</span>
 
     fun save(name: String) {
-<span class="fc" id="L599">        val s = _state.value</span>
-<span class="pc bpc" id="L600" title="1 of 2 branches missed.">        val analysis = s.analysis ?: return</span>
-<span class="pc bpc" id="L601" title="1 of 2 branches missed.">        if (name.isBlank()) { _state.update { it.copy(error = &quot;Ponle un nombre al terreno&quot;) }; return }</span>
+<span class="fc" id="L618">        val s = _state.value</span>
+<span class="pc bpc" id="L619" title="1 of 2 branches missed.">        val analysis = s.analysis ?: return</span>
+<span class="pc bpc" id="L620" title="1 of 2 branches missed.">        if (name.isBlank()) { _state.update { it.copy(error = &quot;Ponle un nombre al terreno&quot;) }; return }</span>
         // Trazo + lecturas quietas de la partida (vértice 0) y de las esquinas, en orden de tiempo: el backend las agrupa por vertex_id
-<span class="fc" id="L603">        val gps = (s.samples + calibration.map { it.copy(vertexId = 0) } + cornerSamples).distinct().sortedBy { it.timestampS }</span>
-<span class="fc" id="L604">        viewModelScope.launch {</span>
-<span class="fc" id="L605">            val id = surveys.saveLocal(</span>
-<span class="fc" id="L606">                LocalSurvey(</span>
-<span class="fc" id="L607">                    projectId = projectId, name = name.trim(), mode = SurveyMode.EXTERIOR, gps = gps,</span>
+<span class="fc" id="L622">        val gps = (s.samples + calibration.map { it.copy(vertexId = 0) } + cornerSamples).distinct().sortedBy { it.timestampS }</span>
+<span class="fc" id="L623">        viewModelScope.launch {</span>
+<span class="fc" id="L624">            val id = surveys.saveLocal(</span>
+<span class="fc" id="L625">                LocalSurvey(</span>
+<span class="fc" id="L626">                    projectId = projectId, name = name.trim(), mode = SurveyMode.EXTERIOR, gps = gps,</span>
                     // Vértices ajustados en el celular, en metros respecto de la primera lectura enviada (el origen del servidor)
-<span class="fc bfc" id="L609" title="All 2 branches covered.">                    corners = if (s.uncertainty != null) cornersFromFirstReading(analysis.vertices, s.samples.first(), gps.first()) else null,</span>
-<span class="fc" id="L610">                    capture = com.metrik.app.domain.CaptureInfo(&quot;gps&quot;, 0.0, 0.0, s.transport),</span>
-<span class="fc" id="L611">                    vertices = analysis.vertices, areaM2 = analysis.areaM2, perimeterM = analysis.perimeterM,</span>
-<span class="fc" id="L612">                    scaleDenominator = maxOf(500, Scale.suggestFor(analysis.vertices)),</span>
+<span class="fc bfc" id="L628" title="All 2 branches covered.">                    corners = if (s.uncertainty != null) cornersFromFirstReading(analysis.vertices, s.samples.first(), gps.first()) else null,</span>
+                    // Trazo como se vio y cada etapa, en el mismo marco que `corners`
+<span class="fc" id="L630">                    points = cornersFromFirstReading(s.shownTrack, s.samples.first(), gps.first()),</span>
+<span class="pc bpc" id="L631" title="1 of 2 branches missed.">                    stages = s.stages.mapValues { (_, v) -&gt; cornersFromFirstReading(v, s.samples.first(), gps.first()) }.ifEmpty { null },</span>
+<span class="fc" id="L632">                    capture = com.metrik.app.domain.CaptureInfo(&quot;gps&quot;, 0.0, 0.0, s.transport),</span>
+<span class="fc" id="L633">                    vertices = analysis.vertices, areaM2 = analysis.areaM2, perimeterM = analysis.perimeterM,</span>
+<span class="fc" id="L634">                    scaleDenominator = maxOf(500, Scale.suggestFor(analysis.vertices)),</span>
                 ),
             )
-<span class="fc" id="L615">            _state.update { it.copy(savedLocalId = id) }</span>
-<span class="fc" id="L616">        }</span>
-<span class="fc" id="L617">    }</span>
+<span class="fc" id="L637">            _state.update { it.copy(savedLocalId = id) }</span>
+<span class="fc" id="L638">        }</span>
+<span class="fc" id="L639">    }</span>
 
-    /** Lleva los vértices (metros respecto de la partida [origin]) a metros respecto de la lectura [first]. */
+    /** Lleva puntos (metros respecto de la partida [origin]) a metros respecto de la lectura [first]. */
     private fun cornersFromFirstReading(vertices: List&lt;Point&gt;, origin: GpsSample, first: GpsSample): List&lt;Point&gt; {
-<span class="fc" id="L621">        val ll = vertices.map { GpsMath.fromEnu(it, origin.lat, origin.lon, origin.accuracyM, origin.timestampS) }</span>
-<span class="fc" id="L622">        return GpsMath.toEnu(ll, first.lat, first.lon)</span>
+<span class="fc" id="L643">        val ll = vertices.map { GpsMath.fromEnu(it, origin.lat, origin.lon, origin.accuracyM, origin.timestampS) }</span>
+<span class="fc" id="L644">        return GpsMath.toEnu(ll, first.lat, first.lon)</span>
     }
 
     /** Registro de la medición (CSV) para revisar qué vio el GPS y la brújula; se guarda en Descargas al finalizar. */
-<span class="nc" id="L626">    fun diagnosticsCsv(): String = diag.toString()</span>
+<span class="nc" id="L648">    fun diagnosticsCsv(): String = diag.toString()</span>
 
-<span class="fc" id="L628">    private fun log(kind: String, s: GpsSample?, headingDeg: Double? = null, x: Double? = null, y: Double? = null, note: String = &quot;&quot;) {</span>
-<span class="fc" id="L629">        val origin = _state.value.samples.firstOrNull()</span>
-<span class="fc" id="L630">        val (px, py) = when {</span>
-<span class="pc bpc" id="L631" title="1 of 4 branches missed.">            x != null &amp;&amp; y != null -&gt; x to y</span>
-<span class="fc bfc" id="L632" title="All 4 branches covered.">            s != null &amp;&amp; origin != null -&gt; GpsMath.toEnu(listOf(s), origin.lat, origin.lon).first().let { it.x to it.y }</span>
-<span class="fc" id="L633">            else -&gt; null to null</span>
+<span class="fc" id="L650">    private fun log(kind: String, s: GpsSample?, headingDeg: Double? = null, x: Double? = null, y: Double? = null, note: String = &quot;&quot;) {</span>
+<span class="fc" id="L651">        val origin = _state.value.samples.firstOrNull()</span>
+<span class="fc" id="L652">        val (px, py) = when {</span>
+<span class="pc bpc" id="L653" title="1 of 4 branches missed.">            x != null &amp;&amp; y != null -&gt; x to y</span>
+<span class="fc bfc" id="L654" title="All 4 branches covered.">            s != null &amp;&amp; origin != null -&gt; GpsMath.toEnu(listOf(s), origin.lat, origin.lon).first().let { it.x to it.y }</span>
+<span class="fc" id="L655">            else -&gt; null to null</span>
         }
-<span class="fc bfc" id="L635" title="All 4 branches covered.">        fun d(v: Double?) = v?.let { &quot;%.6f&quot;.format(Locale.US, it) } ?: &quot;&quot;</span>
-<span class="fc bfc" id="L636" title="All 4 branches covered.">        fun m(v: Double?) = v?.let { &quot;%.2f&quot;.format(Locale.US, it) } ?: &quot;&quot;</span>
-<span class="fc bfc" id="L637" title="All 2 branches covered.">        diag.append(m(s?.timestampS ?: wallClockS())).append(',').append(kind).append(',')</span>
-<span class="fc bfc" id="L638" title="All 6 branches covered.">            .append(d(s?.lat)).append(',').append(d(s?.lon)).append(',').append(m(s?.accuracyM)).append(',')</span>
-<span class="fc bfc" id="L639" title="All 2 branches covered.">            .append(m(s?.speedMps)).append(',').append(m(headingDeg)).append(',').append(m(px)).append(',').append(m(py)).append(',')</span>
-<span class="fc" id="L640">            .append(note.replace(',', ';')).append('\n')</span>
-<span class="fc" id="L641">    }</span>
+<span class="fc bfc" id="L657" title="All 4 branches covered.">        fun d(v: Double?) = v?.let { &quot;%.6f&quot;.format(Locale.US, it) } ?: &quot;&quot;</span>
+<span class="fc bfc" id="L658" title="All 4 branches covered.">        fun m(v: Double?) = v?.let { &quot;%.2f&quot;.format(Locale.US, it) } ?: &quot;&quot;</span>
+<span class="fc bfc" id="L659" title="All 2 branches covered.">        diag.append(m(s?.timestampS ?: wallClockS())).append(',').append(kind).append(',')</span>
+<span class="fc bfc" id="L660" title="All 6 branches covered.">            .append(d(s?.lat)).append(',').append(d(s?.lon)).append(',').append(m(s?.accuracyM)).append(',')</span>
+<span class="fc bfc" id="L661" title="All 2 branches covered.">            .append(m(s?.speedMps)).append(',').append(m(headingDeg)).append(',').append(m(px)).append(',').append(m(py)).append(',')</span>
+<span class="fc" id="L662">            .append(note.replace(',', ';')).append('\n')</span>
+<span class="fc" id="L663">    }</span>
 
-<span class="nc bnc" id="L643" title="All 2 branches missed.">    override fun onCleared() { job?.cancel() }</span>
+<span class="nc bnc" id="L665" title="All 2 branches missed.">    override fun onCleared() { job?.cancel() }</span>
 
     private companion object {
         const val STEP_WINDOW_NS = 3_000_000_000L // sin pasos en 3 s = quieto
@@ -659,166 +681,166 @@ import java.util.Locale
 }
 
 @Composable
-<span class="nc" id="L662">fun GpsScreen(vm: GpsViewModel, onBack: () -&gt; Unit, onSaved: (Long) -&gt; Unit) {</span>
-<span class="nc" id="L663">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc" id="L664">    val context = LocalContext.current</span>
-<span class="nc" id="L665">    var granted by remember {</span>
-<span class="nc bnc" id="L666" title="All 2 branches missed.">        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)</span>
+<span class="nc" id="L684">fun GpsScreen(vm: GpsViewModel, onBack: () -&gt; Unit, onSaved: (Long) -&gt; Unit) {</span>
+<span class="nc" id="L685">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L686">    val context = LocalContext.current</span>
+<span class="nc" id="L687">    var granted by remember {</span>
+<span class="nc bnc" id="L688" title="All 2 branches missed.">        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)</span>
     }
-<span class="nc" id="L668">    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }</span>
-<span class="nc bnc" id="L669" title="All 2 branches missed.">    LaunchedEffect(granted) { if (!granted) permission.launch(Manifest.permission.ACCESS_FINE_LOCATION) }</span>
-<span class="nc bnc" id="L670" title="All 4 branches missed.">    LaunchedEffect(s.savedLocalId) { s.savedLocalId?.let(onSaved) }</span>
+<span class="nc" id="L690">    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }</span>
+<span class="nc bnc" id="L691" title="All 2 branches missed.">    LaunchedEffect(granted) { if (!granted) permission.launch(Manifest.permission.ACCESS_FINE_LOCATION) }</span>
+<span class="nc bnc" id="L692" title="All 4 branches missed.">    LaunchedEffect(s.savedLocalId) { s.savedLocalId?.let(onSaved) }</span>
     // Registro de la medición → Descargas/MetriK (para revisar el GPS y la brújula si algo sale mal)
-<span class="nc" id="L672">    var diagnosticsPath by remember { mutableStateOf&lt;String?&gt;(null) }</span>
-<span class="nc" id="L673">    LaunchedEffect(s.phase) {</span>
-<span class="nc bnc" id="L674" title="All 2 branches missed.">        if (s.phase == GpsPhase.FINISHED) {</span>
-<span class="nc" id="L675">            val csv = vm.diagnosticsCsv()</span>
-<span class="nc bnc" id="L676" title="All 4 branches missed.">            if (csv.isNotBlank()) {</span>
-<span class="nc" id="L677">                val name = &quot;MetriK_gps_&quot; + java.text.SimpleDateFormat(&quot;yyyyMMdd_HHmmss&quot;, Locale.US).format(java.util.Date()) + &quot;.csv&quot;</span>
-<span class="nc bnc" id="L678" title="All 2 branches missed.">                diagnosticsPath = runCatching { saveToDownloads(context, name, csv.toByteArray(), &quot;text/csv&quot;) }.getOrNull()</span>
+<span class="nc" id="L694">    var diagnosticsPath by remember { mutableStateOf&lt;String?&gt;(null) }</span>
+<span class="nc" id="L695">    LaunchedEffect(s.phase) {</span>
+<span class="nc bnc" id="L696" title="All 2 branches missed.">        if (s.phase == GpsPhase.FINISHED) {</span>
+<span class="nc" id="L697">            val csv = vm.diagnosticsCsv()</span>
+<span class="nc bnc" id="L698" title="All 4 branches missed.">            if (csv.isNotBlank()) {</span>
+<span class="nc" id="L699">                val name = &quot;MetriK_gps_&quot; + java.text.SimpleDateFormat(&quot;yyyyMMdd_HHmmss&quot;, Locale.US).format(java.util.Date()) + &quot;.csv&quot;</span>
+<span class="nc bnc" id="L700" title="All 2 branches missed.">                diagnosticsPath = runCatching { saveToDownloads(context, name, csv.toByteArray(), &quot;text/csv&quot;) }.getOrNull()</span>
             }
-<span class="nc bnc" id="L680" title="All 2 branches missed.">        } else if (s.phase == GpsPhase.RECORDING) diagnosticsPath = null</span>
-<span class="nc" id="L681">    }</span>
+<span class="nc bnc" id="L702" title="All 2 branches missed.">        } else if (s.phase == GpsPhase.RECORDING) diagnosticsPath = null</span>
+<span class="nc" id="L703">    }</span>
 
-<span class="nc" id="L683">    Scaffold(topBar = { MetrikTopBar(&quot;Medir terreno (GPS)&quot;, onBack = onBack) }) { padding -&gt;</span>
-<span class="nc" id="L684">        Column(Modifier.padding(padding).fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L685">            Card(Modifier.fillMaxWidth().weight(1f)) {</span>
+<span class="nc" id="L705">    Scaffold(topBar = { MetrikTopBar(&quot;Medir terreno (GPS)&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L706">        Column(Modifier.padding(padding).fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L707">            Card(Modifier.fillMaxWidth().weight(1f)) {</span>
                 // Recorrido (gris), esquinas marcadas y, al final, el terreno con los muros numerados y la partida en verde
-<span class="nc" id="L687">                PlanDrawing(</span>
-<span class="nc" id="L688">                    track = s.track, polygon = s.polygon,</span>
-<span class="nc bnc" id="L689" title="All 2 branches missed.">                    corners = if (s.phase == GpsPhase.FINISHED) s.polygon else s.cornerPoints,</span>
-<span class="nc bnc" id="L690" title="All 2 branches missed.">                    current = if (s.phase == GpsPhase.RECORDING) s.track.lastOrNull() else null,</span>
-<span class="nc bnc" id="L691" title="All 2 branches missed.">                    start = if (s.phase == GpsPhase.RECORDING) s.track.firstOrNull() else null,</span>
-<span class="nc bnc" id="L692" title="All 2 branches missed.">                    numberWalls = s.phase == GpsPhase.FINISHED,</span>
+<span class="nc" id="L709">                PlanDrawing(</span>
+<span class="nc" id="L710">                    track = s.track, polygon = s.polygon,</span>
+<span class="nc bnc" id="L711" title="All 2 branches missed.">                    corners = if (s.phase == GpsPhase.FINISHED) s.polygon else s.cornerPoints,</span>
+<span class="nc bnc" id="L712" title="All 2 branches missed.">                    current = if (s.phase == GpsPhase.RECORDING) s.track.lastOrNull() else null,</span>
+<span class="nc bnc" id="L713" title="All 2 branches missed.">                    start = if (s.phase == GpsPhase.RECORDING) s.track.firstOrNull() else null,</span>
+<span class="nc bnc" id="L714" title="All 2 branches missed.">                    numberWalls = s.phase == GpsPhase.FINISHED,</span>
                 )
-<span class="nc" id="L694">            }</span>
-<span class="nc bnc" id="L695" title="All 2 branches missed.">            ErrorBanner(if (!granted) &quot;Se necesita permiso de ubicación&quot; else s.error)</span>
-<span class="nc bnc" id="L696" title="All 2 branches missed.">            s.lastAccuracyM?.let { StatRow(&quot;Precisión actual&quot;, it.m(1)) }</span>
-<span class="nc bnc" id="L697" title="All 6 branches missed.">            when (s.phase) {</span>
-<span class="nc" id="L698">                GpsPhase.IDLE -&gt; {</span>
-<span class="nc" id="L699">                    Text(&quot;¿Cómo vas a recorrer el terreno?&quot;, style = MaterialTheme.typography.titleSmall)</span>
-<span class="nc" id="L700">                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L701">                        Transport.ALL.forEach { t -&gt;</span>
-<span class="nc" id="L702">                            androidx.compose.material3.FilterChip(</span>
-<span class="nc" id="L703">                                selected = s.transport == t.key, onClick = { vm.setTransport(t.key) },</span>
-<span class="nc" id="L704">                                label = { Text(t.label) }, modifier = Modifier.testTag(&quot;transport_${t.key}&quot;),</span>
+<span class="nc" id="L716">            }</span>
+<span class="nc bnc" id="L717" title="All 2 branches missed.">            ErrorBanner(if (!granted) &quot;Se necesita permiso de ubicación&quot; else s.error)</span>
+<span class="nc bnc" id="L718" title="All 2 branches missed.">            s.lastAccuracyM?.let { StatRow(&quot;Precisión actual&quot;, it.m(1)) }</span>
+<span class="nc bnc" id="L719" title="All 6 branches missed.">            when (s.phase) {</span>
+<span class="nc" id="L720">                GpsPhase.IDLE -&gt; {</span>
+<span class="nc" id="L721">                    Text(&quot;¿Cómo vas a recorrer el terreno?&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L722">                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc" id="L723">                        Transport.ALL.forEach { t -&gt;</span>
+<span class="nc" id="L724">                            androidx.compose.material3.FilterChip(</span>
+<span class="nc" id="L725">                                selected = s.transport == t.key, onClick = { vm.setTransport(t.key) },</span>
+<span class="nc" id="L726">                                label = { Text(t.label) }, modifier = Modifier.testTag(&quot;transport_${t.key}&quot;),</span>
                             )
-<span class="nc" id="L706">                        }</span>
-<span class="nc" id="L707">                    }</span>
-<span class="nc" id="L708">                    Text(Transport.of(s.transport).description + &quot;. Las lecturas imposibles para ese transporte se descartan.&quot;,</span>
-<span class="nc" id="L709">                        style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc" id="L710">                    Text(</span>
-<span class="nc" id="L711">                        &quot;El GPS tiene un error de 3 a 15 m: úsalo para terrenos grandes, no para un aula. &quot; +</span>
+<span class="nc" id="L728">                        }</span>
+<span class="nc" id="L729">                    }</span>
+<span class="nc" id="L730">                    Text(Transport.of(s.transport).description + &quot;. Las lecturas imposibles para ese transporte se descartan.&quot;,</span>
+<span class="nc" id="L731">                        style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L732">                    Text(</span>
+<span class="nc" id="L733">                        &quot;El GPS tiene un error de 3 a 15 m: úsalo para terrenos grandes, no para un aula. &quot; +</span>
                             &quot;Párate EN UNA ESQUINA del terreno, a cielo abierto, y quédate quieta unos segundos: se mide el error y se fija la partida.&quot;,
-<span class="nc" id="L713">                        style = MaterialTheme.typography.bodyMedium,</span>
+<span class="nc" id="L735">                        style = MaterialTheme.typography.bodyMedium,</span>
                     )
-<span class="nc" id="L715">                    Button(onClick = vm::calibrate, enabled = granted, modifier = Modifier.fillMaxWidth().testTag(&quot;gps_calibrate&quot;)) {</span>
-<span class="nc" id="L716">                        Text(&quot;Medir precisión (quieto)&quot;)</span>
-<span class="nc" id="L717">                    }</span>
+<span class="nc" id="L737">                    Button(onClick = vm::calibrate, enabled = granted, modifier = Modifier.fillMaxWidth().testTag(&quot;gps_calibrate&quot;)) {</span>
+<span class="nc" id="L738">                        Text(&quot;Medir precisión (quieto)&quot;)</span>
+<span class="nc" id="L739">                    }</span>
                 }
-<span class="nc" id="L719">                GpsPhase.CALIBRATING -&gt; {</span>
-<span class="nc" id="L720">                    Text(</span>
-<span class="nc bnc" id="L721" title="All 3 branches missed.">                        when (s.startStatus) {</span>
-<span class="nc" id="L722">                            GpsStartGate.Status.WARMING_UP -&gt; &quot;Quédate quieto… encendiendo el GPS&quot;</span>
-<span class="nc" id="L723">                            GpsStartGate.Status.STABILIZING -&gt; &quot;Quédate quieto… esperando que la posición se estabilice&quot;</span>
-<span class="nc" id="L724">                            else -&gt; &quot;Quédate quieto… ${s.calibrationSamples} lecturas&quot;</span>
+<span class="nc" id="L741">                GpsPhase.CALIBRATING -&gt; {</span>
+<span class="nc" id="L742">                    Text(</span>
+<span class="nc bnc" id="L743" title="All 3 branches missed.">                        when (s.startStatus) {</span>
+<span class="nc" id="L744">                            GpsStartGate.Status.WARMING_UP -&gt; &quot;Quédate quieto… encendiendo el GPS&quot;</span>
+<span class="nc" id="L745">                            GpsStartGate.Status.STABILIZING -&gt; &quot;Quédate quieto… esperando que la posición se estabilice&quot;</span>
+<span class="nc" id="L746">                            else -&gt; &quot;Quédate quieto… ${s.calibrationSamples} lecturas&quot;</span>
                         },
-<span class="nc" id="L726">                        modifier = Modifier.testTag(&quot;gps_start_status&quot;),</span>
+<span class="nc" id="L748">                        modifier = Modifier.testTag(&quot;gps_start_status&quot;),</span>
                     )
-<span class="nc bnc" id="L728" title="All 2 branches missed.">                    if (s.startStatus == GpsStartGate.Status.UNSTABLE) {</span>
-<span class="nc" id="L729">                        Text(</span>
-<span class="nc" id="L730">                            &quot;La posición no se estabilizó: la partida puede quedar corrida. Mejor a cielo abierto.&quot;,</span>
-<span class="nc" id="L731">                            color = MaterialTheme.colorScheme.error,</span>
+<span class="nc bnc" id="L750" title="All 2 branches missed.">                    if (s.startStatus == GpsStartGate.Status.UNSTABLE) {</span>
+<span class="nc" id="L751">                        Text(</span>
+<span class="nc" id="L752">                            &quot;La posición no se estabilizó: la partida puede quedar corrida. Mejor a cielo abierto.&quot;,</span>
+<span class="nc" id="L753">                            color = MaterialTheme.colorScheme.error,</span>
                         )
-<span class="nc" id="L733">                    }</span>
-<span class="nc bnc" id="L734" title="All 2 branches missed.">                    s.weakSignalM?.let { acc -&gt;</span>
-<span class="nc" id="L735">                        Text(</span>
-<span class="nc" id="L736">                            &quot;Señal débil (±${acc.toInt()} m): sal al aire libre, lejos de techos, paredes altas y árboles. &quot; +</span>
+<span class="nc" id="L755">                    }</span>
+<span class="nc bnc" id="L756" title="All 2 branches missed.">                    s.weakSignalM?.let { acc -&gt;</span>
+<span class="nc" id="L757">                        Text(</span>
+<span class="nc" id="L758">                            &quot;Señal débil (±${acc.toInt()} m): sal al aire libre, lejos de techos, paredes altas y árboles. &quot; +</span>
                                 &quot;Las lecturas no cuentan hasta que la señal mejore.&quot;,
-<span class="nc" id="L738">                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(&quot;gps_weak_signal&quot;),</span>
+<span class="nc" id="L760">                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(&quot;gps_weak_signal&quot;),</span>
                         )
-<span class="nc" id="L740">                    }</span>
-<span class="nc" id="L741">                    LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L762">                    }</span>
+<span class="nc" id="L763">                    LinearProgressIndicator(Modifier.fillMaxWidth())</span>
                 }
-<span class="nc" id="L743">                GpsPhase.READY -&gt; {</span>
-<span class="nc bnc" id="L744" title="All 2 branches missed.">                    s.calibration?.let { c -&gt;</span>
-<span class="nc" id="L745">                        StatRow(&quot;CEP (50 %)&quot;, c.cep50M.m(1))</span>
-<span class="nc" id="L746">                        StatRow(&quot;R95&quot;, c.r95M.m(1))</span>
-<span class="nc" id="L747">                        Text(</span>
-<span class="nc bnc" id="L748" title="All 2 branches missed.">                            if (c.needsCalibration) &quot;Error inicial alto: espera en un lugar abierto y vuelve a medir antes de recorrer&quot;</span>
-<span class="nc" id="L749">                            else &quot;Precisión suficiente: puedes recorrer el terreno&quot;,</span>
-<span class="nc bnc" id="L750" title="All 2 branches missed.">                            color = if (c.needsCalibration) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,</span>
-                        )
-<span class="nc" id="L752">                    }</span>
-<span class="nc" id="L753">                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L754">                        OutlinedButton(onClick = vm::calibrate, modifier = Modifier.weight(1f)) { Text(&quot;Recalibrar&quot;) }</span>
-<span class="nc" id="L755">                        Button(onClick = vm::startRecording, modifier = Modifier.weight(1f).testTag(&quot;gps_start&quot;)) { Text(&quot;Recorrer&quot;) }</span>
-<span class="nc" id="L756">                    }</span>
-                }
-<span class="nc" id="L758">                GpsPhase.RECORDING -&gt; {</span>
-<span class="nc bnc" id="L759" title="All 2 branches missed.">                    if (s.usingSteps) {</span>
-<span class="nc" id="L760">                        StatRow(&quot;Pasos (brújula)&quot;, s.steps.toString())</span>
-<span class="nc" id="L761">                        StatRow(&quot;Correcciones GPS&quot;, s.gpsCorrections.toString())</span>
-<span class="nc" id="L762">                    } else {</span>
-<span class="nc" id="L763">                        StatRow(&quot;Lecturas (${Transport.of(s.transport).label})&quot;, s.samples.size.toString())</span>
-                    }
-<span class="nc bnc" id="L765" title="All 2 branches missed.">                    if (s.discarded &gt; 0) StatRow(&quot;GPS ignorado (rebotes o baja precisión)&quot;, s.discarded.toString())</span>
-<span class="nc" id="L766">                    StatRow(&quot;Esquinas marcadas&quot;, s.cornersFixed.toString())</span>
-<span class="nc" id="L767">                    val at = s.atCorner</span>
-<span class="nc bnc" id="L768" title="All 2 branches missed.">                    if (at != null) {</span>
+<span class="nc" id="L765">                GpsPhase.READY -&gt; {</span>
+<span class="nc bnc" id="L766" title="All 2 branches missed.">                    s.calibration?.let { c -&gt;</span>
+<span class="nc" id="L767">                        StatRow(&quot;CEP (50 %)&quot;, c.cep50M.m(1))</span>
+<span class="nc" id="L768">                        StatRow(&quot;R95&quot;, c.r95M.m(1))</span>
 <span class="nc" id="L769">                        Text(</span>
-<span class="nc" id="L770">                            &quot;Quieta en la esquina $at: ${s.stillReadings} lecturas promediándose. Sigue caminando cuando quieras.&quot;,</span>
-<span class="nc" id="L771">                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag(&quot;gps_at_corner&quot;),</span>
+<span class="nc bnc" id="L770" title="All 2 branches missed.">                            if (c.needsCalibration) &quot;Error inicial alto: espera en un lugar abierto y vuelve a medir antes de recorrer&quot;</span>
+<span class="nc" id="L771">                            else &quot;Precisión suficiente: puedes recorrer el terreno&quot;,</span>
+<span class="nc bnc" id="L772" title="All 2 branches missed.">                            color = if (c.needsCalibration) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,</span>
                         )
-<span class="nc bnc" id="L773" title="All 4 branches missed.">                    } else if (s.stillReadings &gt; 0 &amp;&amp; s.cornersFixed &gt;= 2) {</span>
-<span class="nc" id="L774">                        Text(&quot;Quieta: ${s.stillReadings} lecturas. Si estás en la partida, toca Finalizar.&quot;, style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc" id="L775">                    }</span>
-<span class="nc" id="L776">                    Text(</span>
-<span class="nc" id="L777">                        &quot;Camina por el borde con el celular apuntando hacia donde vas. Al llegar a cada esquina toca «Esquina» &quot; +</span>
-                            &quot;(si te quedas quieta un momento, la esquina sale más precisa). Termina EN EL PUNTO DE PARTIDA y toca Finalizar.&quot;,
-<span class="nc" id="L779">                        style = MaterialTheme.typography.bodySmall,</span>
-                    )
-<span class="nc" id="L781">                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-                        // Lejos de «Esquina» (que se toca con el pulgar) para no deshacer sin querer
-<span class="nc" id="L783">                        OutlinedButton(</span>
-<span class="nc bnc" id="L784" title="All 2 branches missed.">                            onClick = vm::undoCorner, enabled = s.cornersFixed &gt; 0,</span>
-<span class="nc" id="L785">                            modifier = Modifier.weight(0.8f).testTag(&quot;gps_undo_corner&quot;),</span>
-<span class="nc" id="L786">                        ) { Text(&quot;Deshacer&quot;) }</span>
-<span class="nc" id="L787">                        OutlinedButton(onClick = vm::fixCorner, modifier = Modifier.weight(1f).testTag(&quot;gps_fix_corner&quot;)) {</span>
-<span class="nc" id="L788">                            Text(&quot;Esquina ${s.cornersFixed + 1}&quot;)</span>
-<span class="nc" id="L789">                        }</span>
-<span class="nc" id="L790">                        Button(onClick = vm::finish, modifier = Modifier.weight(1f).testTag(&quot;gps_finish&quot;)) { Text(&quot;Finalizar&quot;) }</span>
-<span class="nc" id="L791">                    }</span>
+<span class="nc" id="L774">                    }</span>
+<span class="nc" id="L775">                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L776">                        OutlinedButton(onClick = vm::calibrate, modifier = Modifier.weight(1f)) { Text(&quot;Recalibrar&quot;) }</span>
+<span class="nc" id="L777">                        Button(onClick = vm::startRecording, modifier = Modifier.weight(1f).testTag(&quot;gps_start&quot;)) { Text(&quot;Recorrer&quot;) }</span>
+<span class="nc" id="L778">                    }</span>
                 }
-<span class="nc" id="L793">                GpsPhase.FINISHED -&gt; {</span>
-<span class="nc bnc" id="L794" title="All 2 branches missed.">                    s.analysis?.let { a -&gt;</span>
-<span class="nc" id="L795">                        val u = s.uncertainty</span>
-<span class="nc bnc" id="L796" title="All 2 branches missed.">                        StatRow(&quot;Área&quot;, if (u != null) &quot;${a.areaM2.m2()} ± ${u.areaU95M2.m2()} (${&quot;%.1f&quot;.format(u.areaU95Pct)} %)&quot; else a.areaM2.m2())</span>
-<span class="nc bnc" id="L797" title="All 2 branches missed.">                        StatRow(&quot;Perímetro&quot;, if (u != null) &quot;${a.perimeterM.m()} ± ${u.perimeterU95M.m()}&quot; else a.perimeterM.m())</span>
-<span class="nc" id="L798">                        StatRow(&quot;Vértices&quot;, a.vertices.size.toString())</span>
-<span class="nc bnc" id="L799" title="All 2 branches missed.">                        s.closureM?.let { StatRow(&quot;Error de cierre&quot;, it.m(2)) }</span>
-<span class="nc bnc" id="L800" title="All 4 branches missed.">                        if (s.closureConsistent != false &amp;&amp; s.closureM != null) {</span>
-<span class="nc" id="L801">                            Text(</span>
-<span class="nc" id="L802">                                &quot;Ese error se repartió entre las esquinas: la figura termina exactamente en el punto de partida.&quot;,</span>
-<span class="nc" id="L803">                                style = MaterialTheme.typography.bodySmall,</span>
+<span class="nc" id="L780">                GpsPhase.RECORDING -&gt; {</span>
+<span class="nc bnc" id="L781" title="All 2 branches missed.">                    if (s.usingSteps) {</span>
+<span class="nc" id="L782">                        StatRow(&quot;Pasos (brújula)&quot;, s.steps.toString())</span>
+<span class="nc" id="L783">                        StatRow(&quot;Correcciones GPS&quot;, s.gpsCorrections.toString())</span>
+<span class="nc" id="L784">                    } else {</span>
+<span class="nc" id="L785">                        StatRow(&quot;Lecturas (${Transport.of(s.transport).label})&quot;, s.samples.size.toString())</span>
+                    }
+<span class="nc bnc" id="L787" title="All 2 branches missed.">                    if (s.discarded &gt; 0) StatRow(&quot;GPS ignorado (rebotes o baja precisión)&quot;, s.discarded.toString())</span>
+<span class="nc" id="L788">                    StatRow(&quot;Esquinas marcadas&quot;, s.cornersFixed.toString())</span>
+<span class="nc" id="L789">                    val at = s.atCorner</span>
+<span class="nc bnc" id="L790" title="All 2 branches missed.">                    if (at != null) {</span>
+<span class="nc" id="L791">                        Text(</span>
+<span class="nc" id="L792">                            &quot;Quieta en la esquina $at: ${s.stillReadings} lecturas promediándose. Sigue caminando cuando quieras.&quot;,</span>
+<span class="nc" id="L793">                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag(&quot;gps_at_corner&quot;),</span>
+                        )
+<span class="nc bnc" id="L795" title="All 4 branches missed.">                    } else if (s.stillReadings &gt; 0 &amp;&amp; s.cornersFixed &gt;= 2) {</span>
+<span class="nc" id="L796">                        Text(&quot;Quieta: ${s.stillReadings} lecturas. Si estás en la partida, toca Finalizar.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L797">                    }</span>
+<span class="nc" id="L798">                    Text(</span>
+<span class="nc" id="L799">                        &quot;Camina por el borde con el celular apuntando hacia donde vas. Al llegar a cada esquina toca «Esquina» &quot; +</span>
+                            &quot;(si te quedas quieta un momento, la esquina sale más precisa). Termina EN EL PUNTO DE PARTIDA y toca Finalizar.&quot;,
+<span class="nc" id="L801">                        style = MaterialTheme.typography.bodySmall,</span>
+                    )
+<span class="nc" id="L803">                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+                        // Lejos de «Esquina» (que se toca con el pulgar) para no deshacer sin querer
+<span class="nc" id="L805">                        OutlinedButton(</span>
+<span class="nc bnc" id="L806" title="All 2 branches missed.">                            onClick = vm::undoCorner, enabled = s.cornersFixed &gt; 0,</span>
+<span class="nc" id="L807">                            modifier = Modifier.weight(0.8f).testTag(&quot;gps_undo_corner&quot;),</span>
+<span class="nc" id="L808">                        ) { Text(&quot;Deshacer&quot;) }</span>
+<span class="nc" id="L809">                        OutlinedButton(onClick = vm::fixCorner, modifier = Modifier.weight(1f).testTag(&quot;gps_fix_corner&quot;)) {</span>
+<span class="nc" id="L810">                            Text(&quot;Esquina ${s.cornersFixed + 1}&quot;)</span>
+<span class="nc" id="L811">                        }</span>
+<span class="nc" id="L812">                        Button(onClick = vm::finish, modifier = Modifier.weight(1f).testTag(&quot;gps_finish&quot;)) { Text(&quot;Finalizar&quot;) }</span>
+<span class="nc" id="L813">                    }</span>
+                }
+<span class="nc" id="L815">                GpsPhase.FINISHED -&gt; {</span>
+<span class="nc bnc" id="L816" title="All 2 branches missed.">                    s.analysis?.let { a -&gt;</span>
+<span class="nc" id="L817">                        val u = s.uncertainty</span>
+<span class="nc bnc" id="L818" title="All 2 branches missed.">                        StatRow(&quot;Área&quot;, if (u != null) &quot;${a.areaM2.m2()} ± ${u.areaU95M2.m2()} (${&quot;%.1f&quot;.format(u.areaU95Pct)} %)&quot; else a.areaM2.m2())</span>
+<span class="nc bnc" id="L819" title="All 2 branches missed.">                        StatRow(&quot;Perímetro&quot;, if (u != null) &quot;${a.perimeterM.m()} ± ${u.perimeterU95M.m()}&quot; else a.perimeterM.m())</span>
+<span class="nc" id="L820">                        StatRow(&quot;Vértices&quot;, a.vertices.size.toString())</span>
+<span class="nc bnc" id="L821" title="All 2 branches missed.">                        s.closureM?.let { StatRow(&quot;Error de cierre&quot;, it.m(2)) }</span>
+<span class="nc bnc" id="L822" title="All 4 branches missed.">                        if (s.closureConsistent != false &amp;&amp; s.closureM != null) {</span>
+<span class="nc" id="L823">                            Text(</span>
+<span class="nc" id="L824">                                &quot;Ese error se repartió entre las esquinas: la figura termina exactamente en el punto de partida.&quot;,</span>
+<span class="nc" id="L825">                                style = MaterialTheme.typography.bodySmall,</span>
                             )
-<span class="nc" id="L805">                        }</span>
-<span class="nc bnc" id="L806" title="All 2 branches missed.">                        if (u != null) {</span>
-<span class="nc" id="L807">                            Text(&quot;Margen al 95 % calculado con las esquinas marcadas y el cierre.&quot;, style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc" id="L808">                        } else {</span>
-<span class="nc" id="L809">                            Text(</span>
-<span class="nc" id="L810">                                &quot;Sin esquinas marcadas no se calcula el margen en el celular; el servidor lo calcula al sincronizar.&quot;,</span>
-<span class="nc" id="L811">                                style = MaterialTheme.typography.bodySmall,</span>
+<span class="nc" id="L827">                        }</span>
+<span class="nc bnc" id="L828" title="All 2 branches missed.">                        if (u != null) {</span>
+<span class="nc" id="L829">                            Text(&quot;Margen al 95 % calculado con las esquinas marcadas y el cierre.&quot;, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L830">                        } else {</span>
+<span class="nc" id="L831">                            Text(</span>
+<span class="nc" id="L832">                                &quot;Sin esquinas marcadas no se calcula el margen en el celular; el servidor lo calcula al sincronizar.&quot;,</span>
+<span class="nc" id="L833">                                style = MaterialTheme.typography.bodySmall,</span>
                             )
                         }
-<span class="nc" id="L814">                    }</span>
-<span class="nc bnc" id="L815" title="All 2 branches missed.">                    diagnosticsPath?.let { Text(&quot;Registro de la medición guardado en $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
-<span class="nc" id="L816">                    var name by rememberSaveable { mutableStateOf(&quot;&quot;) }</span>
-<span class="nc" id="L817">                    OutlinedTextField(name, { name = it }, label = { Text(&quot;Nombre del terreno&quot;) }, singleLine = true, modifier = Modifier.fillMaxWidth())</span>
-<span class="nc" id="L818">                    Button(onClick = { vm.save(name) }, modifier = Modifier.fillMaxWidth().testTag(&quot;gps_save&quot;)) { Text(&quot;Guardar&quot;) }</span>
+<span class="nc" id="L836">                    }</span>
+<span class="nc bnc" id="L837" title="All 2 branches missed.">                    diagnosticsPath?.let { Text(&quot;Registro de la medición guardado en $it&quot;, style = MaterialTheme.typography.bodySmall) }</span>
+<span class="nc" id="L838">                    var name by rememberSaveable { mutableStateOf(&quot;&quot;) }</span>
+<span class="nc" id="L839">                    OutlinedTextField(name, { name = it }, label = { Text(&quot;Nombre del terreno&quot;) }, singleLine = true, modifier = Modifier.fillMaxWidth())</span>
+<span class="nc" id="L840">                    Button(onClick = { vm.save(name) }, modifier = Modifier.fillMaxWidth().testTag(&quot;gps_save&quot;)) { Text(&quot;Guardar&quot;) }</span>
                 }
-<span class="nc" id="L820">            }</span>
-<span class="nc" id="L821">        }</span>
-<span class="nc" id="L822">    }</span>
-<span class="nc" id="L823">}</span>
+<span class="nc" id="L842">            }</span>
+<span class="nc" id="L843">        }</span>
+<span class="nc" id="L844">    }</span>
+<span class="nc" id="L845">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

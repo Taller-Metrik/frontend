@@ -14,5 +14,5 @@ Resultado obtenido: PUT /api/v1/surveys/55/gps-reference
                     cumple=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:08:27
+Fecha:              2026-12-16 13:03:54
 Captura:            FI-24_terreno_gps_referencia_externa_omite_los_campos_nulos.png

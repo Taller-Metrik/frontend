@@ -11,5 +11,5 @@ Resultado esperado: JSON {"name":"Pabellón A"} (nombre recortado, descripción 
 Resultado obtenido: body={"name":"Pabellón A"}, creado=#7, lista=[Pabellón A]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:07:13
+Fecha:              2026-12-16 13:00:59
 Captura:            FI-03_crear_y_listar_proyectos.png

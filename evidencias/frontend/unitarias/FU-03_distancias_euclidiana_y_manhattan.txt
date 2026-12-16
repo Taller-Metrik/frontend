@@ -10,5 +10,5 @@ Resultado esperado: 5.0 m y 7.0 m
 Resultado obtenido: Euclidiana=5.0, Manhattan=7.0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:09:45
+Fecha:              2026-12-16 13:05:41
 Captura:            FU-03_distancias_euclidiana_y_manhattan.png

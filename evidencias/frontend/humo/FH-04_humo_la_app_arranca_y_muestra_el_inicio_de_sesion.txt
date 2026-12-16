@@ -10,5 +10,5 @@ Resultado esperado: Campos de correo y contraseña y botón de entrar visibles
 Resultado obtenido: pantalla de inicio de sesión visible (correo, contraseña y botón)
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FH-04_humo_la_app_arranca_y_muestra_el_inicio_de_sesion.png

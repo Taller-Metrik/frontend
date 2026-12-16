@@ -11,5 +11,5 @@ Resultado esperado: 'No es un número', 'Debe ser mayor que 0', 'Máximo 200 m';
 Resultado obtenido: 3 errores mostrados; con datos válidos → 'Cumple el objetivo (≤ 3 %)'
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FC-03_lecturas_de_wincha_entradas_invalidas_y_limites.png

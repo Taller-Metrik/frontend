@@ -11,9 +11,9 @@ Datos de entrada:   Login real, proyecto nuevo, recorrido de 4 esquinas, guardar
                     analizar ML, lecturas de wincha 5 / 4 / 5 / 4 m
 Resultado esperado: Cada paso responde del backend real; el proyecto y el recorrido (4 vértices)
                     quedan guardados en el servidor
-Resultado obtenido: login, proyecto 'E2E 91594' (#8), recorrido sincronizado, DXF guardado, ML y
+Resultado obtenido: login, proyecto 'E2E 74339' (#4), recorrido sincronizado, DXF guardado, ML y
                     validación mostrados; en el servidor: 1 recorrido 'Aula E2E'
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FE-01_e2e_de_la_app_al_backend_real_login_plano_dxf_ml_y_validacio.png

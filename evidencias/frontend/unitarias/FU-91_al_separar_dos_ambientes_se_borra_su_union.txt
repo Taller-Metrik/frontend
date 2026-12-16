@@ -1,0 +1,18 @@
+ID:                 FU-91
+Nombre:             Al separar dos ambientes se borra su unión
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseViewModelTest :: separarBorraUnion
+Objetivo:           Verificar que, si un ambiente pegado se arrastra lejos (o se gira) y ya no toca
+                    al otro, su unión se borra sola: la planta no se arma con uniones viejas (en
+                    campo la cocina aparecía pegada a la sala).
+Precondiciones:     Ninguna.
+Datos de entrada:   Cocina pegada a la sala con imán; luego la cocina se arrastra 3 m hacia abajo y
+                    se suelta lejos
+Resultado esperado: 1 unión tras pegarla; 0 uniones tras separarla, con un aviso
+Resultado obtenido: uniones al pegar=1, al separar=0, aviso=Se quitó la unión «Sala» ↔ «Cocina»
+                    porque ya no se tocan
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:28:58
+Captura:            FU-91_al_separar_dos_ambientes_se_borra_su_union.png

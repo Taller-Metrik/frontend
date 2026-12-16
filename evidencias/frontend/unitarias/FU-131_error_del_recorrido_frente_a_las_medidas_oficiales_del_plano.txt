@@ -1,0 +1,17 @@
+ID:                 FU-131
+Nombre:             Error del recorrido frente a las medidas oficiales del plano
+Tipo:               Unitaria (frontend)
+Requisito:          RF-13, RF-14
+Archivo:            com.metrik.app.feature.DxfPlanTest :: errorFrenteAlPlano
+Objetivo:           Verificar el error de área, perímetro y de cada esquina cuando el recorrido mide
+                    distinto que el plano.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano 10 × 5 m; recorrido 10,5 × 5 m que parte de la misma esquina
+Resultado esperado: Área 52,5 vs 50 m² (5 %), perímetro 31 vs 30 m (3,33 %), errores por esquina > 0
+                    salvo H1
+Resultado obtenido: área 52.5 vs 50.0 (5.00 %), perímetro 31.0 vs 30.0 (3.33 %), errores=[0.0,
+                    0.5096147242086366, 0.4625404811032499, 0.048075256308273744]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:09
+Captura:            FU-131_error_del_recorrido_frente_a_las_medidas_oficiales_del_plano.png

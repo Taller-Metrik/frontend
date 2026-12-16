@@ -1,0 +1,19 @@
+ID:                 FU-139
+Nombre:             «Por los ejes» va pegado a las paredes en interiores
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.feature.plan.VertexDistanceAxesTest :: porLosEjesSigueLasParedes
+Objetivo:           Verificar que la distancia por los ejes entre dos esquinas de un ambiente
+                    interior se mide en la dirección de las paredes y no depende de cómo se sostuvo
+                    el celular al empezar; la línea recta no cambia.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala en L de «sala prueba 2» (muros 2,11 / 1,11 / 1,27 / 2,69 / 0,84 / 3,80 m)
+                    girada 21° y 70°; distancia de V1 a V3
+Resultado esperado: Línea recta 2,38 m y por los ejes 2,11 + 1,11 = 3,22 m en ambos giros; un
+                    terreno GPS (sin enderezar) conserva sus ejes norte–este
+Resultado obtenido: recta=2.38 m; por los ejes girada 21°=3.22 m, girada 70°=3.22 m; terreno GPS
+                    (sin enderezar)=2.65 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:15:18
+Captura:            FU-139_por_los_ejes_va_pegado_a_las_paredes_en_interiores.png

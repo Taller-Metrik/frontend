@@ -11,5 +11,5 @@ Resultado esperado: Total 2,0 m, 1 salto y trazo continuo 0 → 1 → 2 m (sin l
 Resultado obtenido: total=1.9999999999999998, saltos=1, trazo=[0.0, 1.0, 1.9999999999999998]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:15:03
+Fecha:              2026-12-16 13:17:51
 Captura:            FU-27_saltos_del_seguimiento_por_velocidad_imposible.png

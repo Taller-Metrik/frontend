@@ -17,5 +17,5 @@ Resultado obtenido: vértices 13 → 10; lados de la vuelta antes [32.04, 12.24,
                     después 852.8 m²
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:11:27
+Fecha:              2026-12-16 13:08:10
 Captura:            FU-108_la_vuelta_por_el_mismo_puente_queda_paralela_a_la_ida_sin_zi.png

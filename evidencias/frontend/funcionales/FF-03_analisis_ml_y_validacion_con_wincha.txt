@@ -12,5 +12,5 @@ Resultado obtenido: ML: probabilidad mostrada; validación: reporte con veredict
                     objetivo'
 Estado:             APROBADO
 Entorno:            Celular ABR-LX3 (Android 15)
-Fecha:              2026-12-16 12:03:17
+Fecha:              2026-12-16 13:46:26
 Captura:            FF-03_analisis_ml_y_validacion_con_wincha.png

@@ -132,9 +132,9 @@ import kotlin.math.abs
 
 /** Algoritmos usados según el tipo de recorrido (docs/03-algoritmos.md). */
 fun algorithmsFor(survey: LocalSurvey, ml: MlAnalysisDto?): List&lt;Pair&lt;String, String&gt;&gt; {
-<span class="nc bnc" id="L135" title="All 2 branches missed.">    val odometry = survey.capture?.odometry</span>
-<span class="nc" id="L136">    val list = mutableListOf&lt;Pair&lt;String, String&gt;&gt;()</span>
-<span class="nc bnc" id="L137" title="All 2 branches missed.">    if (survey.mode == SurveyMode.INTERIOR) {</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">    val odometry = survey.capture?.odometry</span>
+<span class="fc" id="L136">    val list = mutableListOf&lt;Pair&lt;String, String&gt;&gt;()</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">    if (survey.mode == SurveyMode.INTERIOR) {</span>
 <span class="nc" id="L138">        list += &quot;Odómetro&quot; to when (odometry) {</span>
 <span class="nc bnc" id="L139" title="All 2 branches missed.">            &quot;steps&quot; -&gt; &quot;Pasos: detector de picos del acelerómetro (umbral 0,8 m/s², calibrado con datos reales) y rumbo integrando el giroscopio&quot;</span>
 <span class="nc" id="L140">            else -&gt; &quot;ARCore: seguimiento visual-inercial (cámara + IMU) de la posición del celular, proyectada al piso&quot;</span>
@@ -145,207 +145,209 @@ fun algorithmsFor(survey: LocalSurvey, ml: MlAnalysisDto?): List&lt;Pair&lt;Stri
         } else {
 <span class="nc" id="L146">            &quot;Media móvil → Ramer-Douglas-Peucker (ε 10 cm) → ortogonalización → regla del tránsito → mínimos cuadrados&quot;</span>
         }
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">    } else if (survey.mode == SurveyMode.IMPORTED) {</span>
+<span class="fc" id="L149">        list += &quot;Plano importado&quot; to &quot;Plano a escala calibrado con una distancia conocida (metros por píxel) y vértices marcados sobre él&quot;</span>
     } else {
-<span class="nc" id="L149">        list += &quot;Posición&quot; to &quot;GPS (Fused Location) → filtro por precisión ≤ 10 m → proyección local ENU&quot;</span>
-<span class="nc" id="L150">        list += &quot;Suavizado&quot; to &quot;Kalman + suavizador RTS → RDP adaptativo → ajuste de lados por mínimos cuadrados (PCA)&quot;</span>
+<span class="nc" id="L151">        list += &quot;Posición&quot; to &quot;GPS (Fused Location) → filtro por precisión ≤ 10 m → proyección local ENU&quot;</span>
+<span class="nc" id="L152">        list += &quot;Suavizado&quot; to &quot;Kalman + suavizador RTS → RDP adaptativo → ajuste de lados por mínimos cuadrados (PCA)&quot;</span>
     }
-<span class="nc" id="L152">    list += &quot;Área y perímetro&quot; to &quot;Fórmula de Gauss (Shoelace), válida para ambientes cóncavos y convexos&quot;</span>
-<span class="nc bnc" id="L153" title="All 2 branches missed.">    if (ml != null) {</span>
-<span class="nc bnc" id="L154" title="All 2 branches missed.">        list += &quot;Confiabilidad (IA)&quot; to ml.classifierModel.ifBlank { &quot;Clasificador&quot; } + &quot; entrenado con dataset sintético calibrado&quot;</span>
-<span class="nc" id="L155">        list += &quot;Corrección (IA)&quot; to</span>
-<span class="nc bnc" id="L156" title="All 4 branches missed.">            if (ml.correctionApplied) ml.correctorModel.ifBlank { &quot;Regresión&quot; } + &quot; (odómetro ARCore)&quot; else ml.correctionNote</span>
+<span class="fc" id="L154">    list += &quot;Área y perímetro&quot; to &quot;Fórmula de Gauss (Shoelace), válida para ambientes cóncavos y convexos&quot;</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">    if (ml != null) {</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        list += &quot;Confiabilidad (IA)&quot; to ml.classifierModel.ifBlank { &quot;Clasificador&quot; } + &quot; entrenado con dataset sintético calibrado&quot;</span>
+<span class="nc" id="L157">        list += &quot;Corrección (IA)&quot; to</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">            if (ml.correctionApplied) ml.correctorModel.ifBlank { &quot;Regresión&quot; } + &quot; (odómetro ARCore)&quot; else ml.correctionNote</span>
     }
-<span class="nc" id="L158">    list += &quot;Margen de error&quot; to &quot;Comparación con la wincha: error relativo, MAE, RMSE y sesgo&quot;</span>
-<span class="nc" id="L159">    return list</span>
+<span class="fc" id="L160">    list += &quot;Margen de error&quot; to &quot;Comparación con la wincha: error relativo, MAE, RMSE y sesgo&quot;</span>
+<span class="fc" id="L161">    return list</span>
 }
 
-<span class="nc bnc" id="L162" title="All 4 branches missed.">private fun pct(v: Double?) = v?.let { String.format(Locale.US, &quot;%.1f %%&quot;, it) } ?: &quot;—&quot;</span>
-<span class="nc bnc" id="L163" title="All 4 branches missed.">private fun meters(v: Double?) = v?.let { String.format(Locale.US, &quot;%.2f m&quot;, it) } ?: &quot;—&quot;</span>
-<span class="nc bnc" id="L164" title="All 4 branches missed.">private fun cm(v: Double?) = v?.let { String.format(Locale.US, &quot;%.1f cm&quot;, it * 100) } ?: &quot;—&quot;</span>
+<span class="nc bnc" id="L164" title="All 4 branches missed.">private fun pct(v: Double?) = v?.let { String.format(Locale.US, &quot;%.1f %%&quot;, it) } ?: &quot;—&quot;</span>
+<span class="nc bnc" id="L165" title="All 4 branches missed.">private fun meters(v: Double?) = v?.let { String.format(Locale.US, &quot;%.2f m&quot;, it) } ?: &quot;—&quot;</span>
+<span class="nc bnc" id="L166" title="All 4 branches missed.">private fun cm(v: Double?) = v?.let { String.format(Locale.US, &quot;%.1f cm&quot;, it * 100) } ?: &quot;—&quot;</span>
 
 @Composable
-<span class="nc" id="L167">fun DashboardScreen(vm: DashboardViewModel, onBack: () -&gt; Unit, onValidate: (Long) -&gt; Unit) {</span>
-<span class="nc" id="L168">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc bnc" id="L169" title="All 4 branches missed.">    Scaffold(topBar = { MetrikTopBar(&quot;Precisión · ${s.survey?.name.orEmpty()}&quot;, onBack = onBack) }) { padding -&gt;</span>
-<span class="nc" id="L170">        Column(</span>
-<span class="nc" id="L171">            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),</span>
-<span class="nc" id="L172">            verticalArrangement = Arrangement.spacedBy(14.dp),</span>
+<span class="nc" id="L169">fun DashboardScreen(vm: DashboardViewModel, onBack: () -&gt; Unit, onValidate: (Long) -&gt; Unit) {</span>
+<span class="nc" id="L170">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc bnc" id="L171" title="All 4 branches missed.">    Scaffold(topBar = { MetrikTopBar(&quot;Precisión · ${s.survey?.name.orEmpty()}&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L172">        Column(</span>
+<span class="nc" id="L173">            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),</span>
+<span class="nc" id="L174">            verticalArrangement = Arrangement.spacedBy(14.dp),</span>
         ) {
-<span class="nc bnc" id="L174" title="All 2 branches missed.">            if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
-<span class="nc" id="L175">            ErrorBanner(s.error)</span>
-<span class="nc bnc" id="L176" title="All 2 branches missed.">            val survey = s.survey ?: return@Column</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L177">            ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">            val survey = s.survey ?: return@Column</span>
 
             // 1. Indicadores principales
-<span class="nc" id="L179">            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {</span>
-<span class="nc" id="L180">                Kpi(&quot;Margen de error&quot;, pct(s.appErrorPct), &quot;app vs wincha&quot;, errorColor(s.appErrorPct), Modifier.weight(1f).testTag(&quot;kpi_error&quot;))</span>
-<span class="nc" id="L181">                Kpi(&quot;Precisión&quot;, pct(s.precisionPct), &quot;100 % − error&quot;, MetrikColors.Petrol, Modifier.weight(1f))</span>
-<span class="nc" id="L182">            }</span>
-<span class="nc" id="L183">            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {</span>
-<span class="nc" id="L184">                Kpi(&quot;Error medio&quot;, cm(s.maeAppM), &quot;por muro (MAE)&quot;, MetrikColors.Petrol, Modifier.weight(1f))</span>
-<span class="nc" id="L185">                Kpi(</span>
-<span class="nc bnc" id="L186" title="All 4 branches missed.">                    &quot;Confiabilidad IA&quot;, s.ml?.let { pct(it.reliabilityProbability * 100) } ?: &quot;—&quot;,</span>
-<span class="nc bnc" id="L187" title="All 4 branches missed.">                    s.ml?.let { if (it.reliable) &quot;recorrido confiable&quot; else &quot;conviene repetir&quot; } ?: &quot;solo interiores&quot;,</span>
-<span class="nc bnc" id="L188" title="All 6 branches missed.">                    if (s.ml?.reliable == true) MetrikColors.Ok else MetrikColors.Corner, Modifier.weight(1f),</span>
+<span class="nc" id="L181">            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {</span>
+<span class="nc" id="L182">                Kpi(&quot;Margen de error&quot;, pct(s.appErrorPct), &quot;app vs wincha&quot;, errorColor(s.appErrorPct), Modifier.weight(1f).testTag(&quot;kpi_error&quot;))</span>
+<span class="nc" id="L183">                Kpi(&quot;Precisión&quot;, pct(s.precisionPct), &quot;100 % − error&quot;, MetrikColors.Petrol, Modifier.weight(1f))</span>
+<span class="nc" id="L184">            }</span>
+<span class="nc" id="L185">            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {</span>
+<span class="nc" id="L186">                Kpi(&quot;Error medio&quot;, cm(s.maeAppM), &quot;por muro (MAE)&quot;, MetrikColors.Petrol, Modifier.weight(1f))</span>
+<span class="nc" id="L187">                Kpi(</span>
+<span class="nc bnc" id="L188" title="All 4 branches missed.">                    &quot;Confiabilidad IA&quot;, s.ml?.let { pct(it.reliabilityProbability * 100) } ?: &quot;—&quot;,</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">                    s.ml?.let { if (it.reliable) &quot;recorrido confiable&quot; else &quot;conviene repetir&quot; } ?: &quot;solo interiores&quot;,</span>
+<span class="nc bnc" id="L190" title="All 6 branches missed.">                    if (s.ml?.reliable == true) MetrikColors.Ok else MetrikColors.Corner, Modifier.weight(1f),</span>
                 )
-<span class="nc" id="L190">            }</span>
+<span class="nc" id="L192">            }</span>
 
-<span class="nc bnc" id="L192" title="All 2 branches missed.">            if (!s.hasReferences) {</span>
-<span class="nc" id="L193">                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {</span>
-<span class="nc" id="L194">                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L195">                        Text(&quot;Falta la medida real&quot;, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L196">                        Text(&quot;Mide cada muro con la wincha para calcular el margen de error y la precisión.&quot;)</span>
-<span class="nc" id="L197">                        Button(onClick = { onValidate(survey.id) }, modifier = Modifier.testTag(&quot;dashboard_validate&quot;)) {</span>
-<span class="nc" id="L198">                            Icon(Icons.Filled.Rule, null); Spacer(Modifier.width(6.dp)); Text(&quot;Registrar medidas con wincha&quot;)</span>
-<span class="nc" id="L199">                        }</span>
-<span class="nc" id="L200">                    }</span>
-<span class="nc" id="L201">                }</span>
-<span class="nc" id="L202">            }</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (!s.hasReferences) {</span>
+<span class="nc" id="L195">                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {</span>
+<span class="nc" id="L196">                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L197">                        Text(&quot;Falta la medida real&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L198">                        Text(&quot;Mide cada muro con la wincha para calcular el margen de error y la precisión.&quot;)</span>
+<span class="nc" id="L199">                        Button(onClick = { onValidate(survey.id) }, modifier = Modifier.testTag(&quot;dashboard_validate&quot;)) {</span>
+<span class="nc" id="L200">                            Icon(Icons.Filled.Rule, null); Spacer(Modifier.width(6.dp)); Text(&quot;Registrar medidas con wincha&quot;)</span>
+<span class="nc" id="L201">                        }</span>
+<span class="nc" id="L202">                    }</span>
+<span class="nc" id="L203">                }</span>
+<span class="nc" id="L204">            }</span>
 
             // 2. Comparación por muro
-<span class="nc" id="L205">            Section(&quot;Comparación por muro&quot;) {</span>
-<span class="nc" id="L206">                Legend()</span>
-<span class="nc" id="L207">                WallBarsChart(s.rows, Modifier.fillMaxWidth().height(220.dp).testTag(&quot;dashboard_chart&quot;))</span>
-<span class="nc" id="L208">                ComparisonTable(s.rows)</span>
-<span class="nc bnc" id="L209" title="All 2 branches missed.">                if (s.modelErrorPct != null) {</span>
-<span class="nc" id="L210">                    Text(</span>
-<span class="nc" id="L211">                        &quot;Con la corrección del modelo el error pasa de ${pct(s.appErrorPct)} a ${pct(s.modelErrorPct)}.&quot;,</span>
-<span class="nc" id="L212">                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+<span class="nc" id="L207">            Section(&quot;Comparación por muro&quot;) {</span>
+<span class="nc" id="L208">                Legend()</span>
+<span class="nc" id="L209">                WallBarsChart(s.rows, Modifier.fillMaxWidth().height(220.dp).testTag(&quot;dashboard_chart&quot;))</span>
+<span class="nc" id="L210">                ComparisonTable(s.rows)</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">                if (s.modelErrorPct != null) {</span>
+<span class="nc" id="L212">                    Text(</span>
+<span class="nc" id="L213">                        &quot;Con la corrección del modelo el error pasa de ${pct(s.appErrorPct)} a ${pct(s.modelErrorPct)}.&quot;,</span>
+<span class="nc" id="L214">                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
                     )
-<span class="nc" id="L214">                }</span>
-<span class="nc" id="L215">            }</span>
+<span class="nc" id="L216">                }</span>
+<span class="nc" id="L217">            }</span>
 
             // 3. Resumen del reporte de validación
-<span class="nc bnc" id="L218" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
-<span class="nc" id="L219">                Section(&quot;Margen de error (wincha)&quot;) {</span>
-<span class="nc" id="L220">                    Stat(&quot;Error relativo medio&quot;, pct(r.meanRelErrorPct))</span>
-<span class="nc" id="L221">                    Stat(&quot;MAE · RMSE&quot;, &quot;${cm(r.maeM)} · ${cm(r.rmseM)}&quot;)</span>
-<span class="nc" id="L222">                    Stat(&quot;Sesgo (+ mide de más, − de menos)&quot;, cm(r.biasM))</span>
-<span class="nc bnc" id="L223" title="All 2 branches missed.">                    r.areaErrorPct?.let { Stat(&quot;Error de área&quot;, pct(it)) }</span>
-<span class="nc" id="L224">                    Text(</span>
-<span class="nc bnc" id="L225" title="All 2 branches missed.">                        if (r.meetsTarget) &quot;✔ Cumple el objetivo del proyecto (≤ ${r.targetPct.toInt()} %)&quot;</span>
-<span class="nc" id="L226">                        else &quot;✘ No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
-<span class="nc bnc" id="L227" title="All 2 branches missed.">                        color = if (r.meetsTarget) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold,</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
+<span class="nc" id="L221">                Section(&quot;Margen de error (wincha)&quot;) {</span>
+<span class="nc" id="L222">                    Stat(&quot;Error relativo medio&quot;, pct(r.meanRelErrorPct))</span>
+<span class="nc" id="L223">                    Stat(&quot;MAE · RMSE&quot;, &quot;${cm(r.maeM)} · ${cm(r.rmseM)}&quot;)</span>
+<span class="nc" id="L224">                    Stat(&quot;Sesgo (+ mide de más, − de menos)&quot;, cm(r.biasM))</span>
+<span class="nc bnc" id="L225" title="All 2 branches missed.">                    r.areaErrorPct?.let { Stat(&quot;Error de área&quot;, pct(it)) }</span>
+<span class="nc" id="L226">                    Text(</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">                        if (r.meetsTarget) &quot;✔ Cumple el objetivo del proyecto (≤ ${r.targetPct.toInt()} %)&quot;</span>
+<span class="nc" id="L228">                        else &quot;✘ No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">                        color = if (r.meetsTarget) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold,</span>
                     )
-<span class="nc" id="L229">                }</span>
-<span class="nc" id="L230">            }</span>
+<span class="nc" id="L231">                }</span>
+<span class="nc" id="L232">            }</span>
 
             // 4. Algoritmos usados
-<span class="nc" id="L233">            Section(&quot;Cómo se calculó&quot;) {</span>
-<span class="nc" id="L234">                algorithmsFor(survey, s.ml).forEach { (k, v) -&gt;</span>
-<span class="nc" id="L235">                    Column(Modifier.padding(vertical = 4.dp)) {</span>
-<span class="nc" id="L236">                        Text(k, style = MaterialTheme.typography.labelLarge, color = MetrikColors.Petrol)</span>
-<span class="nc" id="L237">                        Text(v, style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc" id="L238">                    }</span>
-<span class="nc" id="L239">                }</span>
-<span class="nc" id="L240">            }</span>
-<span class="nc" id="L241">        }</span>
-<span class="nc" id="L242">    }</span>
-<span class="nc" id="L243">}</span>
+<span class="nc" id="L235">            Section(&quot;Cómo se calculó&quot;) {</span>
+<span class="nc" id="L236">                algorithmsFor(survey, s.ml).forEach { (k, v) -&gt;</span>
+<span class="nc" id="L237">                    Column(Modifier.padding(vertical = 4.dp)) {</span>
+<span class="nc" id="L238">                        Text(k, style = MaterialTheme.typography.labelLarge, color = MetrikColors.Petrol)</span>
+<span class="nc" id="L239">                        Text(v, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L240">                    }</span>
+<span class="nc" id="L241">                }</span>
+<span class="nc" id="L242">            }</span>
+<span class="nc" id="L243">        }</span>
+<span class="nc" id="L244">    }</span>
+<span class="nc" id="L245">}</span>
 
-<span class="nc" id="L245">private fun errorColor(pct: Double?): Color = when {</span>
-<span class="nc bnc" id="L246" title="All 2 branches missed.">    pct == null -&gt; Color.Gray</span>
-<span class="nc bnc" id="L247" title="All 2 branches missed.">    pct &lt;= 3 -&gt; MetrikColors.Ok</span>
-<span class="nc bnc" id="L248" title="All 2 branches missed.">    pct &lt;= 10 -&gt; MetrikColors.Warn</span>
-<span class="nc" id="L249">    else -&gt; MetrikColors.Bad</span>
-<span class="nc" id="L250">}</span>
-
-@Composable
-<span class="nc bnc" id="L253" title="All 2 branches missed.">private fun Kpi(title: String, value: String, caption: String, accent: Color, modifier: Modifier = Modifier) {</span>
-<span class="nc" id="L254">    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(2.dp)) {</span>
-<span class="nc" id="L255">        Column(Modifier.padding(14.dp)) {</span>
-<span class="nc" id="L256">            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
-<span class="nc" id="L257">            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = accent)</span>
-<span class="nc" id="L258">            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
-<span class="nc" id="L259">        }</span>
-<span class="nc" id="L260">    }</span>
-<span class="nc" id="L261">}</span>
+<span class="nc" id="L247">private fun errorColor(pct: Double?): Color = when {</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">    pct == null -&gt; Color.Gray</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">    pct &lt;= 3 -&gt; MetrikColors.Ok</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">    pct &lt;= 10 -&gt; MetrikColors.Warn</span>
+<span class="nc" id="L251">    else -&gt; MetrikColors.Bad</span>
+<span class="nc" id="L252">}</span>
 
 @Composable
-<span class="nc" id="L264">private fun Section(title: String, content: @Composable () -&gt; Unit) {</span>
-<span class="nc" id="L265">    Card(</span>
-<span class="nc" id="L266">        Modifier.fillMaxWidth(),</span>
-<span class="nc" id="L267">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),</span>
-<span class="nc" id="L268">        elevation = CardDefaults.cardElevation(1.dp),</span>
-<span class="nc" id="L269">    ) {</span>
-<span class="nc" id="L270">        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L271">            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L272">            content()</span>
-<span class="nc" id="L273">        }</span>
-<span class="nc" id="L274">    }</span>
-<span class="nc" id="L275">}</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">private fun Kpi(title: String, value: String, caption: String, accent: Color, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L256">    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(2.dp)) {</span>
+<span class="nc" id="L257">        Column(Modifier.padding(14.dp)) {</span>
+<span class="nc" id="L258">            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L259">            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = accent)</span>
+<span class="nc" id="L260">            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L261">        }</span>
+<span class="nc" id="L262">    }</span>
+<span class="nc" id="L263">}</span>
 
 @Composable
-<span class="nc" id="L278">private fun Stat(label: String, value: String) {</span>
-<span class="nc" id="L279">    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {</span>
-<span class="nc" id="L280">        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))</span>
-<span class="nc" id="L281">        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L282">    }</span>
-<span class="nc" id="L283">}</span>
-
-<span class="nc" id="L285">private val RealColor = Color(0xFF3D4A50)</span>
-<span class="nc" id="L286">private val AppColor = MetrikColors.PetrolLight</span>
-<span class="nc" id="L287">private val ModelColor = MetrikColors.Amber</span>
+<span class="nc" id="L266">private fun Section(title: String, content: @Composable () -&gt; Unit) {</span>
+<span class="nc" id="L267">    Card(</span>
+<span class="nc" id="L268">        Modifier.fillMaxWidth(),</span>
+<span class="nc" id="L269">        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),</span>
+<span class="nc" id="L270">        elevation = CardDefaults.cardElevation(1.dp),</span>
+<span class="nc" id="L271">    ) {</span>
+<span class="nc" id="L272">        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L273">            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L274">            content()</span>
+<span class="nc" id="L275">        }</span>
+<span class="nc" id="L276">    }</span>
+<span class="nc" id="L277">}</span>
 
 @Composable
-<span class="nc" id="L290">private fun Legend() {</span>
-<span class="nc" id="L291">    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {</span>
-<span class="nc" id="L292">        listOf(&quot;Wincha (real)&quot; to RealColor, &quot;App&quot; to AppColor, &quot;Modelo IA&quot; to ModelColor).forEach { (label, color) -&gt;</span>
-<span class="nc" id="L293">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
-<span class="nc" id="L294">                Box(Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))</span>
-<span class="nc" id="L295">                Spacer(Modifier.width(4.dp))</span>
-<span class="nc" id="L296">                Text(label, style = MaterialTheme.typography.bodySmall)</span>
-<span class="nc" id="L297">            }</span>
-<span class="nc" id="L298">        }</span>
-<span class="nc" id="L299">    }</span>
-<span class="nc" id="L300">}</span>
+<span class="nc" id="L280">private fun Stat(label: String, value: String) {</span>
+<span class="nc" id="L281">    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {</span>
+<span class="nc" id="L282">        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))</span>
+<span class="nc" id="L283">        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L284">    }</span>
+<span class="nc" id="L285">}</span>
+
+<span class="fc" id="L287">private val RealColor = Color(0xFF3D4A50)</span>
+<span class="fc" id="L288">private val AppColor = MetrikColors.PetrolLight</span>
+<span class="fc" id="L289">private val ModelColor = MetrikColors.Amber</span>
+
+@Composable
+<span class="nc" id="L292">private fun Legend() {</span>
+<span class="nc" id="L293">    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L294">        listOf(&quot;Wincha (real)&quot; to RealColor, &quot;App&quot; to AppColor, &quot;Modelo IA&quot; to ModelColor).forEach { (label, color) -&gt;</span>
+<span class="nc" id="L295">            Row(verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L296">                Box(Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))</span>
+<span class="nc" id="L297">                Spacer(Modifier.width(4.dp))</span>
+<span class="nc" id="L298">                Text(label, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L299">            }</span>
+<span class="nc" id="L300">        }</span>
+<span class="nc" id="L301">    }</span>
+<span class="nc" id="L302">}</span>
 
 /** Barras agrupadas por muro: wincha, app y modelo. */
 @Composable
-<span class="nc bnc" id="L304" title="All 2 branches missed.">private fun WallBarsChart(rows: List&lt;WallComparisonRow&gt;, modifier: Modifier = Modifier) {</span>
-<span class="nc" id="L305">    val measurer = rememberTextMeasurer()</span>
-<span class="nc" id="L306">    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant</span>
-<span class="nc" id="L307">    val gridColor = MaterialTheme.colorScheme.outlineVariant</span>
-<span class="nc bnc" id="L308" title="All 6 branches missed.">    Canvas(modifier) {</span>
-<span class="nc bnc" id="L309" title="All 2 branches missed.">        if (rows.isEmpty()) return@Canvas</span>
-<span class="nc bnc" id="L310" title="All 12 branches missed.">        val maxV = rows.maxOf { maxOf(it.appM, it.realM ?: 0.0, it.modelM ?: 0.0) }.coerceAtLeast(0.1) * 1.15</span>
-<span class="nc" id="L311">        val bottom = size.height - 28.dp.toPx()</span>
-<span class="nc" id="L312">        val top = 8.dp.toPx()</span>
-<span class="nc" id="L313">        val groupW = size.width / rows.size</span>
-<span class="nc" id="L314">        val barW = (groupW * 0.72f) / 3</span>
-<span class="nc bnc" id="L315" title="All 2 branches missed.">        for (k in 0..4) {</span>
-<span class="nc" id="L316">            val y = bottom - (bottom - top) * k / 4</span>
-<span class="nc" id="L317">            drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">private fun WallBarsChart(rows: List&lt;WallComparisonRow&gt;, modifier: Modifier = Modifier) {</span>
+<span class="nc" id="L307">    val measurer = rememberTextMeasurer()</span>
+<span class="nc" id="L308">    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant</span>
+<span class="nc" id="L309">    val gridColor = MaterialTheme.colorScheme.outlineVariant</span>
+<span class="nc bnc" id="L310" title="All 6 branches missed.">    Canvas(modifier) {</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">        if (rows.isEmpty()) return@Canvas</span>
+<span class="nc bnc" id="L312" title="All 12 branches missed.">        val maxV = rows.maxOf { maxOf(it.appM, it.realM ?: 0.0, it.modelM ?: 0.0) }.coerceAtLeast(0.1) * 1.15</span>
+<span class="nc" id="L313">        val bottom = size.height - 28.dp.toPx()</span>
+<span class="nc" id="L314">        val top = 8.dp.toPx()</span>
+<span class="nc" id="L315">        val groupW = size.width / rows.size</span>
+<span class="nc" id="L316">        val barW = (groupW * 0.72f) / 3</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">        for (k in 0..4) {</span>
+<span class="nc" id="L318">            val y = bottom - (bottom - top) * k / 4</span>
+<span class="nc" id="L319">            drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)</span>
         }
-<span class="nc" id="L319">        rows.forEachIndexed { i, r -&gt;</span>
-<span class="nc" id="L320">            val x0 = i * groupW + groupW * 0.14f</span>
-<span class="nc" id="L321">            listOf(r.realM to RealColor, r.appM to AppColor, r.modelM to ModelColor).forEachIndexed { j, (v, color) -&gt;</span>
-<span class="nc bnc" id="L322" title="All 2 branches missed.">                if (v == null) return@forEachIndexed</span>
-<span class="nc" id="L323">                val h = ((v / maxV) * (bottom - top)).toFloat()</span>
-<span class="nc" id="L324">                drawRoundRect(color, Offset(x0 + j * barW, bottom - h), Size(barW * 0.9f, h), CornerRadius(6f, 6f))</span>
-<span class="nc" id="L325">            }</span>
-<span class="nc" id="L326">            val label = measurer.measure(&quot;Muro ${i + 1}&quot;, TextStyle(fontSize = 11.sp, color = labelColor, textAlign = TextAlign.Center))</span>
-<span class="nc" id="L327">            drawText(label, topLeft = Offset(i * groupW + (groupW - label.size.width) / 2, bottom + 6.dp.toPx()))</span>
-<span class="nc" id="L328">        }</span>
-<span class="nc" id="L329">    }</span>
-<span class="nc" id="L330">}</span>
+<span class="nc" id="L321">        rows.forEachIndexed { i, r -&gt;</span>
+<span class="nc" id="L322">            val x0 = i * groupW + groupW * 0.14f</span>
+<span class="nc" id="L323">            listOf(r.realM to RealColor, r.appM to AppColor, r.modelM to ModelColor).forEachIndexed { j, (v, color) -&gt;</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                if (v == null) return@forEachIndexed</span>
+<span class="nc" id="L325">                val h = ((v / maxV) * (bottom - top)).toFloat()</span>
+<span class="nc" id="L326">                drawRoundRect(color, Offset(x0 + j * barW, bottom - h), Size(barW * 0.9f, h), CornerRadius(6f, 6f))</span>
+<span class="nc" id="L327">            }</span>
+<span class="nc" id="L328">            val label = measurer.measure(&quot;Muro ${i + 1}&quot;, TextStyle(fontSize = 11.sp, color = labelColor, textAlign = TextAlign.Center))</span>
+<span class="nc" id="L329">            drawText(label, topLeft = Offset(i * groupW + (groupW - label.size.width) / 2, bottom + 6.dp.toPx()))</span>
+<span class="nc" id="L330">        }</span>
+<span class="nc" id="L331">    }</span>
+<span class="nc" id="L332">}</span>
 
 @Composable
-<span class="nc" id="L333">private fun ComparisonTable(rows: List&lt;WallComparisonRow&gt;) {</span>
-<span class="nc" id="L334">    val header = MaterialTheme.typography.labelMedium</span>
-<span class="nc" id="L335">    Column {</span>
-<span class="nc" id="L336">        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {</span>
-<span class="nc" id="L337">            listOf(&quot;Muro&quot;, &quot;Wincha&quot;, &quot;App&quot;, &quot;Error&quot;, &quot;IA&quot;).forEach { Text(it, style = header, modifier = Modifier.weight(1f)) }</span>
-<span class="nc" id="L338">        }</span>
-<span class="nc" id="L339">        HorizontalDivider()</span>
-<span class="nc" id="L340">        rows.forEach { r -&gt;</span>
-<span class="nc" id="L341">            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {</span>
-<span class="nc" id="L342">                Text(&quot;${r.index + 1}&quot;, Modifier.weight(1f))</span>
-<span class="nc" id="L343">                Text(meters(r.realM), Modifier.weight(1f))</span>
-<span class="nc" id="L344">                Text(meters(r.appM), Modifier.weight(1f))</span>
-<span class="nc" id="L345">                Text(pct(r.appErrorPct), Modifier.weight(1f), color = errorColor(r.appErrorPct), fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L346">                Text(meters(r.modelM), Modifier.weight(1f))</span>
-<span class="nc" id="L347">            }</span>
-<span class="nc" id="L348">        }</span>
-<span class="nc" id="L349">    }</span>
-<span class="nc" id="L350">}</span>
+<span class="nc" id="L335">private fun ComparisonTable(rows: List&lt;WallComparisonRow&gt;) {</span>
+<span class="nc" id="L336">    val header = MaterialTheme.typography.labelMedium</span>
+<span class="nc" id="L337">    Column {</span>
+<span class="nc" id="L338">        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {</span>
+<span class="nc" id="L339">            listOf(&quot;Muro&quot;, &quot;Wincha&quot;, &quot;App&quot;, &quot;Error&quot;, &quot;IA&quot;).forEach { Text(it, style = header, modifier = Modifier.weight(1f)) }</span>
+<span class="nc" id="L340">        }</span>
+<span class="nc" id="L341">        HorizontalDivider()</span>
+<span class="nc" id="L342">        rows.forEach { r -&gt;</span>
+<span class="nc" id="L343">            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L344">                Text(&quot;${r.index + 1}&quot;, Modifier.weight(1f))</span>
+<span class="nc" id="L345">                Text(meters(r.realM), Modifier.weight(1f))</span>
+<span class="nc" id="L346">                Text(meters(r.appM), Modifier.weight(1f))</span>
+<span class="nc" id="L347">                Text(pct(r.appErrorPct), Modifier.weight(1f), color = errorColor(r.appErrorPct), fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L348">                Text(meters(r.modelM), Modifier.weight(1f))</span>
+<span class="nc" id="L349">            }</span>
+<span class="nc" id="L350">        }</span>
+<span class="nc" id="L351">    }</span>
+<span class="nc" id="L352">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

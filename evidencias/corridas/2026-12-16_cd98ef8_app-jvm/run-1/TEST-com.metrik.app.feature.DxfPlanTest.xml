@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.DxfPlanTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:31.851Z" hostname="XINEFDEV" time="0.019">
+  <properties/>
+  <testcase name="puntoDePartidaYSentido" classname="com.metrik.app.feature.DxfPlanTest" time="0.008"/>
+  <testcase name="errorFrenteAlPlano" classname="com.metrik.app.feature.DxfPlanTest" time="0.005"/>
+  <testcase name="distintoNumeroDeEsquinas" classname="com.metrik.app.feature.DxfPlanTest" time="0.004"/>
+  <testcase name="ancladoEnElPuntoDePartida" classname="com.metrik.app.feature.DxfPlanTest" time="0.002"/>
+  <system-out><![CDATA[[FU-132] Busca qué esquina del plano es el punto de partida y en qué sentido se caminó
+  Requisito : RF-11
+  Entrada   : Plano 10 × 5 m dibujado antihorario desde (0,0); recorrido que empieza en la esquina (10, 5) y va horario
+  Esperado  : Esquina de partida automática = 3 (índice 2), sentido invertido, error 0; elegida a mano la 1 → error > 0
+  Obtenido  : auto: inicio=2, invertido=true, errores=[0.0, 0.0, 0.0, 0.0]; a mano inicio 0: MAE=7.4535599249993
+EVIDENCIA_JSON {"id":"FU-132","nombre":"Busca qué esquina del plano es el punto de partida y en qué sentido se caminó","requisito":"RF-11","objetivo":"Verificar que, si el recorrido empezó en otra esquina o en sentido contrario al dibujo, se encuentra la esquina de partida del plano y el sentido, y también se puede elegir a mano.","precondiciones":"","entrada":"Plano 10 × 5 m dibujado antihorario desde (0,0); recorrido que empieza en la esquina (10, 5) y va horario","esperado":"Esquina de partida automática = 3 (índice 2), sentido invertido, error 0; elegida a mano la 1 → error > 0","obtenido":"auto: inicio=2, invertido=true, errores=[0.0, 0.0, 0.0, 0.0]; a mano inicio 0: MAE=7.4535599249993","estado":"APROBADO","clase":"com.metrik.app.feature.DxfPlanTest","metodo":"puntoDePartidaYSentido"}
+[FU-131] Error del recorrido frente a las medidas oficiales del plano
+  Requisito : RF-13, RF-14
+  Entrada   : Plano 10 × 5 m; recorrido 10,5 × 5 m que parte de la misma esquina
+  Esperado  : Área 52,5 vs 50 m² (5 %), perímetro 31 vs 30 m (3,33 %), errores por esquina > 0 salvo H1
+  Obtenido  : área 52.5 vs 50.0 (5.00 %), perímetro 31.0 vs 30.0 (3.33 %), errores=[0.0, 0.5096147242086366, 0.4625404811032499, 0.048075256308273744]
+EVIDENCIA_JSON {"id":"FU-131","nombre":"Error del recorrido frente a las medidas oficiales del plano","requisito":"RF-13, RF-14","objetivo":"Verificar el error de área, perímetro y de cada esquina cuando el recorrido mide distinto que el plano.","precondiciones":"","entrada":"Plano 10 × 5 m; recorrido 10,5 × 5 m que parte de la misma esquina","esperado":"Área 52,5 vs 50 m² (5 %), perímetro 31 vs 30 m (3,33 %), errores por esquina > 0 salvo H1","obtenido":"área 52.5 vs 50.0 (5.00 %), perímetro 31.0 vs 30.0 (3.33 %), errores=[0.0, 0.5096147242086366, 0.4625404811032499, 0.048075256308273744]","estado":"APROBADO","clase":"com.metrik.app.feature.DxfPlanTest","metodo":"errorFrenteAlPlano"}
+[FU-133] Plano y recorrido con distinto número de esquinas
+  Requisito : RF-13
+  Entrada   : Plano 10 × 5 m (4 esquinas); recorrido de 5 esquinas (una a mitad del muro inferior)
+  Esperado  : Sin errores por esquina; error de área 0 %; H1 en (0, 0)
+  Obtenido  : errores=[], área=0.0 %, H1=Point(x=0.0, y=0.0)
+EVIDENCIA_JSON {"id":"FU-133","nombre":"Plano y recorrido con distinto número de esquinas","requisito":"RF-13","objetivo":"Verificar que, si no coinciden las esquinas, igual se comparan área y perímetro y se dibujan anclados.","precondiciones":"","entrada":"Plano 10 × 5 m (4 esquinas); recorrido de 5 esquinas (una a mitad del muro inferior)","esperado":"Sin errores por esquina; error de área 0 %; H1 en (0, 0)","obtenido":"errores=[], área=0.0 %, H1=Point(x=0.0, y=0.0)","estado":"APROBADO","clase":"com.metrik.app.feature.DxfPlanTest","metodo":"distintoNumeroDeEsquinas"}
+[FU-130] El plano DXF queda anclado en el punto de partida del recorrido
+  Requisito : RF-11, RF-13
+  Entrada   : Plano 10 × 5 m; recorrido igual pero girado 35° y empezando en (7, -3) (coordenadas del odómetro)
+  Esperado  : H1 dibujado en (0, 0); error 0 en todos los hitos, área y perímetro; giro −35°
+  Obtenido  : H1=Point(x=0.0, y=0.0), errores=[0.0, 0.0, 8.881784197001252E-16, 0.0], giro=-35.0°
+EVIDENCIA_JSON {"id":"FU-130","nombre":"El plano DXF queda anclado en el punto de partida del recorrido","requisito":"RF-11, RF-13","objetivo":"Verificar que H1 del recorrido cae exactamente en el punto de partida del plano (ya no aparece corrido) y que el giro se calcula alrededor de ese punto.","precondiciones":"","entrada":"Plano 10 × 5 m; recorrido igual pero girado 35° y empezando en (7, -3) (coordenadas del odómetro)","esperado":"H1 dibujado en (0, 0); error 0 en todos los hitos, área y perímetro; giro −35°","obtenido":"H1=Point(x=0.0, y=0.0), errores=[0.0, 0.0, 8.881784197001252E-16, 0.0], giro=-35.0°","estado":"APROBADO","clase":"com.metrik.app.feature.DxfPlanTest","metodo":"ancladoEnElPuntoDePartida"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

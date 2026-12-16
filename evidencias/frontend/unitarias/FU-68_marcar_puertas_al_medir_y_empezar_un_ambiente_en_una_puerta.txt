@@ -1,0 +1,18 @@
+ID:                 FU-68
+Nombre:             Marcar puertas al medir y empezar un ambiente en una puerta
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.DoorsTest :: marcarPuertas
+Objetivo:           Verificar que «Puerta aquí» guarda la posición actual con su nombre, que se
+                    ofrecen las puertas ya marcadas en el proyecto y que el ambiente guarda en qué
+                    puerta empezó.
+Precondiciones:     Ninguna.
+Datos de entrada:   Pasillo guardado con la puerta «Sala»; aula 5×4 m simulada: puerta «Cocina» a
+                    los 2,5 m del primer muro; la medición empieza en la puerta «Sala»
+Resultado esperado: Puertas ofrecidas = [Sala]; puerta Cocina en ≈ (2,5; 0); capture.startDoor =
+                    Sala
+Resultado obtenido: ofrecidas=[Sala], puerta=Cocina (2.53; 0.00), empieza en=Sala
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:24:50
+Captura:            FU-68_marcar_puertas_al_medir_y_empezar_un_ambiente_en_una_puerta.png

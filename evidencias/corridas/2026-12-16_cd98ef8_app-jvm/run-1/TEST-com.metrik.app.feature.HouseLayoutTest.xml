@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.HouseLayoutTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:42.665Z" hostname="XINEFDEV" time="0.01">
+  <properties/>
+  <testcase name="posicionesIniciales" classname="com.metrik.app.feature.HouseLayoutTest" time="0.004"/>
+  <testcase name="imanSentidoContrario" classname="com.metrik.app.feature.HouseLayoutTest" time="0.002"/>
+  <testcase name="imanPegaAlMuro" classname="com.metrik.app.feature.HouseLayoutTest" time="0.003"/>
+  <testcase name="enderezar" classname="com.metrik.app.feature.HouseLayoutTest" time="0.001"/>
+  <system-out><![CDATA[[FU-88] Ambientes iniciales sin encimarse
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 4×3, pasadizo 1×4 y cocina 2×3 (cada uno con su propio origen en 0;0)
+  Esperado  : Ningún par de ambientes se toca (separados ≥ 0,5 m)
+  Obtenido  : separaciones=[1.00, 1.00] m, áreas=[12.0, 4.0, 6.0]
+EVIDENCIA_JSON {"id":"FU-88","nombre":"Ambientes iniciales sin encimarse","requisito":"RF-25 (CU-08)","objetivo":"Verificar que, al elegir los ambientes, el panel los muestra uno al lado del otro sin superponerse.","precondiciones":"","entrada":"Sala 4×3, pasadizo 1×4 y cocina 2×3 (cada uno con su propio origen en 0;0)","esperado":"Ningún par de ambientes se toca (separados ≥ 0,5 m)","obtenido":"separaciones=[1.00, 1.00] m, áreas=[12.0, 4.0, 6.0]","estado":"APROBADO","clase":"com.metrik.app.feature.HouseLayoutTest","metodo":"posicionesIniciales"}
+[FU-93] Imán con un ambiente medido en el otro sentido
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 4×3 (antihoraria); pasadizo 2×3 con los vértices en sentido horario, soltado a 0,3 m del muro derecho de la sala
+  Esperado  : Se pega al muro derecho de la sala, paralelo, a 0,15 m
+  Obtenido  : pegado=true, muro de la sala=2, borde izquierdo del pasadizo=4.150
+EVIDENCIA_JSON {"id":"FU-93","nombre":"Imán con un ambiente medido en el otro sentido","requisito":"RF-25 (CU-08)","objetivo":"Verificar que el imán pega también un ambiente recorrido en sentido contrario (horario vs. antihorario): sus muros enfrentados van en el mismo sentido. En campo el pasadizo nunca se pegaba.","precondiciones":"","entrada":"Sala 4×3 (antihoraria); pasadizo 2×3 con los vértices en sentido horario, soltado a 0,3 m del muro derecho de la sala","esperado":"Se pega al muro derecho de la sala, paralelo, a 0,15 m","obtenido":"pegado=true, muro de la sala=2, borde izquierdo del pasadizo=4.150","estado":"APROBADO","clase":"com.metrik.app.feature.HouseLayoutTest","metodo":"imanSentidoContrario"}
+[FU-87] Imán: un ambiente soltado cerca de otro se pega a su muro
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 4×3 m quieta; cocina 2×3 m soltada a 0,4 m del muro derecho de la sala, girada 8° y 0,5 m más arriba; espesor 0,15 m
+  Esperado  : Se pega al muro derecho de la sala (muro 2) con su muro izquierdo (muro 4), paralela, a 0,15 m; los puntos de la unión caen sobre ambos muros; lejos (3 m) no se pega
+  Obtenido  : muros=2↔4, ángulo entre muros=180.00°, separación=0.150 m, punto A=Point(x=4.0, y=1.75), lejos=false
+EVIDENCIA_JSON {"id":"FU-87","nombre":"Imán: un ambiente soltado cerca de otro se pega a su muro","requisito":"RF-25 (CU-08)","objetivo":"Verificar que al soltar un ambiente cerca del muro de otro (algo girado y separado) se alinea con ese muro, queda al espesor del muro y se registra la unión en el punto donde se soltó.","precondiciones":"","entrada":"Sala 4×3 m quieta; cocina 2×3 m soltada a 0,4 m del muro derecho de la sala, girada 8° y 0,5 m más arriba; espesor 0,15 m","esperado":"Se pega al muro derecho de la sala (muro 2) con su muro izquierdo (muro 4), paralela, a 0,15 m; los puntos de la unión caen sobre ambos muros; lejos (3 m) no se pega","obtenido":"muros=2↔4, ángulo entre muros=180.00°, separación=0.150 m, punto A=Point(x=4.0, y=1.75), lejos=false","estado":"APROBADO","clase":"com.metrik.app.feature.HouseLayoutTest","metodo":"imanPegaAlMuro"}
+[FU-90] Enderezar un ambiente medido en diagonal
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 4×1,8 m girada 52° y un ambiente en L girado −20°
+  Esperado  : Tras enderezar, cada muro forma 0° o 90° con los ejes (± 0,01°); el área no cambia
+  Obtenido  : desvío máx. sala=0.000°, en L=0.000°, girada a mano=22.9° → enderezada=0.000°, área sala=7.20
+EVIDENCIA_JSON {"id":"FU-90","nombre":"Enderezar un ambiente medido en diagonal","requisito":"RF-25 (CU-08)","objetivo":"Verificar que un ambiente medido en diagonal (el recorrido no empieza alineado al norte) aparece en el panel enderezado: todos sus muros horizontales o verticales, para que con giros de 90° calce con los demás.","precondiciones":"","entrada":"Sala 4×1,8 m girada 52° y un ambiente en L girado −20°","esperado":"Tras enderezar, cada muro forma 0° o 90° con los ejes (± 0,01°); el área no cambia","obtenido":"desvío máx. sala=0.000°, en L=0.000°, girada a mano=22.9° → enderezada=0.000°, área sala=7.20","estado":"APROBADO","clase":"com.metrik.app.feature.HouseLayoutTest","metodo":"enderezar"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

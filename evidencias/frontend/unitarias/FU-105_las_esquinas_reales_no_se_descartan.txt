@@ -13,5 +13,5 @@ Resultado esperado: Se conservan todas las esquinas en todas las figuras y varia
 Resultado obtenido: todas las esquinas conservadas en 18 recorridos
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:11:07
+Fecha:              2026-12-16 13:07:44
 Captura:            FU-105_las_esquinas_reales_no_se_descartan.png

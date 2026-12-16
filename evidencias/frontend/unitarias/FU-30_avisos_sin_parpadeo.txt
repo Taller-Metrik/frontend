@@ -11,5 +11,5 @@ Resultado esperado: null, null, null, null, B
 Resultado obtenido: [null, null, null, null, B]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:15:25
+Fecha:              2026-12-16 13:18:19
 Captura:            FU-30_avisos_sin_parpadeo.png

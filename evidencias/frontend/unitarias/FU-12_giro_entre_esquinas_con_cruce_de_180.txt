@@ -10,5 +10,5 @@ Resultado esperado: Giro crudo 92°, ajustado 90°
 Resultado obtenido: crudo=92.0°, ajustado=90.0°
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:12:27
+Fecha:              2026-12-16 13:10:30
 Captura:            FU-12_giro_entre_esquinas_con_cruce_de_180.png

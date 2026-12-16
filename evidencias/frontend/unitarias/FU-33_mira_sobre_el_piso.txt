@@ -12,5 +12,5 @@ Resultado esperado: Punto a 1,40 m adelante: (0; 1,40); null; null
 Resultado obtenido: punto=(0.000; 1.400), horizontal=null, lejos=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:15:45
+Fecha:              2026-12-16 13:18:42
 Captura:            FU-33_mira_sobre_el_piso.png

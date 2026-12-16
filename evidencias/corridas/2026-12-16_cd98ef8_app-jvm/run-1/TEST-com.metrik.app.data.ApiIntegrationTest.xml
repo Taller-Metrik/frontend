@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.data.ApiIntegrationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:30.977Z" hostname="XINEFDEV" time="0.387">
+  <properties/>
+  <testcase name="cercoPerimetrico" classname="com.metrik.app.data.ApiIntegrationTest" time="0.033"/>
+  <testcase name="planoVivienda" classname="com.metrik.app.data.ApiIntegrationTest" time="0.041"/>
+  <testcase name="dxfYMl" classname="com.metrik.app.data.ApiIntegrationTest" time="0.051"/>
+  <testcase name="descargaPlanoImportado" classname="com.metrik.app.data.ApiIntegrationTest" time="0.027"/>
+  <testcase name="unionPorPuerta" classname="com.metrik.app.data.ApiIntegrationTest" time="0.014"/>
+  <testcase name="proyectos" classname="com.metrik.app.data.ApiIntegrationTest" time="0.029"/>
+  <testcase name="dxfPorEtapa" classname="com.metrik.app.data.ApiIntegrationTest" time="0.029"/>
+  <testcase name="sincronizarRecorrido" classname="com.metrik.app.data.ApiIntegrationTest" time="0.042"/>
+  <testcase name="enviarWincha" classname="com.metrik.app.data.ApiIntegrationTest" time="0.024"/>
+  <testcase name="descargaDetalleDeMedicion" classname="com.metrik.app.data.ApiIntegrationTest" time="0.017"/>
+  <testcase name="informeTecnicoPdf" classname="com.metrik.app.data.ApiIntegrationTest" time="0.013"/>
+  <testcase name="erroresLegibles" classname="com.metrik.app.data.ApiIntegrationTest" time="0.03"/>
+  <testcase name="loginGuardaTokenYLoUsa" classname="com.metrik.app.data.ApiIntegrationTest" time="0.014"/>
+  <testcase name="cambioDeUrl" classname="com.metrik.app.data.ApiIntegrationTest" time="0.02"/>
+  <system-out><![CDATA[[FI-12] Metrado del cerco perimétrico por la API
+  Requisito : RF-27 (CU-09)
+  Entrada   : POST /surveys/55/fence con cerco de alambre y un portón; respuesta simulada con una partida y presupuesto
+  Esperado  : JSON con kind, gates[side, width_m] y prices; respuesta con U95, partida y total deserializados
+  Obtenido  : POST /api/v1/surveys/55/fence {"kind":"wire","gates":[{"side":0,"width_m":4.0}],"post_spacing_m":3.0,"strands":4,"wall_height_m":2.4,"column_spacing_m":3.0,"prices":{"posts_total":25.0},"overhead_pct":10.0,"profit_pct":5.0,"purchase_basis":"auto"} → U95=9.6, total=3799.6
+EVIDENCIA_JSON {"id":"FI-12","nombre":"Metrado del cerco perimétrico por la API","requisito":"RF-27 (CU-09)","objetivo":"","precondiciones":"","entrada":"POST /surveys/55/fence con cerco de alambre y un portón; respuesta simulada con una partida y presupuesto","esperado":"JSON con kind, gates[side, width_m] y prices; respuesta con U95, partida y total deserializados","obtenido":"POST /api/v1/surveys/55/fence {\"kind\":\"wire\",\"gates\":[{\"side\":0,\"width_m\":4.0}],\"post_spacing_m\":3.0,\"strands\":4,\"wall_height_m\":2.4,\"column_spacing_m\":3.0,\"prices\":{\"posts_total\":25.0},\"overhead_pct\":10.0,\"profit_pct\":5.0,\"purchase_basis\":\"auto\"} → U95=9.6, total=3799.6","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"cercoPerimetrico"}
+[FI-13] Plano de vivienda por la API
+  Requisito : RF-25 (CU-08)
+  Entrada   : POST /projects/7/floor-plan con 2 ambientes y una unión; respuesta simulada
+  Esperado  : JSON con rooms, joins[a_survey, a_wall, b_survey, b_wall, thickness_m]; respuesta con vértices, área total y advertencia
+  Obtenido  : POST /api/v1/projects/7/floor-plan {"rooms":[41,42],"joins":[{"a_survey":41,"a_wall":1,"b_survey":42,"b_wall":3,"thickness_m":0.15}],"scale_denominator":100} → ambientes=1, advertencias=[El ambiente «Cocina» está sin unir: no se incluye en la planta.]
+EVIDENCIA_JSON {"id":"FI-13","nombre":"Plano de vivienda por la API","requisito":"RF-25 (CU-08)","objetivo":"Verificar el JSON del plano de vivienda y la lectura de los ambientes ubicados y las advertencias.","precondiciones":"","entrada":"POST /projects/7/floor-plan con 2 ambientes y una unión; respuesta simulada","esperado":"JSON con rooms, joins[a_survey, a_wall, b_survey, b_wall, thickness_m]; respuesta con vértices, área total y advertencia","obtenido":"POST /api/v1/projects/7/floor-plan {\"rooms\":[41,42],\"joins\":[{\"a_survey\":41,\"a_wall\":1,\"b_survey\":42,\"b_wall\":3,\"thickness_m\":0.15}],\"scale_denominator\":100} → ambientes=1, advertencias=[El ambiente «Cocina» está sin unir: no se incluye en la planta.]","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"planoVivienda"}
+[FI-05] Descarga del DXF y análisis ML
+  Requisito : RF-12, RF-15
+  Entrada   : GET /surveys/55/export/dxf?scale=100 y GET /surveys/55/ml simulados
+  Esperado  : Bytes del DXF recibidos completos; probabilidad y muros corregidos deserializados
+  Obtenido  : /api/v1/surveys/55/export/dxf?scale=100 → 34 bytes; P=0.93, muro 1 4.94→5.0
+EVIDENCIA_JSON {"id":"FI-05","nombre":"Descarga del DXF y análisis ML","requisito":"RF-12, RF-15","objetivo":"","precondiciones":"","entrada":"GET /surveys/55/export/dxf?scale=100 y GET /surveys/55/ml simulados","esperado":"Bytes del DXF recibidos completos; probabilidad y muros corregidos deserializados","obtenido":"/api/v1/surveys/55/export/dxf?scale=100 → 34 bytes; P=0.93, muro 1 4.94→5.0","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"dxfYMl"}
+[FI-15] Abrir un plano importado del servidor
+  Requisito : RF-11 (CU-05), RF-17
+  Entrada   : GET /surveys/21 con mode = imported
+  Esperado  : La copia local tiene modo imported y sus 4 vértices
+  Obtenido  : modo=imported, vértices=4
+EVIDENCIA_JSON {"id":"FI-15","nombre":"Abrir un plano importado del servidor","requisito":"RF-11 (CU-05), RF-17","objetivo":"Verificar que un recorrido «imported» del servidor se guarda en el celular como plano importado, no como interior.","precondiciones":"","entrada":"GET /surveys/21 con mode = imported","esperado":"La copia local tiene modo imported y sus 4 vértices","obtenido":"modo=imported, vértices=4","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"descargaPlanoImportado"}
+[FI-14] Unión por puerta en el JSON del plano de vivienda
+  Requisito : RF-25 (CU-08)
+  Entrada   : Unión Pasillo (41) ↔ Sala (42) con puertas (2; 1,2) y (2; 0)
+  Esperado  : JSON con a_point [2.0,1.2] y b_point [2.0,0.0], sin a_wall ni b_wall
+  Obtenido  : {"rooms":[41,42],"joins":[{"a_survey":41,"b_survey":42,"thickness_m":0.15,"a_point":[2.0,1.2],"b_point":[2.0,0.0]}],"scale_denominator":100}
+EVIDENCIA_JSON {"id":"FI-14","nombre":"Unión por puerta en el JSON del plano de vivienda","requisito":"RF-25 (CU-08)","objetivo":"Verificar que una unión por puerta envía a_point y b_point y no envía los números de muro.","precondiciones":"","entrada":"Unión Pasillo (41) ↔ Sala (42) con puertas (2; 1,2) y (2; 0)","esperado":"JSON con a_point [2.0,1.2] y b_point [2.0,0.0], sin a_wall ni b_wall","obtenido":"{\"rooms\":[41,42],\"joins\":[{\"a_survey\":41,\"b_survey\":42,\"thickness_m\":0.15,\"a_point\":[2.0,1.2],\"b_point\":[2.0,0.0]}],\"scale_denominator\":100}","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"unionPorPuerta"}
+[FI-03] Crear y listar proyectos
+  Requisito : RF-16
+  Entrada   : POST /projects (descripción en blanco) y GET /projects simulados
+  Esperado  : JSON {"name":"Pabellón A"} (nombre recortado, descripción vacía omitida) y lista deserializada
+  Obtenido  : body={"name":"Pabellón A"}, creado=#7, lista=[Pabellón A]
+EVIDENCIA_JSON {"id":"FI-03","nombre":"Crear y listar proyectos","requisito":"RF-16","objetivo":"","precondiciones":"","entrada":"POST /projects (descripción en blanco) y GET /projects simulados","esperado":"JSON {\"name\":\"Pabellón A\"} (nombre recortado, descripción vacía omitida) y lista deserializada","obtenido":"body={\"name\":\"Pabellón A\"}, creado=#7, lista=[Pabellón A]","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"proyectos"}
+[FI-16] Descarga del DXF crudo y comparativo
+  Requisito : RF-12, OE3
+  Entrada   : GET /surveys/55/export/dxf?scale=50&etapa=crudo y ...&etapa=comparar simulados
+  Esperado  : La consulta lleva la etapa en el formato del servidor y los bytes llegan completos
+  Obtenido  : consultas: scale=50&etapa=crudo | scale=50&etapa=comparar; bytes=36, 36
+EVIDENCIA_JSON {"id":"FI-16","nombre":"Descarga del DXF crudo y comparativo","requisito":"RF-12, OE3","objetivo":"","precondiciones":"","entrada":"GET /surveys/55/export/dxf?scale=50&etapa=crudo y ...&etapa=comparar simulados","esperado":"La consulta lleva la etapa en el formato del servidor y los bytes llegan completos","obtenido":"consultas: scale=50&etapa=crudo | scale=50&etapa=comparar; bytes=36, 36","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"dxfPorEtapa"}
+[FI-04] Sincronizar recorrido medido sin conexión
+  Requisito : RF-17
+  Entrada   : Recorrido local (3 puntos, ARCore 20 s) y respuesta 201 con id 55
+  Esperado  : POST con points/capture, remoteId=55 y 0 pendientes en la BD local
+  Obtenido  : POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, body con points y capture=true
+EVIDENCIA_JSON {"id":"FI-04","nombre":"Sincronizar recorrido medido sin conexión","requisito":"RF-17","objetivo":"Verificar que el recorrido guardado localmente se envía con su trazo y metadatos de captura, y se marca sincronizado.","precondiciones":"","entrada":"Recorrido local (3 puntos, ARCore 20 s) y respuesta 201 con id 55","esperado":"POST con points/capture, remoteId=55 y 0 pendientes en la BD local","obtenido":"POST /api/v1/projects/3/surveys, remoteId=55, pendientes=0, body con points y capture=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"sincronizarRecorrido"}
+[FI-06] Enviar lecturas de wincha
+  Requisito : RF-13, RF-14
+  Entrada   : Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20
+  Esperado  : PUT con muros ordenados por índice; reporte deserializado
+  Obtenido  : body={"walls":[{"wall_index":0,"readings_m":[5.0,5.002]},{"wall_index":1,"readings_m":[4.0,4.001]}],"real_area_m2":20.0} → MAE=0.02, cumple=true
+EVIDENCIA_JSON {"id":"FI-06","nombre":"Enviar lecturas de wincha","requisito":"RF-13, RF-14","objetivo":"","precondiciones":"","entrada":"Muros {1:[4.0,4.001], 0:[5.0,5.002]} y área real 20","esperado":"PUT con muros ordenados por índice; reporte deserializado","obtenido":"body={\"walls\":[{\"wall_index\":0,\"readings_m\":[5.0,5.002]},{\"wall_index\":1,\"readings_m\":[4.0,4.001]}],\"real_area_m2\":20.0} → MAE=0.02, cumple=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"enviarWincha"}
+[FI-10] Abrir una medición del servidor con sus vértices
+  Requisito : RF-17
+  Entrada   : GET /surveys/18 con 5 vértices; copia local previa sin vértices
+  Esperado  : La copia local queda con 5 vértices y el mismo id local
+  Obtenido  : petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1
+EVIDENCIA_JSON {"id":"FI-10","nombre":"Abrir una medición del servidor con sus vértices","requisito":"RF-17","objetivo":"Verificar que al abrir una medición guardada en el servidor se descarga el detalle completo (la lista es un resumen sin vértices) y que una copia vacía se repara.","precondiciones":"","entrada":"GET /surveys/18 con 5 vértices; copia local previa sin vértices","esperado":"La copia local queda con 5 vértices y el mismo id local","obtenido":"petición=GET /api/v1/surveys/18, id local=1 (antes 1), vértices=5, área=23.1","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"descargaDetalleDeMedicion"}
+[FI-11] Descarga del informe técnico en PDF
+  Requisito : RF-28 (CU-10)
+  Entrada   : GET /surveys/55/report.pdf simulado
+  Esperado  : Ruta /api/v1/surveys/55/report.pdf y bytes del PDF recibidos completos
+  Obtenido  : /api/v1/surveys/55/report.pdf → 24 bytes
+EVIDENCIA_JSON {"id":"FI-11","nombre":"Descarga del informe técnico en PDF","requisito":"RF-28 (CU-10)","objetivo":"","precondiciones":"","entrada":"GET /surveys/55/report.pdf simulado","esperado":"Ruta /api/v1/surveys/55/report.pdf y bytes del PDF recibidos completos","obtenido":"/api/v1/surveys/55/report.pdf → 24 bytes","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"informeTecnicoPdf"}
+[FI-02] Mensaje de error del backend
+  Requisito : RF-16
+  Entrada   : 401 con detail 'Correo o contraseña incorrectos' y 422 con lista de errores
+  Esperado  : Mensajes legibles
+  Obtenido  : 401 → 'Correo o contraseña incorrectos' | 422 → 'El modo interior requiere el trazo'
+EVIDENCIA_JSON {"id":"FI-02","nombre":"Mensaje de error del backend","requisito":"RF-16","objetivo":"Verificar que los errores HTTP de FastAPI se muestran en español al usuario.","precondiciones":"","entrada":"401 con detail 'Correo o contraseña incorrectos' y 422 con lista de errores","esperado":"Mensajes legibles","obtenido":"401 → 'Correo o contraseña incorrectos' | 422 → 'El modo interior requiere el trazo'","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"erroresLegibles"}
+[FI-01] Login: formulario, token guardado y cabecera Authorization
+  Requisito : RF-16
+  Entrada   : Respuestas simuladas de /auth/login y /auth/me
+  Esperado  : Body username=ana%40metrik.pe…, token guardado, /me con 'Bearer tok123'
+  Obtenido  : login=POST /api/v1/auth/login body='username=ana%40metrik.pe&password=clave-segura-123', /me Authorization='Bearer tok123', usuario='Ana'
+EVIDENCIA_JSON {"id":"FI-01","nombre":"Login: formulario, token guardado y cabecera Authorization","requisito":"RF-16","objetivo":"Verificar que el login envía form-urlencoded, guarda el token y lo usa en la siguiente petición.","precondiciones":"","entrada":"Respuestas simuladas de /auth/login y /auth/me","esperado":"Body username=ana%40metrik.pe…, token guardado, /me con 'Bearer tok123'","obtenido":"login=POST /api/v1/auth/login body='username=ana%40metrik.pe&password=clave-segura-123', /me Authorization='Bearer tok123', usuario='Ana'","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"loginGuardaTokenYLoUsa"}
+[FI-07] Cambio de URL del servidor en caliente
+  Requisito : RNF-09
+  Entrada   : Dos servidores simulados; cambiar la URL entre llamadas
+  Esperado  : Cada llamada llega al servidor configurado en ese momento
+  Obtenido  : servidor 1: 1 petición(es), servidor 2: 1 petición(es)
+EVIDENCIA_JSON {"id":"FI-07","nombre":"Cambio de URL del servidor en caliente","requisito":"RNF-09","objetivo":"Verificar que al cambiar la URL en Ajustes las siguientes llamadas van al nuevo servidor sin reiniciar.","precondiciones":"","entrada":"Dos servidores simulados; cambiar la URL entre llamadas","esperado":"Cada llamada llega al servidor configurado en ese momento","obtenido":"servidor 1: 1 petición(es), servidor 2: 1 petición(es)","estado":"APROBADO","clase":"com.metrik.app.data.ApiIntegrationTest","metodo":"cambioDeUrl"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

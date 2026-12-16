@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.feature.HouseViewModelTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:50:42.679Z" hostname="XINEFDEV" time="0.063">
+  <properties/>
+  <testcase name="plantaComoElPanel" classname="com.metrik.app.feature.HouseViewModelTest" time="0.014"/>
+  <testcase name="panelInteractivo" classname="com.metrik.app.feature.HouseViewModelTest" time="0.012"/>
+  <testcase name="unirAmbientes" classname="com.metrik.app.feature.HouseViewModelTest" time="0.01"/>
+  <testcase name="contornoDeLaCasa" classname="com.metrik.app.feature.HouseViewModelTest" time="0.005"/>
+  <testcase name="separarBorraUnion" classname="com.metrik.app.feature.HouseViewModelTest" time="0.006"/>
+  <testcase name="datosInvalidos" classname="com.metrik.app.feature.HouseViewModelTest" time="0.006"/>
+  <testcase name="descargarDxf" classname="com.metrik.app.feature.HouseViewModelTest" time="0.009"/>
+  <system-out><![CDATA[[FU-92] La planta armada se ve como el panel
+  Requisito : RF-25 (CU-08)
+  Entrada   : Ambiente base girado 90° en el panel; el servidor devuelve su triángulo sin girar
+  Esperado  : El triángulo mostrado coincide con el del panel (mismos vértices ± 1 mm)
+  Obtenido  : mostrado=[[3.5, -0.5], [3.5, 3.5], [0.5000000000000002, 3.5]], esperado=[Point(x=3.5, y=-0.5), Point(x=3.5, y=3.5), Point(x=0.5000000000000002, y=3.5)]
+EVIDENCIA_JSON {"id":"FU-92","nombre":"La planta armada se ve como el panel","requisito":"RF-25 (CU-08)","objetivo":"Verificar que la planta que devuelve el servidor (en la orientación original de la medición) se muestra girada y ubicada como el ambiente base en el panel (enderezado), no en diagonal.","precondiciones":"","entrada":"Ambiente base girado 90° en el panel; el servidor devuelve su triángulo sin girar","esperado":"El triángulo mostrado coincide con el del panel (mismos vértices ± 1 mm)","obtenido":"mostrado=[[3.5, -0.5], [3.5, 3.5], [0.5000000000000002, 3.5]], esperado=[Point(x=3.5, y=-0.5), Point(x=3.5, y=3.5), Point(x=0.5000000000000002, y=3.5)]","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"plantaComoElPanel"}
+[FU-89] Panel interactivo: arrastrar la cocina junto a la sala y armar la planta
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 4×3 y Cocina 3×3 elegidas; la cocina se arrastra hasta 0,3 m del muro derecho de la sala y se suelta
+  Esperado  : 2 posiciones iniciales; 1 unión Sala↔Cocina con puntos en ambos muros; petición sin números de muro (los decide el punto) y con a_point/b_point
+  Obtenido  : posiciones=2, uniones=[Sala↔Cocina], mensaje=«Cocina» unido a «Sala», petición=FloorJoinDto(aSurvey=41, aWall=null, bSurvey=100, bWall=null, thicknessM=0.15, aPoint=[4.0, 1.6], bPoint=[0.0, 1.4000000000000001])
+EVIDENCIA_JSON {"id":"FU-89","nombre":"Panel interactivo: arrastrar la cocina junto a la sala y armar la planta","requisito":"RF-25 (CU-08)","objetivo":"Verificar que al elegir ambientes aparecen separados en el panel, que al arrastrar uno y soltarlo junto a otro se pega con imán y queda la unión, y que la planta se pide al servidor con los puntos de esa unión.","precondiciones":"","entrada":"Sala 4×3 y Cocina 3×3 elegidas; la cocina se arrastra hasta 0,3 m del muro derecho de la sala y se suelta","esperado":"2 posiciones iniciales; 1 unión Sala↔Cocina con puntos en ambos muros; petición sin números de muro (los decide el punto) y con a_point/b_point","obtenido":"posiciones=2, uniones=[Sala↔Cocina], mensaje=«Cocina» unido a «Sala», petición=FloorJoinDto(aSurvey=41, aWall=null, bSurvey=100, bWall=null, thicknessM=0.15, aPoint=[4.0, 1.6], bPoint=[0.0, 1.4000000000000001])","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"panelInteractivo"}
+[FU-62] Unir ambientes del proyecto desde la app
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala (sincronizada, id 41), Cocina (solo en el celular) y un terreno GPS; unión Sala muro 2 ↔ Cocina muro 4, espesor '0,15'
+  Esperado  : Lista con 2 ambientes; petición rooms=[41, 100], join (41, 1, 100, 3, 0.15); planta y advertencia mostradas
+  Obtenido  : listados=[Sala, Cocina], body=FloorPlanInDto(rooms=[41, 100], joins=[FloorJoinDto(aSurvey=41, aWall=1, bSurvey=100, bWall=3, thicknessM=0.15, aPoint=null, bPoint=null)], scaleDenominator=100), advertencias=[Muros unidos de largo distinto], error=null
+EVIDENCIA_JSON {"id":"FU-62","nombre":"Unir ambientes del proyecto desde la app","requisito":"RF-25 (CU-08)","objetivo":"Verificar que la pantalla lista solo los ambientes interiores, sincroniza los que faltan y envía los ids remotos con las uniones; luego muestra la planta.","precondiciones":"","entrada":"Sala (sincronizada, id 41), Cocina (solo en el celular) y un terreno GPS; unión Sala muro 2 ↔ Cocina muro 4, espesor '0,15'","esperado":"Lista con 2 ambientes; petición rooms=[41, 100], join (41, 1, 100, 3, 0.15); planta y advertencia mostradas","obtenido":"listados=[Sala, Cocina], body=FloorPlanInDto(rooms=[41, 100], joins=[FloorJoinDto(aSurvey=41, aWall=1, bSurvey=100, bWall=3, thicknessM=0.15, aPoint=null, bPoint=null)], scaleDenominator=100), advertencias=[Muros unidos de largo distinto], error=null","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"unirAmbientes"}
+[FU-80] Contorno de la casa comparado con la suma de los ambientes
+  Requisito : RF-25 (CU-08)
+  Entrada   : Sala 12 m² y Cocina 9 m² (interiores) y «Contorno de la casa» 24 m², perímetro 20 m; un terreno GPS
+  Esperado  : Ambientes = Sala y Cocina; contorno elegido solo; suma 21 m², diferencia 3 m² (12,5 %); al elegir solo la Sala, la suma es 12 m²
+  Obtenido  : ambientes=[Sala, Cocina], contorno=Contorno de la casa, suma=21.0, diferencia=3.0 (12.5 %), solo sala=12.0
+EVIDENCIA_JSON {"id":"FU-80","nombre":"Contorno de la casa comparado con la suma de los ambientes","requisito":"RF-25 (CU-08)","objetivo":"Verificar que el contorno de la vivienda (medido caminando su borde) se reconoce por su nombre, no se ofrece como ambiente para unir y se compara su área y perímetro con la suma de los ambientes.","precondiciones":"","entrada":"Sala 12 m² y Cocina 9 m² (interiores) y «Contorno de la casa» 24 m², perímetro 20 m; un terreno GPS","esperado":"Ambientes = Sala y Cocina; contorno elegido solo; suma 21 m², diferencia 3 m² (12,5 %); al elegir solo la Sala, la suma es 12 m²","obtenido":"ambientes=[Sala, Cocina], contorno=Contorno de la casa, suma=21.0, diferencia=3.0 (12.5 %), solo sala=12.0","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"contornoDeLaCasa"}
+[FU-91] Al separar dos ambientes se borra su unión
+  Requisito : RF-25 (CU-08)
+  Entrada   : Cocina pegada a la sala con imán; luego la cocina se arrastra 3 m hacia abajo y se suelta lejos
+  Esperado  : 1 unión tras pegarla; 0 uniones tras separarla, con un aviso
+  Obtenido  : uniones al pegar=1, al separar=0, aviso=Se quitó la unión «Sala» ↔ «Cocina» porque ya no se tocan
+EVIDENCIA_JSON {"id":"FU-91","nombre":"Al separar dos ambientes se borra su unión","requisito":"RF-25 (CU-08)","objetivo":"Verificar que, si un ambiente pegado se arrastra lejos (o se gira) y ya no toca al otro, su unión se borra sola: la planta no se arma con uniones viejas (en campo la cocina aparecía pegada a la sala).","precondiciones":"","entrada":"Cocina pegada a la sala con imán; luego la cocina se arrastra 3 m hacia abajo y se suelta lejos","esperado":"1 unión tras pegarla; 0 uniones tras separarla, con un aviso","obtenido":"uniones al pegar=1, al separar=0, aviso=Se quitó la unión «Sala» ↔ «Cocina» porque ya no se tocan","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"separarBorraUnion"}
+[FU-63] Datos inválidos del plano de vivienda
+  Requisito : RF-25 / EX-08
+  Entrada   : Sin ambientes; luego espesor 'x'; luego se quita la Cocina (que estaba unida)
+  Esperado  : Dos mensajes de error y 0 peticiones; la unión con la Cocina se borra; la planta se borra al quitar un ambiente
+  Obtenido  : errores=(Elige los ambientes de la vivienda, El espesor de la unión 1 debe ser un número, uniones borradas), sin peticiones=true, planta tras quitar=null
+EVIDENCIA_JSON {"id":"FU-63","nombre":"Datos inválidos del plano de vivienda","requisito":"RF-25 / EX-08","objetivo":"Verificar que la pantalla no llama al servidor sin ambientes o con un espesor inválido, que quitar un ambiente borra sus uniones y que cambiar la selección borra la planta anterior.","precondiciones":"","entrada":"Sin ambientes; luego espesor 'x'; luego se quita la Cocina (que estaba unida)","esperado":"Dos mensajes de error y 0 peticiones; la unión con la Cocina se borra; la planta se borra al quitar un ambiente","obtenido":"errores=(Elige los ambientes de la vivienda, El espesor de la unión 1 debe ser un número, uniones borradas), sin peticiones=true, planta tras quitar=null","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"datosInvalidos"}
+[FU-64] Descargar el DXF de la vivienda
+  Requisito : RF-26 (CU-08)
+  Entrada   : Sala y Cocina unidas; botón «Descargar DXF»
+  Esperado  : Una petición DXF al proyecto 7 y archivo metrik_vivienda_7.dxf guardado
+  Obtenido  : peticiones DXF=1, archivo=metrik_vivienda_7.dxf, mensaje=DXF guardado en Descargas/MetriK/metrik_vivienda_7.dxf
+EVIDENCIA_JSON {"id":"FU-64","nombre":"Descargar el DXF de la vivienda","requisito":"RF-26 (CU-08)","objetivo":"Verificar que el DXF se pide con los mismos ambientes y uniones y se guarda en Descargas.","precondiciones":"","entrada":"Sala y Cocina unidas; botón «Descargar DXF»","esperado":"Una petición DXF al proyecto 7 y archivo metrik_vivienda_7.dxf guardado","obtenido":"peticiones DXF=1, archivo=metrik_vivienda_7.dxf, mensaje=DXF guardado en Descargas/MetriK/metrik_vivienda_7.dxf","estado":"APROBADO","clase":"com.metrik.app.feature.HouseViewModelTest","metodo":"descargarDxf"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -11,5 +11,5 @@ Resultado esperado: ≈111 195 m; CEP 2 m sin calibrar; CEP 12 m pide calibrar
 Resultado obtenido: haversine=111194.9 m; CEP=2.00 calibrar=false; CEP=12.00 calibrar=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:13:32
+Fecha:              2026-12-16 13:15:27
 Captura:            FU-14_gps_haversine_proyeccion_y_margen_de_error.png

@@ -10,13 +10,20 @@ import androidx.lifecycle.viewModelScope
 import com.metrik.app.core.geometry.Geometry
 import com.metrik.app.core.geometry.PolygonAnalysis
 import com.metrik.app.core.geometry.Scale
+import com.metrik.app.data.remote.ImportedPlanDto
 import com.metrik.app.data.remote.MlAnalysisDto
 import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.DxfComparisonStore
+import com.metrik.app.data.repository.DxfStage
+import com.metrik.app.data.repository.InMemoryDxfComparisonStore
 import com.metrik.app.data.repository.PlanRepository
+import com.metrik.app.data.repository.SavedDxfComparison
 import com.metrik.app.data.repository.SurveyRepository
 import com.metrik.app.domain.LocalSurvey
 import com.metrik.app.domain.SurveyMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -25,120 +32,326 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.Normalizer
 
-<span class="fc" id="L28">data class PlanUiState(</span>
-<span class="pc" id="L29">    val survey: LocalSurvey? = null,</span>
-<span class="fc" id="L30">    val analysis: PolygonAnalysis? = null,</span>
-<span class="fc" id="L31">    val scale: Int = 50,</span>
-<span class="pc" id="L32">    val busy: Boolean = false,</span>
-<span class="pc" id="L33">    val ml: MlAnalysisDto? = null,</span>
-<span class="pc" id="L34">    val pointA: Int = 0,</span>
-<span class="pc" id="L35">    val pointB: Int = 2,</span>
-<span class="pc" id="L36">    val message: String? = null,</span>
-<span class="pc" id="L37">    val error: String? = null,</span>
-<span class="fc" id="L38">)</span>
+<span class="fc" id="L35">data class PlanUiState(</span>
+<span class="fc" id="L36">    val survey: LocalSurvey? = null,</span>
+<span class="fc" id="L37">    val analysis: PolygonAnalysis? = null,</span>
+<span class="fc" id="L38">    val scale: Int = 50,</span>
+<span class="fc" id="L39">    val busy: Boolean = false,</span>
+<span class="pc" id="L40">    val ml: MlAnalysisDto? = null,</span>
+<span class="fc" id="L41">    val pointA: Int = 0,</span>
+<span class="fc" id="L42">    val pointB: Int = 2,</span>
+<span class="fc" id="L43">    val message: String? = null,</span>
+<span class="fc" id="L44">    val error: String? = null,</span>
+<span class="fc" id="L45">    val dxf: DxfUiState = DxfUiState(),</span>
+<span class="fc" id="L46">)</span>
+
+/**
+ * Plano oficial DXF importado y su comparación con el recorrido.
+ * [saved]: la comparación actual ya está guardada en el celular (o no hay nada que guardar).
+ */
+<span class="fc" id="L52">data class DxfUiState(</span>
+<span class="fc" id="L53">    val fileName: String? = null,</span>
+<span class="fc" id="L54">    val plan: ImportedPlanDto? = null,</span>
+<span class="pc" id="L55">    val units: String? = null,</span>
+<span class="fc" id="L56">    val manualStart: Int? = null,</span>
+<span class="fc" id="L57">    val reversed: Boolean = false,</span>
+<span class="fc" id="L58">    val importing: Boolean = false,</span>
+<span class="fc" id="L59">    val error: String? = null,</span>
+<span class="fc" id="L60">    val saved: Boolean = true,</span>
+    /** Hay bytes del archivo en memoria: se puede volver a leer con otra unidad. */
+<span class="pc" id="L62">    val canChangeUnits: Boolean = false,</span>
+<span class="fc" id="L63">) {</span>
+    /** Si se sale ahora se pierde algo: una importación en curso o una comparación sin guardar. */
+<span class="fc bfc" id="L65" title="All 6 branches covered.">    val hasUnsavedWork: Boolean get() = importing || (plan != null &amp;&amp; !saved)</span>
+}
 
 /** Plano a escala, exportación DXF y análisis ML de un recorrido guardado (RF-04, RF-07, RF-10, RF-12, RF-15). */
-<span class="fc" id="L41">class PlanViewModel(</span>
-<span class="fc" id="L42">    private val localId: Long,</span>
-<span class="fc" id="L43">    private val surveys: SurveyRepository,</span>
-<span class="fc" id="L44">    private val plans: PlanRepository,</span>
-<span class="fc" id="L45">    private val saveFile: suspend (fileName: String, bytes: ByteArray) -&gt; String,</span>
-) : ViewModel() {
-<span class="fc" id="L47">    private val _state = MutableStateFlow(PlanUiState())</span>
-<span class="fc" id="L48">    val state: StateFlow&lt;PlanUiState&gt; = _state</span>
+<span class="fc" id="L69">class PlanViewModel(</span>
+<span class="fc" id="L70">    private val localId: Long,</span>
+<span class="fc" id="L71">    private val surveys: SurveyRepository,</span>
+<span class="fc" id="L72">    private val plans: PlanRepository,</span>
+<span class="fc" id="L73">    private val dxfStore: DxfComparisonStore = InMemoryDxfComparisonStore(),</span>
+<span class="fc" id="L74">    private val saveFile: suspend (fileName: String, bytes: ByteArray) -&gt; String,</span>
+<span class="fc" id="L75">) : ViewModel() {</span>
+<span class="fc" id="L76">    private val _state = MutableStateFlow(PlanUiState())</span>
+<span class="fc" id="L77">    val state: StateFlow&lt;PlanUiState&gt; = _state</span>
 
-<span class="fc" id="L50">    init { load() }</span>
+<span class="fc" id="L79">    init { load(); restoreDxf() }</span>
 
-<span class="fc" id="L52">    fun load() = viewModelScope.launch {</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        var s = surveys.getLocal(localId) ?: run { _state.update { it.copy(error = &quot;Recorrido no encontrado&quot;) }; return@launch }</span>
+    /** Archivo DXF elegido (en memoria, para volver a leerlo con otra unidad) y la importación en curso. */
+    private var dxfFile: Pair&lt;String, ByteArray&gt;? = null
+    private var importJob: Job? = null
+
+<span class="fc" id="L85">    fun load() = viewModelScope.launch {</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        var s = surveys.getLocal(localId) ?: run { _state.update { it.copy(error = &quot;Recorrido no encontrado&quot;) }; return@launch }</span>
         // Copias antiguas guardadas sin vértices: se reparan descargando el detalle del servidor.
-<span class="fc" id="L55">        val rid = s.remoteId</span>
-<span class="pc bpc" id="L56" title="3 of 4 branches missed.">        if (s.vertices.size &lt; 3 &amp;&amp; rid != null) {</span>
-<span class="nc" id="L57">            runCatching { surveys.downloadRemote(s.projectId, rid, s.id) }</span>
-<span class="nc bnc" id="L58" title="All 4 branches missed.">                .onSuccess { s = surveys.getLocal(localId) ?: s }</span>
-<span class="nc bnc" id="L59" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = &quot;Este plano no tiene vértices y no se pudo descargar: ${t.userMessage()}&quot;) } }</span>
+<span class="fc" id="L88">        val rid = s.remoteId</span>
+<span class="pc bpc" id="L89" title="3 of 4 branches missed.">        if (s.vertices.size &lt; 3 &amp;&amp; rid != null) {</span>
+<span class="nc" id="L90">            runCatching { surveys.downloadRemote(s.projectId, rid, s.id) }</span>
+<span class="nc bnc" id="L91" title="All 4 branches missed.">                .onSuccess { s = surveys.getLocal(localId) ?: s }</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(error = &quot;Este plano no tiene vértices y no se pudo descargar: ${t.userMessage()}&quot;) } }</span>
         }
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        val a = runCatching { Geometry.analyze(s.vertices) }.getOrNull()</span>
-<span class="pc bpc" id="L62" title="2 of 4 branches missed.">        _state.update { it.copy(survey = s, analysis = a, scale = s.scaleDenominator, pointB = minOf(2, (a?.vertices?.size ?: 1) - 1)) }</span>
-<span class="fc" id="L63">    }</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        val a = runCatching { Geometry.analyze(s.vertices) }.getOrNull()</span>
+<span class="pc bpc" id="L95" title="2 of 4 branches missed.">        _state.update { it.copy(survey = s, analysis = a, scale = s.scaleDenominator, pointB = minOf(2, (a?.vertices?.size ?: 1) - 1)) }</span>
+<span class="fc" id="L96">    }</span>
 
-<span class="fc" id="L65">    fun setScale(d: Int) = _state.update { it.copy(scale = Scale.validate(d)) }</span>
+<span class="fc" id="L98">    fun setScale(d: Int) = _state.update { it.copy(scale = Scale.validate(d)) }</span>
 
-<span class="nc" id="L67">    fun setPoints(a: Int, b: Int) = _state.update { it.copy(pointA = a, pointB = b) }</span>
+<span class="nc" id="L100">    fun setPoints(a: Int, b: Int) = _state.update { it.copy(pointA = a, pointB = b) }</span>
+
+    /** Esquina de partida. Si es la misma que la de llegada se intercambian (nunca queda una distancia 0). */
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">    fun setFrom(i: Int) = _state.update { s -&gt; if (i == s.pointB) s.copy(pointA = i, pointB = s.pointA) else s.copy(pointA = i) }</span>
+
+    /** Esquina de llegada. Si es la misma que la de partida se intercambian. */
+<span class="fc bfc" id="L106" title="All 2 branches covered.">    fun setTo(i: Int) = _state.update { s -&gt; if (i == s.pointA) s.copy(pointA = s.pointB, pointB = i) else s.copy(pointB = i) }</span>
 
     /** Medidas de cada muro en el papel (mm) según la escala elegida. */
     fun paperMm(): List&lt;Double&gt; {
-<span class="fc" id="L71">        val s = _state.value</span>
-<span class="pc bpc" id="L72" title="3 of 6 branches missed.">        return s.analysis?.wallLengthsM?.map { Scale.toPaperMm(it, s.scale) }.orEmpty()</span>
+<span class="fc" id="L110">        val s = _state.value</span>
+<span class="pc bpc" id="L111" title="3 of 6 branches missed.">        return s.analysis?.wallLengthsM?.map { Scale.toPaperMm(it, s.scale) }.orEmpty()</span>
     }
 
-<span class="nc" id="L75">    fun sync() = runBusy { ensureSynced(); _state.update { it.copy(message = &quot;Recorrido sincronizado con el servidor&quot;) } }</span>
+<span class="nc" id="L114">    fun sync() = runBusy { ensureSynced(); _state.update { it.copy(message = &quot;Recorrido sincronizado con el servidor&quot;) } }</span>
 
-<span class="nc" id="L77">    fun exportDxf() = runBusy {</span>
-<span class="nc" id="L78">        val remoteId = ensureSynced()</span>
-<span class="nc" id="L79">        val s = _state.value</span>
-<span class="nc" id="L80">        val bytes = plans.exportDxf(remoteId, s.scale)</span>
-<span class="nc bnc" id="L81" title="All 4 branches missed.">        val where = saveFile(dxfFileName(s.survey?.name ?: &quot;plano&quot;, s.scale), bytes)</span>
-<span class="nc" id="L82">        _state.update { it.copy(message = &quot;DXF guardado en $where&quot;) }</span>
-<span class="nc" id="L83">    }</span>
+<span class="fc" id="L116">    fun exportDxf() = runBusy {</span>
+<span class="fc" id="L117">        val remoteId = ensureSynced()</span>
+<span class="fc" id="L118">        val s = _state.value</span>
+<span class="fc" id="L119">        val bytes = plans.exportDxf(remoteId, s.scale)</span>
+<span class="pc bpc" id="L120" title="2 of 4 branches missed.">        val where = saveFile(dxfFileName(s.survey?.name ?: &quot;plano&quot;, s.scale), bytes)</span>
+<span class="fc" id="L121">        _state.update { it.copy(message = &quot;DXF guardado en $where&quot;) }</span>
+<span class="fc" id="L122">    }</span>
 
-<span class="nc" id="L85">    fun analyzeMl() = runBusy {</span>
-<span class="nc bnc" id="L86" title="All 4 branches missed.">        if (_state.value.survey?.mode != SurveyMode.INTERIOR) error(&quot;El análisis ML aplica a recorridos interiores&quot;)</span>
-<span class="nc" id="L87">        val remoteId = ensureSynced()</span>
-<span class="nc bnc" id="L88" title="All 2 branches missed.">        _state.update { it.copy(ml = plans.ml(remoteId)) }</span>
-<span class="nc" id="L89">    }</span>
+    /**
+     * DXF del trazo sin suavizar ([DxfStage.RAW]) o superpuesto al plano ([DxfStage.COMPARE]) para la validación
+     * experimental: el servidor guarda el trazo crudo, así que primero se sincroniza el recorrido.
+     */
+<span class="fc" id="L128">    fun exportDxfStage(stage: DxfStage) = runBusy {</span>
+<span class="fc" id="L129">        val remoteId = ensureSynced()</span>
+<span class="fc" id="L130">        val s = _state.value</span>
+<span class="fc" id="L131">        val bytes = plans.exportDxf(remoteId, s.scale, stage)</span>
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">        val where = saveFile(dxfFileName(s.survey?.name ?: &quot;plano&quot;, s.scale, stage), bytes)</span>
+<span class="pc bpc" id="L133" title="1 of 3 branches missed.">        val what = when (stage) {</span>
+<span class="nc" id="L134">            DxfStage.SMOOTHED -&gt; &quot;DXF&quot;</span>
+<span class="fc" id="L135">            DxfStage.RAW -&gt; &quot;DXF sin suavizar&quot;</span>
+<span class="fc" id="L136">            DxfStage.COMPARE -&gt; &quot;DXF comparativo (suavizado + crudo)&quot;</span>
+        }
+<span class="fc" id="L138">        _state.update { it.copy(message = &quot;$what guardado en $where&quot;) }</span>
+<span class="fc" id="L139">    }</span>
 
-<span class="nc" id="L91">    fun consumeMessage() = _state.update { it.copy(message = null) }</span>
+    /** Informe técnico en PDF (CU-10): lo genera el servidor, así que primero se sincroniza el recorrido. */
+<span class="fc" id="L142">    fun exportReport() = runBusy {</span>
+<span class="fc" id="L143">        val remoteId = ensureSynced()</span>
+<span class="fc" id="L144">        val bytes = plans.reportPdf(remoteId)</span>
+<span class="pc bpc" id="L145" title="2 of 4 branches missed.">        val where = saveFile(reportFileName(_state.value.survey?.name ?: &quot;plano&quot;), bytes)</span>
+<span class="fc" id="L146">        _state.update { it.copy(message = &quot;Informe técnico guardado en $where&quot;) }</span>
+<span class="fc" id="L147">    }</span>
 
-<span class="nc" id="L93">    fun rename(name: String) = runBusy {</span>
-<span class="nc" id="L94">        surveys.rename(localId, name)</span>
-<span class="nc" id="L95">        _state.update { it.copy(survey = surveys.getLocal(localId), message = &quot;Nombre actualizado&quot;) }</span>
-<span class="nc" id="L96">    }</span>
+<span class="nc" id="L149">    fun analyzeMl() = runBusy {</span>
+<span class="nc bnc" id="L150" title="All 4 branches missed.">        if (_state.value.survey?.mode != SurveyMode.INTERIOR) error(&quot;El análisis ML aplica a recorridos interiores&quot;)</span>
+<span class="nc" id="L151">        val remoteId = ensureSynced()</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        _state.update { it.copy(ml = plans.ml(remoteId)) }</span>
+<span class="nc" id="L153">    }</span>
 
-<span class="nc" id="L98">    private suspend fun ensureSynced(): Int {</span>
-<span class="nc bnc" id="L99" title="All 2 branches missed.">        val current = _state.value.survey ?: error(&quot;Recorrido no cargado&quot;)</span>
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        val synced = if (current.synced) current else surveys.sync(current.id)</span>
-<span class="nc" id="L101">        _state.update { it.copy(survey = synced) }</span>
-<span class="nc bnc" id="L102" title="All 2 branches missed.">        return requireNotNull(synced.remoteId)</span>
+<span class="fc" id="L155">    private fun updateDxf(f: (DxfUiState) -&gt; DxfUiState) = _state.update { it.copy(dxf = f(it.dxf)) }</span>
+
+<span class="fc" id="L157">    private fun restoreDxf() = viewModelScope.launch {</span>
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">        val saved = runCatching { dxfStore.load(localId) }.getOrNull() ?: return@launch</span>
+<span class="pc bpc" id="L159" title="2 of 4 branches missed.">        if (_state.value.dxf.plan != null || _state.value.dxf.importing) return@launch // ya se importó otro</span>
+<span class="fc" id="L160">        updateDxf {</span>
+<span class="fc" id="L161">            DxfUiState(</span>
+<span class="fc" id="L162">                fileName = saved.fileName, plan = saved.plan, units = saved.plan.units,</span>
+<span class="fc" id="L163">                manualStart = saved.manualStart, reversed = saved.reversed, saved = true,</span>
+<span class="fc" id="L164">            )</span>
+        }
+<span class="fc" id="L166">    }</span>
+
+    /**
+     * Plano oficial en DXF (LibreCAD/AutoCAD): lo lee el backend y devuelve el contorno anclado en su punto de partida.
+     * Se puede cancelar con [cancelDxfImport]; si había un plano antes, se conserva hasta que llegue el nuevo.
+     */
+<span class="fc" id="L172">    fun importDxf(fileName: String, bytes: ByteArray, units: String? = null) {</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (!fileName.lowercase().endsWith(&quot;.dxf&quot;)) {</span>
+<span class="fc" id="L174">            updateDxf { it.copy(error = &quot;El plano debe estar en formato DXF (LibreCAD o AutoCAD)&quot;) }</span>
+<span class="fc" id="L175">            return</span>
+        }
+<span class="fc" id="L177">        dxfFile = fileName to bytes</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        importJob?.cancel()</span>
+<span class="fc" id="L179">        updateDxf { it.copy(importing = true, error = null) }</span>
+<span class="fc" id="L180">        importJob = viewModelScope.launch {</span>
+<span class="fc" id="L181">            try {</span>
+<span class="fc" id="L182">                val plan = plans.importDxf(bytes, fileName, units)</span>
+<span class="fc" id="L183">                updateDxf {</span>
+<span class="fc" id="L184">                    it.copy(</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                        fileName = fileName, plan = plan, units = units ?: plan.units, manualStart = null,</span>
+<span class="fc" id="L186">                        reversed = false, importing = false, saved = false, canChangeUnits = true,</span>
+<span class="fc" id="L187">                    )</span>
+                }
+<span class="fc" id="L189">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L190">                throw e</span>
+<span class="nc" id="L191">            } catch (t: Throwable) {</span>
+<span class="nc" id="L192">                updateDxf { it.copy(importing = false, error = t.userMessage()) }</span>
+            }
+<span class="fc" id="L194">        }</span>
+<span class="fc" id="L195">    }</span>
+
+    /** Vuelve a leer el mismo archivo forzando la unidad (cuando el DXF no la declara). */
+    fun setDxfUnits(units: String) {
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        val f = dxfFile ?: return</span>
+<span class="nc" id="L200">        importDxf(f.first, f.second, units)</span>
+<span class="nc" id="L201">    }</span>
+
+    /** Detiene la lectura del plano. El plano anterior (si lo había) queda como estaba. */
+    fun cancelDxfImport() {
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (!_state.value.dxf.importing) return</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        importJob?.cancel()</span>
+<span class="fc" id="L207">        importJob = null</span>
+<span class="fc" id="L208">        updateDxf { it.copy(importing = false) }</span>
+<span class="fc" id="L209">        _state.update { it.copy(message = &quot;Importación cancelada&quot;) }</span>
+<span class="fc" id="L210">    }</span>
+
+    /** Esquina del plano donde empezó el recorrido y sentido; null = automático. */
+    fun setDxfStart(start: Int?, reversed: Boolean) =
+<span class="pc bpc" id="L214" title="3 of 4 branches missed.">        updateDxf { if (it.manualStart == start &amp;&amp; it.reversed == reversed) it else it.copy(manualStart = start, reversed = reversed, saved = false) }</span>
+
+    /** Guarda el plano importado y la esquina elegida en el celular: al volver a abrir el plano sigue la comparación. */
+<span class="fc" id="L217">    fun saveDxfComparison(onSaved: () -&gt; Unit = {}) {</span>
+<span class="fc" id="L218">        val d = _state.value.dxf</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">        val plan = d.plan ?: return</span>
+<span class="fc" id="L220">        viewModelScope.launch {</span>
+<span class="fc" id="L221">            try {</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">                dxfStore.save(localId, SavedDxfComparison(d.fileName ?: &quot;plano.dxf&quot;, plan, d.manualStart, d.reversed))</span>
+<span class="fc" id="L223">                updateDxf { it.copy(saved = true) }</span>
+<span class="fc" id="L224">                _state.update { it.copy(message = &quot;Comparación guardada&quot;) }</span>
+<span class="fc" id="L225">                onSaved()</span>
+<span class="nc" id="L226">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L227">                throw e</span>
+<span class="nc" id="L228">            } catch (t: Throwable) {</span>
+<span class="nc" id="L229">                updateDxf { it.copy(error = &quot;No se pudo guardar la comparación: ${t.message}&quot;) }</span>
+            }
+<span class="fc" id="L231">        }</span>
+<span class="fc" id="L232">    }</span>
+
+    /** Quita el plano importado y borra la comparación guardada de este recorrido. */
+    fun removeDxf() {
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">        importJob?.cancel()</span>
+<span class="fc" id="L237">        importJob = null</span>
+<span class="fc" id="L238">        dxfFile = null</span>
+<span class="fc" id="L239">        _state.update { it.copy(dxf = DxfUiState(), message = &quot;Plano DXF quitado&quot;) }</span>
+<span class="pc" id="L240">        viewModelScope.launch { runCatching { dxfStore.delete(localId) } }</span>
+<span class="fc" id="L241">    }</span>
+
+<span class="nc" id="L243">    fun consumeMessage() = _state.update { it.copy(message = null) }</span>
+
+<span class="nc" id="L245">    fun rename(name: String) = runBusy {</span>
+<span class="nc" id="L246">        surveys.rename(localId, name)</span>
+<span class="nc" id="L247">        _state.update { it.copy(survey = surveys.getLocal(localId), message = &quot;Nombre actualizado&quot;) }</span>
+<span class="nc" id="L248">    }</span>
+
+<span class="fc" id="L250">    private suspend fun ensureSynced(): Int {</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        val current = _state.value.survey ?: error(&quot;Recorrido no cargado&quot;)</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        val synced = if (current.synced) current else surveys.sync(current.id)</span>
+<span class="fc" id="L253">        _state.update { it.copy(survey = synced) }</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">        return requireNotNull(synced.remoteId)</span>
     }
 
     private fun runBusy(block: suspend () -&gt; Unit) {
-<span class="nc" id="L106">        _state.update { it.copy(busy = true, error = null) }</span>
-<span class="nc" id="L107">        viewModelScope.launch {</span>
-<span class="nc bnc" id="L108" title="All 2 branches missed.">            runCatching { block() }.onFailure { t -&gt; android.util.Log.w(&quot;MetrikPlan&quot;, &quot;operación fallida&quot;, t); _state.update { it.copy(error = t.userMessage()) } }</span>
-<span class="nc" id="L109">            _state.update { it.copy(busy = false) }</span>
-<span class="nc" id="L110">        }</span>
-<span class="nc" id="L111">    }</span>
+<span class="fc" id="L258">        _state.update { it.copy(busy = true, error = null) }</span>
+<span class="fc" id="L259">        viewModelScope.launch {</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">            runCatching { block() }.onFailure { t -&gt; android.util.Log.w(&quot;MetrikPlan&quot;, &quot;operación fallida&quot;, t); _state.update { it.copy(error = t.userMessage()) } }</span>
+<span class="fc" id="L261">            _state.update { it.copy(busy = false) }</span>
+<span class="fc" id="L262">        }</span>
+<span class="fc" id="L263">    }</span>
 
     companion object {
-        fun dxfFileName(name: String, scale: Int): String {
-<span class="fc" id="L115">            val ascii = Normalizer.normalize(name, Normalizer.Form.NFD).replace(Regex(&quot;\\p{M}&quot;), &quot;&quot;)</span>
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            val slug = ascii.replace(Regex(&quot;[^A-Za-z0-9]+&quot;), &quot;_&quot;).trim('_').lowercase().ifBlank { &quot;plano&quot; }</span>
-<span class="fc" id="L117">            return &quot;metrik_${slug}_1-$scale.dxf&quot;</span>
+        /** Camino «por los ejes» (Manhattan) de [a] a [b]: primero al este u oeste, luego al norte o sur. */
+        fun axisPath(a: com.metrik.app.core.geometry.Point, b: com.metrik.app.core.geometry.Point) =
+<span class="fc" id="L268">            listOf(a, com.metrik.app.core.geometry.Point(b.x, a.y), b)</span>
+
+<span class="fc" id="L270">        fun dxfFileName(name: String, scale: Int, stage: DxfStage = DxfStage.SMOOTHED) =</span>
+<span class="fc" id="L271">            &quot;metrik_${slug(name)}_1-$scale${stage.suffix}.dxf&quot;</span>
+
+<span class="fc" id="L273">        fun reportFileName(name: String) = &quot;metrik_informe_${slug(name)}.pdf&quot;</span>
+
+        /** Nombre seguro para archivo: sin tildes ni símbolos (&quot;Aula Ñandú 2&quot; → &quot;aula_nandu_2&quot;). */
+        private fun slug(name: String): String {
+<span class="fc" id="L277">            val ascii = Normalizer.normalize(name, Normalizer.Form.NFD).replace(Regex(&quot;\\p{M}&quot;), &quot;&quot;)</span>
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">            return ascii.replace(Regex(&quot;[^A-Za-z0-9]+&quot;), &quot;_&quot;).trim('_').lowercase().ifBlank { &quot;plano&quot; }</span>
         }
     }
 }
 
-/** Guarda un archivo (DXF o diagnóstico) en Descargas (Android 10+) o en la carpeta de la app (versiones anteriores). */
-<span class="nc" id="L123">suspend fun saveToDownloads(</span>
+/** Tipo MIME según la extensión del archivo que se guarda en Descargas. */
+<span class="fc" id="L284">fun mimeTypeFor(fileName: String): String = when (fileName.substringAfterLast('.', &quot;&quot;).lowercase()) {</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">    &quot;pdf&quot; -&gt; &quot;application/pdf&quot;</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">    &quot;csv&quot; -&gt; &quot;text/csv&quot;</span>
+<span class="fc" id="L287">    else -&gt; &quot;application/dxf&quot;</span>
+<span class="fc" id="L288">}</span>
+
+/**
+ * Abre el selector de apps para el archivo exportado (&quot;Abrir con / Compartir&quot;): así el DXF se abre
+ * en una app CAD o se envía a la PC para AutoCAD/LibreCAD. Android cataloga la extensión .dxf como
+ * imagen (image/vnd.dxf) y desde Descargas intenta abrirla con la galería; aquí se declara su tipo real.
+ */
+<span class="nc" id="L295">suspend fun shareExport(</span>
     context: Context,
     fileName: String,
     bytes: ByteArray,
-<span class="nc" id="L127">    mimeType: String = &quot;application/dxf&quot;,</span>
-<span class="nc" id="L128">): String = withContext(Dispatchers.IO) {</span>
-<span class="nc bnc" id="L129" title="All 2 branches missed.">    if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.Q) {</span>
-<span class="nc" id="L130">        val values = ContentValues().apply {</span>
-<span class="nc" id="L131">            put(MediaStore.Downloads.DISPLAY_NAME, fileName)</span>
-<span class="nc" id="L132">            put(MediaStore.Downloads.MIME_TYPE, mimeType)</span>
-<span class="nc" id="L133">            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + &quot;/MetriK&quot;)</span>
-<span class="nc" id="L134">        }</span>
-<span class="nc bnc" id="L135" title="All 2 branches missed.">        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))</span>
-<span class="nc bnc" id="L136" title="All 2 branches missed.">        context.contentResolver.openOutputStream(uri).use { requireNotNull(it).write(bytes) }</span>
-<span class="nc" id="L137">        &quot;Descargas/MetriK/$fileName&quot;</span>
+    mimeType: String,
+<span class="nc" id="L300">    uriFor: (File) -&gt; android.net.Uri = {</span>
+<span class="nc" id="L301">        androidx.core.content.FileProvider.getUriForFile(context, &quot;${context.packageName}.fileprovider&quot;, it)</span>
+    },
+) {
+<span class="nc" id="L304">    val file = withContext(Dispatchers.IO) {</span>
+<span class="nc" id="L305">        File(context.cacheDir, &quot;exports&quot;).apply { mkdirs() }.let { File(it, fileName).apply { writeBytes(bytes) } }</span>
+    }
+<span class="nc" id="L307">    val uri = uriFor(file)</span>
+<span class="nc" id="L308">    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {</span>
+<span class="nc" id="L309">        type = mimeType</span>
+<span class="nc" id="L310">        putExtra(android.content.Intent.EXTRA_STREAM, uri)</span>
+<span class="nc" id="L311">        putExtra(android.content.Intent.EXTRA_SUBJECT, fileName)</span>
+<span class="nc" id="L312">        clipData = android.content.ClipData.newRawUri(fileName, uri)</span>
+<span class="nc" id="L313">        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)</span>
+<span class="nc" id="L314">    }</span>
+<span class="nc" id="L315">    val view = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {</span>
+<span class="nc" id="L316">        setDataAndType(uri, mimeType)</span>
+<span class="nc" id="L317">        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)</span>
+<span class="nc" id="L318">    }</span>
+<span class="nc" id="L319">    val chooser = android.content.Intent.createChooser(send, &quot;Abrir o enviar $fileName&quot;).apply {</span>
+<span class="nc" id="L320">        putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, arrayOf(view))</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">        if (context !is android.app.Activity) addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)</span>
+<span class="nc" id="L322">    }</span>
+<span class="nc" id="L323">    withContext(Dispatchers.Main.immediate) { context.startActivity(chooser) }</span>
+<span class="nc" id="L324">}</span>
+
+/** Guarda el archivo exportado en Descargas y abre el selector para abrirlo o enviarlo. */
+<span class="nc" id="L327">suspend fun saveAndShare(context: Context, fileName: String, bytes: ByteArray): String {</span>
+<span class="nc" id="L328">    val mime = mimeTypeFor(fileName)</span>
+<span class="nc" id="L329">    val where = saveToDownloads(context, fileName, bytes, mime)</span>
+    // Si no hay app para abrirlo, el archivo igual queda en Descargas.
+<span class="nc" id="L331">    try { shareExport(context, fileName, bytes, mime) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}</span>
+<span class="nc" id="L332">    return where</span>
+}
+
+/** Guarda un archivo (DXF o diagnóstico) en Descargas (Android 10+) o en la carpeta de la app (versiones anteriores). */
+<span class="nc" id="L336">suspend fun saveToDownloads(</span>
+    context: Context,
+    fileName: String,
+    bytes: ByteArray,
+<span class="nc" id="L340">    mimeType: String = &quot;application/dxf&quot;,</span>
+<span class="nc" id="L341">): String = withContext(Dispatchers.IO) {</span>
+<span class="nc bnc" id="L342" title="All 2 branches missed.">    if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.Q) {</span>
+<span class="nc" id="L343">        val values = ContentValues().apply {</span>
+<span class="nc" id="L344">            put(MediaStore.Downloads.DISPLAY_NAME, fileName)</span>
+<span class="nc" id="L345">            put(MediaStore.Downloads.MIME_TYPE, mimeType)</span>
+<span class="nc" id="L346">            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + &quot;/MetriK&quot;)</span>
+<span class="nc" id="L347">        }</span>
+<span class="nc bnc" id="L348" title="All 2 branches missed.">        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))</span>
+<span class="nc bnc" id="L349" title="All 2 branches missed.">        context.contentResolver.openOutputStream(uri).use { requireNotNull(it).write(bytes) }</span>
+<span class="nc" id="L350">        &quot;Descargas/MetriK/$fileName&quot;</span>
     } else {
-<span class="nc" id="L139">        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), &quot;MetriK&quot;).apply { mkdirs() }</span>
-<span class="nc" id="L140">        File(dir, fileName).writeBytes(bytes)</span>
-<span class="nc" id="L141">        &quot;${dir.absolutePath}/$fileName&quot;</span>
-<span class="nc" id="L142">    }</span>
-<span class="nc" id="L143">}</span>
+<span class="nc" id="L352">        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), &quot;MetriK&quot;).apply { mkdirs() }</span>
+<span class="nc" id="L353">        File(dir, fileName).writeBytes(bytes)</span>
+<span class="nc" id="L354">        &quot;${dir.absolutePath}/$fileName&quot;</span>
+<span class="nc" id="L355">    }</span>
+<span class="nc" id="L356">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

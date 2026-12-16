@@ -1,0 +1,15 @@
+ID:                 FI-16
+Nombre:             Descarga del DXF crudo y comparativo
+Tipo:               Integración (frontend)
+Requisito:          RF-12, OE3
+Archivo:            com.metrik.app.data.ApiIntegrationTest :: dxfPorEtapa
+Objetivo:           -
+Precondiciones:     Ninguna.
+Datos de entrada:   GET /surveys/55/export/dxf?scale=50&etapa=crudo y ...&etapa=comparar simulados
+Resultado esperado: La consulta lleva la etapa en el formato del servidor y los bytes llegan
+                    completos
+Resultado obtenido: consultas: scale=50&etapa=crudo | scale=50&etapa=comparar; bytes=36, 36
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:03:08
+Captura:            FI-16_descarga_del_dxf_crudo_y_comparativo.png

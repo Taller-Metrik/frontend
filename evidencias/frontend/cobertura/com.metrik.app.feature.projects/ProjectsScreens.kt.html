@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Satellite
 import androidx.compose.material.icons.filled.Settings
@@ -68,92 +69,92 @@ fun ProjectsScreen(
     onOpen: (id: Int, name: String) -&gt; Unit,
     onSettings: () -&gt; Unit,
     onLoggedOut: () -&gt; Unit,
-<span class="nc" id="L71">    onCalibrate: () -&gt; Unit = {},</span>
-<span class="nc bnc" id="L72" title="All 2 branches missed.">) {</span>
-<span class="nc" id="L73">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc" id="L74">    var showCreate by rememberSaveable { mutableStateOf(false) }</span>
-<span class="nc" id="L75">    var renaming by remember { mutableStateOf&lt;Pair&lt;Int, String&gt;?&gt;(null) }</span>
-<span class="nc bnc" id="L76" title="All 2 branches missed.">    renaming?.let { (id, name) -&gt;</span>
-<span class="nc bnc" id="L77" title="All 6 branches missed.">        RenameDialog(&quot;Cambiar nombre de la carpeta&quot;, name, onConfirm = { vm.rename(id, it); renaming = null }, onDismiss = { renaming = null })</span>
-<span class="nc" id="L78">    }</span>
-<span class="nc" id="L79">    val snackbar = remember { SnackbarHostState() }</span>
-<span class="nc bnc" id="L80" title="All 8 branches missed.">    LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.consumeMessage() } }</span>
+<span class="nc" id="L72">    onCalibrate: () -&gt; Unit = {},</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L74">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L75">    var showCreate by rememberSaveable { mutableStateOf(false) }</span>
+<span class="nc" id="L76">    var renaming by remember { mutableStateOf&lt;Pair&lt;Int, String&gt;?&gt;(null) }</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">    renaming?.let { (id, name) -&gt;</span>
+<span class="nc bnc" id="L78" title="All 6 branches missed.">        RenameDialog(&quot;Cambiar nombre de la carpeta&quot;, name, onConfirm = { vm.rename(id, it); renaming = null }, onDismiss = { renaming = null })</span>
+<span class="nc" id="L79">    }</span>
+<span class="nc" id="L80">    val snackbar = remember { SnackbarHostState() }</span>
+<span class="nc bnc" id="L81" title="All 8 branches missed.">    LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.consumeMessage() } }</span>
 
-<span class="nc" id="L82">    Scaffold(</span>
-<span class="nc" id="L83">        topBar = {</span>
-<span class="nc" id="L84">            MetrikTopBar(title = &quot;Proyectos&quot;, actions = {</span>
-<span class="nc" id="L85">                IconButton(onClick = vm::syncPending, modifier = Modifier.testTag(&quot;sync_pending&quot;)) { Icon(Icons.Filled.Sync, &quot;Sincronizar&quot;) }</span>
-<span class="nc" id="L86">                IconButton(onClick = onCalibrate, modifier = Modifier.testTag(&quot;open_calibration&quot;)) { Icon(Icons.Filled.Tune, &quot;Calibrar sensores&quot;) }</span>
-<span class="nc" id="L87">                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, &quot;Ajustes&quot;) }</span>
-<span class="nc" id="L88">                IconButton(onClick = { vm.logout(onLoggedOut) }, modifier = Modifier.testTag(&quot;logout&quot;)) {</span>
-<span class="nc" id="L89">                    Icon(Icons.AutoMirrored.Filled.Logout, &quot;Cerrar sesión&quot;)</span>
-<span class="nc" id="L90">                }</span>
-<span class="nc" id="L91">            })</span>
-<span class="nc" id="L92">        },</span>
-<span class="nc" id="L93">        floatingActionButton = {</span>
-<span class="nc" id="L94">            ExtendedFloatingActionButton(</span>
-<span class="nc" id="L95">                onClick = { showCreate = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(&quot;Nuevo proyecto&quot;) },</span>
-<span class="nc" id="L96">                modifier = Modifier.testTag(&quot;new_project&quot;),</span>
+<span class="nc" id="L83">    Scaffold(</span>
+<span class="nc" id="L84">        topBar = {</span>
+<span class="nc" id="L85">            MetrikTopBar(title = &quot;Proyectos&quot;, actions = {</span>
+<span class="nc" id="L86">                IconButton(onClick = vm::syncPending, modifier = Modifier.testTag(&quot;sync_pending&quot;)) { Icon(Icons.Filled.Sync, &quot;Sincronizar&quot;) }</span>
+<span class="nc" id="L87">                IconButton(onClick = onCalibrate, modifier = Modifier.testTag(&quot;open_calibration&quot;)) { Icon(Icons.Filled.Tune, &quot;Calibrar sensores&quot;) }</span>
+<span class="nc" id="L88">                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, &quot;Ajustes&quot;) }</span>
+<span class="nc" id="L89">                IconButton(onClick = { vm.logout(onLoggedOut) }, modifier = Modifier.testTag(&quot;logout&quot;)) {</span>
+<span class="nc" id="L90">                    Icon(Icons.AutoMirrored.Filled.Logout, &quot;Cerrar sesión&quot;)</span>
+<span class="nc" id="L91">                }</span>
+<span class="nc" id="L92">            })</span>
+<span class="nc" id="L93">        },</span>
+<span class="nc" id="L94">        floatingActionButton = {</span>
+<span class="nc" id="L95">            ExtendedFloatingActionButton(</span>
+<span class="nc" id="L96">                onClick = { showCreate = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(&quot;Nuevo proyecto&quot;) },</span>
+<span class="nc" id="L97">                modifier = Modifier.testTag(&quot;new_project&quot;),</span>
             )
-<span class="nc" id="L98">        },</span>
-<span class="nc" id="L99">        snackbarHost = { SnackbarHost(snackbar) },</span>
-<span class="nc" id="L100">    ) { padding -&gt;</span>
-<span class="nc" id="L101">        Column(Modifier.padding(padding).fillMaxSize()) {</span>
-<span class="nc bnc" id="L102" title="All 2 branches missed.">            if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
-<span class="nc bnc" id="L103" title="All 6 branches missed.">            if (!userName.isNullOrBlank()) Text(&quot;Hola, $userName&quot;, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp), style = MaterialTheme.typography.titleMedium)</span>
-<span class="nc" id="L104">            ErrorBanner(s.error, Modifier.padding(16.dp))</span>
-<span class="nc bnc" id="L105" title="All 4 branches missed.">            if (s.projects.isEmpty() &amp;&amp; !s.loading) {</span>
-<span class="nc" id="L106">                StepsGuide(</span>
-<span class="nc" id="L107">                    &quot;¿Cómo funciona MetriK?&quot;,</span>
-<span class="nc" id="L108">                    listOf(</span>
-<span class="nc" id="L109">                        &quot;Crea un proyecto (por ejemplo, el pabellón o el terreno).&quot;,</span>
-<span class="nc" id="L110">                        &quot;Mide: recorre el ambiente con el celular y marca cada esquina.&quot;,</span>
-<span class="nc" id="L111">                        &quot;Revisa el plano, expórtalo a CAD y compáralo con la wincha.&quot;,</span>
+<span class="nc" id="L99">        },</span>
+<span class="nc" id="L100">        snackbarHost = { SnackbarHost(snackbar) },</span>
+<span class="nc" id="L101">    ) { padding -&gt;</span>
+<span class="nc" id="L102">        Column(Modifier.padding(padding).fillMaxSize()) {</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc bnc" id="L104" title="All 6 branches missed.">            if (!userName.isNullOrBlank()) Text(&quot;Hola, $userName&quot;, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp), style = MaterialTheme.typography.titleMedium)</span>
+<span class="nc" id="L105">            ErrorBanner(s.error, Modifier.padding(16.dp))</span>
+<span class="nc bnc" id="L106" title="All 4 branches missed.">            if (s.projects.isEmpty() &amp;&amp; !s.loading) {</span>
+<span class="nc" id="L107">                StepsGuide(</span>
+<span class="nc" id="L108">                    &quot;¿Cómo funciona MetriK?&quot;,</span>
+<span class="nc" id="L109">                    listOf(</span>
+<span class="nc" id="L110">                        &quot;Crea un proyecto (por ejemplo, el pabellón o el terreno).&quot;,</span>
+<span class="nc" id="L111">                        &quot;Mide: recorre el ambiente con el celular y marca cada esquina.&quot;,</span>
+<span class="nc" id="L112">                        &quot;Revisa el plano, expórtalo a CAD y compáralo con la wincha.&quot;,</span>
                     ),
-<span class="nc" id="L113">                    modifier = Modifier.padding(16.dp),</span>
+<span class="nc" id="L114">                    modifier = Modifier.padding(16.dp),</span>
                 )
-<span class="nc" id="L115">            }</span>
-<span class="nc" id="L116">            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L117">                items(s.projects, key = { it.id }) { p -&gt;</span>
-<span class="nc" id="L118">                    Card(Modifier.fillMaxWidth().clickable { onOpen(p.id, p.name) }.testTag(&quot;project_${p.name}&quot;)) {</span>
-<span class="nc" id="L119">                        ListItem(</span>
-<span class="nc" id="L120">                            headlineContent = { Text(p.name) },</span>
-<span class="nc bnc" id="L121" title="All 2 branches missed.">                            supportingContent = { p.description?.let { Text(it) } },</span>
-<span class="nc" id="L122">                            leadingContent = { Icon(Icons.Filled.Folder, null, tint = MaterialTheme.colorScheme.primary) },</span>
-<span class="nc" id="L123">                            trailingContent = {</span>
-<span class="nc" id="L124">                                Row {</span>
-<span class="nc" id="L125">                                    IconButton(onClick = { renaming = p.id to p.name }, modifier = Modifier.testTag(&quot;rename_project_${p.id}&quot;)) {</span>
-<span class="nc" id="L126">                                        Icon(Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
-<span class="nc" id="L127">                                    }</span>
-<span class="nc" id="L128">                                    IconButton(onClick = { vm.delete(p.id) }) { Icon(Icons.Filled.Delete, &quot;Eliminar&quot;) }</span>
-<span class="nc" id="L129">                                }</span>
-<span class="nc" id="L130">                            },</span>
+<span class="nc" id="L116">            }</span>
+<span class="nc" id="L117">            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L118">                items(s.projects, key = { it.id }) { p -&gt;</span>
+<span class="nc" id="L119">                    Card(Modifier.fillMaxWidth().clickable { onOpen(p.id, p.name) }.testTag(&quot;project_${p.name}&quot;)) {</span>
+<span class="nc" id="L120">                        ListItem(</span>
+<span class="nc" id="L121">                            headlineContent = { Text(p.name) },</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">                            supportingContent = { p.description?.let { Text(it) } },</span>
+<span class="nc" id="L123">                            leadingContent = { Icon(Icons.Filled.Folder, null, tint = MaterialTheme.colorScheme.primary) },</span>
+<span class="nc" id="L124">                            trailingContent = {</span>
+<span class="nc" id="L125">                                Row {</span>
+<span class="nc" id="L126">                                    IconButton(onClick = { renaming = p.id to p.name }, modifier = Modifier.testTag(&quot;rename_project_${p.id}&quot;)) {</span>
+<span class="nc" id="L127">                                        Icon(Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
+<span class="nc" id="L128">                                    }</span>
+<span class="nc" id="L129">                                    IconButton(onClick = { vm.delete(p.id) }) { Icon(Icons.Filled.Delete, &quot;Eliminar&quot;) }</span>
+<span class="nc" id="L130">                                }</span>
+<span class="nc" id="L131">                            },</span>
                         )
-<span class="nc" id="L132">                    }</span>
-<span class="nc" id="L133">                }</span>
-<span class="nc" id="L134">            }</span>
-<span class="nc" id="L135">        }</span>
-<span class="nc" id="L136">    }</span>
+<span class="nc" id="L133">                    }</span>
+<span class="nc" id="L134">                }</span>
+<span class="nc" id="L135">            }</span>
+<span class="nc" id="L136">        }</span>
+<span class="nc" id="L137">    }</span>
 
-<span class="nc bnc" id="L138" title="All 2 branches missed.">    if (showCreate) {</span>
-<span class="nc" id="L139">        var name by remember { mutableStateOf(&quot;&quot;) }</span>
-<span class="nc" id="L140">        var desc by remember { mutableStateOf(&quot;&quot;) }</span>
-<span class="nc" id="L141">        AlertDialog(</span>
-<span class="nc" id="L142">            onDismissRequest = { showCreate = false },</span>
-<span class="nc" id="L143">            title = { Text(&quot;Nuevo proyecto&quot;) },</span>
-<span class="nc" id="L144">            text = {</span>
-<span class="nc" id="L145">                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
-<span class="nc" id="L146">                    OutlinedTextField(name, { name = it }, label = { Text(&quot;Nombre&quot;) }, singleLine = true, modifier = Modifier.testTag(&quot;project_name&quot;))</span>
-<span class="nc" id="L147">                    OutlinedTextField(desc, { desc = it }, label = { Text(&quot;Descripción (opcional)&quot;) })</span>
-<span class="nc" id="L148">                }</span>
-<span class="nc" id="L149">            },</span>
-<span class="nc" id="L150">            confirmButton = {</span>
-<span class="nc" id="L151">                TextButton(onClick = { vm.create(name, desc); showCreate = false }, modifier = Modifier.testTag(&quot;project_create&quot;)) { Text(&quot;Crear&quot;) }</span>
-<span class="nc" id="L152">            },</span>
-<span class="nc" id="L153">            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(&quot;Cancelar&quot;) } },</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">    if (showCreate) {</span>
+<span class="nc" id="L140">        var name by remember { mutableStateOf(&quot;&quot;) }</span>
+<span class="nc" id="L141">        var desc by remember { mutableStateOf(&quot;&quot;) }</span>
+<span class="nc" id="L142">        AlertDialog(</span>
+<span class="nc" id="L143">            onDismissRequest = { showCreate = false },</span>
+<span class="nc" id="L144">            title = { Text(&quot;Nuevo proyecto&quot;) },</span>
+<span class="nc" id="L145">            text = {</span>
+<span class="nc" id="L146">                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L147">                    OutlinedTextField(name, { name = it }, label = { Text(&quot;Nombre&quot;) }, singleLine = true, modifier = Modifier.testTag(&quot;project_name&quot;))</span>
+<span class="nc" id="L148">                    OutlinedTextField(desc, { desc = it }, label = { Text(&quot;Descripción (opcional)&quot;) })</span>
+<span class="nc" id="L149">                }</span>
+<span class="nc" id="L150">            },</span>
+<span class="nc" id="L151">            confirmButton = {</span>
+<span class="nc" id="L152">                TextButton(onClick = { vm.create(name, desc); showCreate = false }, modifier = Modifier.testTag(&quot;project_create&quot;)) { Text(&quot;Crear&quot;) }</span>
+<span class="nc" id="L153">            },</span>
+<span class="nc" id="L154">            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(&quot;Cancelar&quot;) } },</span>
         )
-<span class="nc" id="L155">    }</span>
-<span class="nc" id="L156">}</span>
+<span class="nc" id="L156">    }</span>
+<span class="nc" id="L157">}</span>
 
 @Composable
 fun ProjectDetailScreen(
@@ -163,94 +164,105 @@ fun ProjectDetailScreen(
     onMeasureInterior: () -&gt; Unit,
     onMeasureExterior: () -&gt; Unit,
     onOpenPlan: (Long) -&gt; Unit,
-<span class="nc" id="L166">) {</span>
-<span class="nc" id="L167">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc" id="L168">    val local by vm.local.collectAsStateWithLifecycle()</span>
-<span class="nc bnc" id="L169" title="All 4 branches missed.">    val remoteOnly = s.remote.filter { r -&gt; local.none { it.remoteId == r.id } }</span>
-<span class="nc" id="L170">    var renaming by remember { mutableStateOf&lt;Pair&lt;Long, String&gt;?&gt;(null) }</span>
-<span class="nc bnc" id="L171" title="All 2 branches missed.">    renaming?.let { (id, name) -&gt;</span>
-<span class="nc bnc" id="L172" title="All 6 branches missed.">        RenameDialog(&quot;Cambiar nombre del plano&quot;, name, onConfirm = { vm.rename(id, it); renaming = null }, onDismiss = { renaming = null })</span>
-<span class="nc" id="L173">    }</span>
+<span class="nc" id="L167">    onHousePlan: () -&gt; Unit = {},</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L169">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L170">    val local by vm.local.collectAsStateWithLifecycle()</span>
+<span class="nc bnc" id="L171" title="All 4 branches missed.">    val remoteOnly = s.remote.filter { r -&gt; local.none { it.remoteId == r.id } }</span>
+<span class="nc" id="L172">    var renaming by remember { mutableStateOf&lt;Pair&lt;Long, String&gt;?&gt;(null) }</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">    renaming?.let { (id, name) -&gt;</span>
+<span class="nc bnc" id="L174" title="All 6 branches missed.">        RenameDialog(&quot;Cambiar nombre del plano&quot;, name, onConfirm = { vm.rename(id, it); renaming = null }, onDismiss = { renaming = null })</span>
+<span class="nc" id="L175">    }</span>
 
-<span class="nc" id="L175">    Scaffold(topBar = {</span>
-<span class="nc" id="L176">        MetrikTopBar(projectName, onBack = onBack, actions = {</span>
-<span class="nc" id="L177">            IconButton(onClick = vm::refresh) { Icon(Icons.Filled.Refresh, &quot;Actualizar&quot;) }</span>
-<span class="nc" id="L178">        })</span>
-<span class="nc" id="L179">    }) { padding -&gt;</span>
-<span class="nc" id="L180">        LazyColumn(</span>
-<span class="nc" id="L181">            Modifier.padding(padding).fillMaxSize(),</span>
-<span class="nc" id="L182">            contentPadding = PaddingValues(16.dp),</span>
-<span class="nc" id="L183">            verticalArrangement = Arrangement.spacedBy(8.dp),</span>
-<span class="nc" id="L184">        ) {</span>
-<span class="nc" id="L185">            item { Text(&quot;Nueva medición&quot;, style = MaterialTheme.typography.titleSmall) }</span>
-<span class="nc" id="L186">            item {</span>
-<span class="nc" id="L187">                Card(Modifier.fillMaxWidth().clickable(onClick = onMeasureInterior).testTag(&quot;measure_interior&quot;)) {</span>
-<span class="nc" id="L188">                    ListItem(</span>
-<span class="nc" id="L189">                        headlineContent = { Text(&quot;Medir un ambiente&quot;) },</span>
-<span class="nc" id="L190">                        supportingContent = { Text(&quot;Aulas, cuartos, oficinas. Caminas junto a las paredes con el celular.&quot;) },</span>
-<span class="nc" id="L191">                        leadingContent = { Icon(Icons.Filled.Straighten, null, tint = MaterialTheme.colorScheme.primary) },</span>
+<span class="nc" id="L177">    Scaffold(topBar = {</span>
+<span class="nc" id="L178">        MetrikTopBar(projectName, onBack = onBack, actions = {</span>
+<span class="nc" id="L179">            IconButton(onClick = vm::refresh) { Icon(Icons.Filled.Refresh, &quot;Actualizar&quot;) }</span>
+<span class="nc" id="L180">        })</span>
+<span class="nc" id="L181">    }) { padding -&gt;</span>
+<span class="nc" id="L182">        LazyColumn(</span>
+<span class="nc" id="L183">            Modifier.padding(padding).fillMaxSize(),</span>
+<span class="nc" id="L184">            contentPadding = PaddingValues(16.dp),</span>
+<span class="nc" id="L185">            verticalArrangement = Arrangement.spacedBy(8.dp),</span>
+<span class="nc" id="L186">        ) {</span>
+<span class="nc" id="L187">            item { Text(&quot;Nueva medición&quot;, style = MaterialTheme.typography.titleSmall) }</span>
+<span class="nc" id="L188">            item {</span>
+<span class="nc" id="L189">                Card(Modifier.fillMaxWidth().clickable(onClick = onMeasureInterior).testTag(&quot;measure_interior&quot;)) {</span>
+<span class="nc" id="L190">                    ListItem(</span>
+<span class="nc" id="L191">                        headlineContent = { Text(&quot;Medir un ambiente&quot;) },</span>
+<span class="nc" id="L192">                        supportingContent = { Text(&quot;Aulas, cuartos, oficinas. Caminas junto a las paredes con el celular.&quot;) },</span>
+<span class="nc" id="L193">                        leadingContent = { Icon(Icons.Filled.Straighten, null, tint = MaterialTheme.colorScheme.primary) },</span>
                     )
-<span class="nc" id="L193">                }</span>
-<span class="nc" id="L194">            }</span>
-<span class="nc" id="L195">            item {</span>
-<span class="nc" id="L196">                Card(Modifier.fillMaxWidth().clickable(onClick = onMeasureExterior).testTag(&quot;measure_exterior&quot;)) {</span>
-<span class="nc" id="L197">                    ListItem(</span>
-<span class="nc" id="L198">                        headlineContent = { Text(&quot;Medir un terreno con GPS&quot;) },</span>
-<span class="nc" id="L199">                        supportingContent = { Text(&quot;Terrenos, canchas, manzanas (más de 30 m). Recorres el borde.&quot;) },</span>
-<span class="nc" id="L200">                        leadingContent = { Icon(Icons.Filled.Satellite, null, tint = MaterialTheme.colorScheme.primary) },</span>
+<span class="nc" id="L195">                }</span>
+<span class="nc" id="L196">            }</span>
+<span class="nc" id="L197">            item {</span>
+<span class="nc" id="L198">                Card(Modifier.fillMaxWidth().clickable(onClick = onMeasureExterior).testTag(&quot;measure_exterior&quot;)) {</span>
+<span class="nc" id="L199">                    ListItem(</span>
+<span class="nc" id="L200">                        headlineContent = { Text(&quot;Medir un terreno con GPS&quot;) },</span>
+<span class="nc" id="L201">                        supportingContent = { Text(&quot;Terrenos, canchas, manzanas (más de 30 m). Recorres el borde.&quot;) },</span>
+<span class="nc" id="L202">                        leadingContent = { Icon(Icons.Filled.Satellite, null, tint = MaterialTheme.colorScheme.primary) },</span>
                     )
-<span class="nc" id="L202">                }</span>
-<span class="nc" id="L203">            }</span>
-<span class="nc bnc" id="L204" title="All 2 branches missed.">            item { if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth()) }</span>
-<span class="nc" id="L205">            item { ErrorBanner(s.error) }</span>
-<span class="nc" id="L206">            item { Text(&quot;Mediciones guardadas&quot;, style = MaterialTheme.typography.titleSmall) }</span>
-<span class="nc bnc" id="L207" title="All 2 branches missed.">            if (local.isEmpty()) item { Text(&quot;Todavía no hay mediciones. Elige una opción de arriba para empezar.&quot;, color = MaterialTheme.colorScheme.onSurfaceVariant) }</span>
-<span class="nc" id="L208">            items(local, key = { &quot;l${it.id}&quot; }) { sv -&gt;</span>
-<span class="nc" id="L209">                Card(Modifier.fillMaxWidth().clickable { onOpenPlan(sv.id) }.testTag(&quot;survey_${sv.name}&quot;)) {</span>
-<span class="nc" id="L210">                    ListItem(</span>
-<span class="nc" id="L211">                        headlineContent = { Text(sv.name) },</span>
-<span class="nc" id="L212">                        supportingContent = {</span>
-<span class="nc" id="L213">                            androidx.compose.foundation.layout.Column {</span>
-<span class="nc bnc" id="L214" title="All 2 branches missed.">                                Text(&quot;${if (sv.mode == SurveyMode.INTERIOR) &quot;Interior&quot; else &quot;Exterior&quot;} · ${sv.areaM2.m2()} · ${sv.perimeterM.m()} · 1:${sv.scaleDenominator}&quot;)</span>
-<span class="nc" id="L215">                                Text(</span>
-<span class="nc bnc" id="L216" title="All 2 branches missed.">                                    if (sv.synced) &quot;✔ Guardado en el servidor&quot; else &quot;↑ Solo en este celular — toca la nube para subirlo&quot;,</span>
-<span class="nc" id="L217">                                    style = MaterialTheme.typography.labelSmall,</span>
-<span class="nc bnc" id="L218" title="All 2 branches missed.">                                    color = if (sv.synced) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,</span>
+<span class="nc" id="L204">                }</span>
+<span class="nc" id="L205">            }</span>
+            // Plano de vivienda (CU-08): une los ambientes ya medidos por sus muros compartidos
+<span class="nc bnc" id="L207" title="All 2 branches missed.">            if (local.count { it.mode.isRoom } &gt;= 2) item {</span>
+<span class="nc" id="L208">                Card(Modifier.fillMaxWidth().clickable(onClick = onHousePlan).testTag(&quot;house_plan&quot;)) {</span>
+<span class="nc" id="L209">                    ListItem(</span>
+<span class="nc" id="L210">                        headlineContent = { Text(&quot;Plano de vivienda&quot;) },</span>
+<span class="nc" id="L211">                        supportingContent = { Text(&quot;Une los ambientes medidos por sus muros: planta completa, cuadro de áreas y DXF.&quot;) },</span>
+<span class="nc" id="L212">                        leadingContent = { Icon(Icons.Filled.Home, null, tint = MaterialTheme.colorScheme.primary) },</span>
+                    )
+<span class="nc" id="L214">                }</span>
+<span class="nc" id="L215">            }</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">            item { if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth()) }</span>
+<span class="nc" id="L217">            item { ErrorBanner(s.error) }</span>
+<span class="nc" id="L218">            item { Text(&quot;Mediciones guardadas&quot;, style = MaterialTheme.typography.titleSmall) }</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">            if (local.isEmpty()) item { Text(&quot;Todavía no hay mediciones. Elige una opción de arriba para empezar.&quot;, color = MaterialTheme.colorScheme.onSurfaceVariant) }</span>
+<span class="nc" id="L220">            items(local, key = { &quot;l${it.id}&quot; }) { sv -&gt;</span>
+<span class="nc" id="L221">                Card(Modifier.fillMaxWidth().clickable { onOpenPlan(sv.id) }.testTag(&quot;survey_${sv.name}&quot;)) {</span>
+<span class="nc" id="L222">                    ListItem(</span>
+<span class="nc" id="L223">                        headlineContent = { Text(sv.name) },</span>
+<span class="nc" id="L224">                        supportingContent = {</span>
+<span class="nc" id="L225">                            androidx.compose.foundation.layout.Column {</span>
+<span class="nc" id="L226">                                Text(&quot;${sv.mode.shortLabel} ·${sv.areaM2.m2()} · ${sv.perimeterM.m()} · 1:${sv.scaleDenominator}&quot;)</span>
+<span class="nc" id="L227">                                Text(</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                                    if (sv.synced) &quot;✔ Guardado en el servidor&quot; else &quot;↑ Solo en este celular — toca la nube para subirlo&quot;,</span>
+<span class="nc" id="L229">                                    style = MaterialTheme.typography.labelSmall,</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">                                    color = if (sv.synced) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,</span>
                                 )
-<span class="nc" id="L220">                            }</span>
-<span class="nc" id="L221">                        },</span>
-<span class="nc" id="L222">                        leadingContent = {</span>
-<span class="nc" id="L223">                            Icon(</span>
-<span class="nc bnc" id="L224" title="All 2 branches missed.">                                if (sv.synced) Icons.Filled.CloudDone else Icons.Filled.CloudUpload,</span>
-<span class="nc bnc" id="L225" title="All 2 branches missed.">                                if (sv.synced) &quot;Sincronizado&quot; else &quot;Pendiente&quot;,</span>
-<span class="nc bnc" id="L226" title="All 2 branches missed.">                                tint = if (sv.synced) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,</span>
+<span class="nc" id="L232">                            }</span>
+<span class="nc" id="L233">                        },</span>
+<span class="nc" id="L234">                        leadingContent = {</span>
+<span class="nc" id="L235">                            Icon(</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                                if (sv.synced) Icons.Filled.CloudDone else Icons.Filled.CloudUpload,</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                                if (sv.synced) &quot;Sincronizado&quot; else &quot;Pendiente&quot;,</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">                                tint = if (sv.synced) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,</span>
                             )
-<span class="nc" id="L228">                        },</span>
-<span class="nc" id="L229">                        trailingContent = {</span>
-<span class="nc" id="L230">                            Row {</span>
-<span class="nc" id="L231">                                IconButton(onClick = { renaming = sv.id to sv.name }, modifier = Modifier.testTag(&quot;rename_survey_${sv.id}&quot;)) {</span>
-<span class="nc" id="L232">                                    Icon(Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
-<span class="nc" id="L233">                                }</span>
-<span class="nc bnc" id="L234" title="All 2 branches missed.">                                if (!sv.synced) IconButton(onClick = { vm.sync(sv.id) }) { Icon(Icons.Filled.CloudUpload, &quot;Sincronizar&quot;) }</span>
-<span class="nc" id="L235">                                IconButton(onClick = { vm.delete(sv.id) }) { Icon(Icons.Filled.Delete, &quot;Eliminar&quot;) }</span>
-<span class="nc" id="L236">                            }</span>
-<span class="nc" id="L237">                        },</span>
+<span class="nc" id="L240">                        },</span>
+<span class="nc" id="L241">                        trailingContent = {</span>
+<span class="nc" id="L242">                            Row {</span>
+<span class="nc" id="L243">                                IconButton(onClick = { renaming = sv.id to sv.name }, modifier = Modifier.testTag(&quot;rename_survey_${sv.id}&quot;)) {</span>
+<span class="nc" id="L244">                                    Icon(Icons.Filled.Edit, &quot;Cambiar nombre&quot;)</span>
+<span class="nc" id="L245">                                }</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">                                if (!sv.synced) IconButton(onClick = { vm.sync(sv.id) }) { Icon(Icons.Filled.CloudUpload, &quot;Sincronizar&quot;) }</span>
+<span class="nc" id="L247">                                IconButton(onClick = { vm.delete(sv.id) }) { Icon(Icons.Filled.Delete, &quot;Eliminar&quot;) }</span>
+<span class="nc" id="L248">                            }</span>
+<span class="nc" id="L249">                        },</span>
                     )
-<span class="nc" id="L239">                }</span>
-<span class="nc" id="L240">            }</span>
-<span class="nc bnc" id="L241" title="All 4 branches missed.">            if (remoteOnly.isNotEmpty()) {</span>
-<span class="nc" id="L242">                item { Text(&quot;En el servidor (otros dispositivos)&quot;, style = MaterialTheme.typography.titleSmall) }</span>
-<span class="nc" id="L243">                items(remoteOnly, key = { &quot;r${it.id}&quot; }) { r -&gt;</span>
-<span class="nc" id="L244">                    Card(Modifier.fillMaxWidth().clickable { vm.importRemote(r, onOpenPlan) }) {</span>
-<span class="nc" id="L245">                        ListItem(</span>
-<span class="nc" id="L246">                            headlineContent = { Text(r.name) },</span>
-<span class="nc" id="L247">                            supportingContent = { Text(&quot;${r.mode} · ${r.areaM2.m2()} · ${r.perimeterM.m()}&quot;) },</span>
-<span class="nc" id="L248">                            leadingContent = { Icon(Icons.Filled.CloudDownload, &quot;Descargar&quot;) },</span>
-                        )
-<span class="nc" id="L250">                    }</span>
 <span class="nc" id="L251">                }</span>
+<span class="nc" id="L252">            }</span>
+<span class="nc bnc" id="L253" title="All 4 branches missed.">            if (remoteOnly.isNotEmpty()) {</span>
+<span class="nc" id="L254">                item { Text(&quot;En el servidor (otros dispositivos)&quot;, style = MaterialTheme.typography.titleSmall) }</span>
+<span class="nc" id="L255">                items(remoteOnly, key = { &quot;r${it.id}&quot; }) { r -&gt;</span>
+<span class="nc" id="L256">                    Card(Modifier.fillMaxWidth().clickable { vm.importRemote(r, onOpenPlan) }) {</span>
+<span class="nc" id="L257">                        ListItem(</span>
+<span class="nc" id="L258">                            headlineContent = { Text(r.name) },</span>
+<span class="nc" id="L259">                            supportingContent = { Text(&quot;${r.mode} · ${r.areaM2.m2()} · ${r.perimeterM.m()}&quot;) },</span>
+<span class="nc" id="L260">                            leadingContent = { Icon(Icons.Filled.CloudDownload, &quot;Descargar&quot;) },</span>
+                        )
+<span class="nc" id="L262">                    }</span>
+<span class="nc" id="L263">                }</span>
             }
-<span class="nc" id="L253">        }</span>
-<span class="nc" id="L254">    }</span>
-<span class="nc" id="L255">}</span>
+<span class="nc" id="L265">        }</span>
+<span class="nc" id="L266">    }</span>
+<span class="nc" id="L267">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

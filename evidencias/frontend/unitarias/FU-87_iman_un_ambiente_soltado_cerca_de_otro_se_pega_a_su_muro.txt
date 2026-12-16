@@ -1,0 +1,20 @@
+ID:                 FU-87
+Nombre:             Imán: un ambiente soltado cerca de otro se pega a su muro
+Tipo:               Unitaria (frontend)
+Requisito:          RF-25 (CU-08)
+Archivo:            com.metrik.app.feature.HouseLayoutTest :: imanPegaAlMuro
+Objetivo:           Verificar que al soltar un ambiente cerca del muro de otro (algo girado y
+                    separado) se alinea con ese muro, queda al espesor del muro y se registra la
+                    unión en el punto donde se soltó.
+Precondiciones:     Ninguna.
+Datos de entrada:   Sala 4×3 m quieta; cocina 2×3 m soltada a 0,4 m del muro derecho de la sala,
+                    girada 8° y 0,5 m más arriba; espesor 0,15 m
+Resultado esperado: Se pega al muro derecho de la sala (muro 2) con su muro izquierdo (muro 4),
+                    paralela, a 0,15 m; los puntos de la unión caen sobre ambos muros; lejos (3 m)
+                    no se pega
+Resultado obtenido: muros=2↔4, ángulo entre muros=180.00°, separación=0.150 m, punto A=Point(x=4.0,
+                    y=1.75), lejos=false
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:28:26
+Captura:            FU-87_iman_un_ambiente_soltado_cerca_de_otro_se_pega_a_su_muro.png

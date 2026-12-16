@@ -1,0 +1,17 @@
+ID:                 FU-130
+Nombre:             El plano DXF queda anclado en el punto de partida del recorrido
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11, RF-13
+Archivo:            com.metrik.app.feature.DxfPlanTest :: ancladoEnElPuntoDePartida
+Objetivo:           Verificar que H1 del recorrido cae exactamente en el punto de partida del plano
+                    (ya no aparece corrido) y que el giro se calcula alrededor de ese punto.
+Precondiciones:     Ninguna.
+Datos de entrada:   Plano 10 × 5 m; recorrido igual pero girado 35° y empezando en (7, -3)
+                    (coordenadas del odómetro)
+Resultado esperado: H1 dibujado en (0, 0); error 0 en todos los hitos, área y perímetro; giro −35°
+Resultado obtenido: H1=Point(x=0.0, y=0.0), errores=[0.0, 0.0, 8.881784197001252E-16, 0.0],
+                    giro=-35.0°
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:13:56
+Captura:            FU-130_el_plano_dxf_queda_anclado_en_el_punto_de_partida_del_recorr.png

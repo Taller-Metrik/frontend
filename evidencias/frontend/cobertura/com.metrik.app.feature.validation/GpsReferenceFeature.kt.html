@@ -44,95 +44,101 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Referencias para terrenos (sin wincha). La imagen satelital se agregará cuando exista el mapa para marcar las esquinas. */
-<span class="nc" id="L48">val GPS_REFERENCES = listOf(</span>
-<span class="nc" id="L49">    &quot;cancha&quot; to &quot;Cancha oficial&quot;,</span>
-<span class="nc" id="L50">    &quot;catastro&quot; to &quot;Catastro / SUNARP&quot;,</span>
-<span class="nc" id="L51">    &quot;rtk&quot; to &quot;GPS profesional&quot;,</span>
+/**
+ * Referencias para terrenos (sin wincha), las mismas del backend (`gps_reference.REFERENCE_TYPES`). Con la imagen
+ * satelital se escribe el área o el perímetro medidos en el mapa (p. ej. Google Earth); con el tramo base, el perímetro
+ * medido con wincha.
+ */
+<span class="fc" id="L52">val GPS_REFERENCES = listOf(</span>
+<span class="fc" id="L53">    &quot;cancha&quot; to &quot;Cancha oficial&quot;,</span>
+<span class="fc" id="L54">    &quot;catastro&quot; to &quot;Catastro / SUNARP&quot;,</span>
+<span class="fc" id="L55">    &quot;satelital&quot; to &quot;Imagen satelital&quot;,</span>
+<span class="fc" id="L56">    &quot;tramo_base&quot; to &quot;Medido con wincha&quot;,</span>
+<span class="fc" id="L57">    &quot;rtk&quot; to &quot;GPS profesional&quot;,</span>
 )
 
-<span class="nc" id="L54">data class GpsReferenceUiState(</span>
-<span class="nc" id="L55">    val survey: LocalSurvey? = null,</span>
-<span class="nc" id="L56">    val type: String = &quot;cancha&quot;,</span>
-<span class="nc" id="L57">    val areaText: String = &quot;&quot;,</span>
-<span class="nc" id="L58">    val perimeterText: String = &quot;&quot;,</span>
-<span class="nc" id="L59">    val loading: Boolean = false,</span>
-<span class="nc" id="L60">    val report: GpsReferenceDto? = null,</span>
-<span class="nc" id="L61">    val error: String? = null,</span>
-<span class="nc" id="L62">)</span>
+<span class="nc" id="L60">data class GpsReferenceUiState(</span>
+<span class="nc" id="L61">    val survey: LocalSurvey? = null,</span>
+<span class="nc" id="L62">    val type: String = &quot;cancha&quot;,</span>
+<span class="nc" id="L63">    val areaText: String = &quot;&quot;,</span>
+<span class="nc" id="L64">    val perimeterText: String = &quot;&quot;,</span>
+<span class="nc" id="L65">    val loading: Boolean = false,</span>
+<span class="nc" id="L66">    val report: GpsReferenceDto? = null,</span>
+<span class="nc" id="L67">    val error: String? = null,</span>
+<span class="nc" id="L68">)</span>
 
-<span class="nc" id="L64">class GpsReferenceViewModel(</span>
-<span class="nc" id="L65">    private val localId: Long,</span>
-<span class="nc" id="L66">    private val surveys: SurveyRepository,</span>
-<span class="nc" id="L67">    private val repo: ValidationRepository,</span>
+<span class="nc" id="L70">class GpsReferenceViewModel(</span>
+<span class="nc" id="L71">    private val localId: Long,</span>
+<span class="nc" id="L72">    private val surveys: SurveyRepository,</span>
+<span class="nc" id="L73">    private val repo: ValidationRepository,</span>
 ) : ViewModel() {
-<span class="nc" id="L69">    private val _state = MutableStateFlow(GpsReferenceUiState())</span>
-<span class="nc" id="L70">    val state: StateFlow&lt;GpsReferenceUiState&gt; = _state</span>
+<span class="nc" id="L75">    private val _state = MutableStateFlow(GpsReferenceUiState())</span>
+<span class="nc" id="L76">    val state: StateFlow&lt;GpsReferenceUiState&gt; = _state</span>
 
-<span class="nc" id="L72">    init { viewModelScope.launch { _state.update { it.copy(survey = surveys.getLocal(localId)) } } }</span>
+<span class="nc" id="L78">    init { viewModelScope.launch { _state.update { it.copy(survey = surveys.getLocal(localId)) } } }</span>
 
-<span class="nc" id="L74">    fun setType(t: String) = _state.update { it.copy(type = t) }</span>
-<span class="nc" id="L75">    fun onArea(t: String) = _state.update { it.copy(areaText = t, error = null) }</span>
-<span class="nc" id="L76">    fun onPerimeter(t: String) = _state.update { it.copy(perimeterText = t, error = null) }</span>
+<span class="nc" id="L80">    fun setType(t: String) = _state.update { it.copy(type = t) }</span>
+<span class="nc" id="L81">    fun onArea(t: String) = _state.update { it.copy(areaText = t, error = null) }</span>
+<span class="nc" id="L82">    fun onPerimeter(t: String) = _state.update { it.copy(perimeterText = t, error = null) }</span>
 
     fun submit() {
-<span class="nc" id="L79">        val s = _state.value</span>
-<span class="nc bnc" id="L80" title="All 2 branches missed.">        val survey = s.survey ?: return</span>
-<span class="nc" id="L81">        val area = s.areaText.replace(',', '.').toDoubleOrNull()</span>
-<span class="nc" id="L82">        val per = s.perimeterText.replace(',', '.').toDoubleOrNull()</span>
-<span class="nc bnc" id="L83" title="All 8 branches missed.">        if ((area == null || area &lt;= 0) &amp;&amp; (per == null || per &lt;= 0)) {</span>
-<span class="nc" id="L84">            _state.update { it.copy(error = &quot;Ingresa el área real o el perímetro real de la referencia&quot;) }</span>
-<span class="nc" id="L85">            return</span>
+<span class="nc" id="L85">        val s = _state.value</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        val survey = s.survey ?: return</span>
+<span class="nc" id="L87">        val area = s.areaText.replace(',', '.').toDoubleOrNull()</span>
+<span class="nc" id="L88">        val per = s.perimeterText.replace(',', '.').toDoubleOrNull()</span>
+<span class="nc bnc" id="L89" title="All 8 branches missed.">        if ((area == null || area &lt;= 0) &amp;&amp; (per == null || per &lt;= 0)) {</span>
+<span class="nc" id="L90">            _state.update { it.copy(error = &quot;Ingresa el área real o el perímetro real de la referencia&quot;) }</span>
+<span class="nc" id="L91">            return</span>
         }
-<span class="nc" id="L87">        _state.update { it.copy(loading = true, error = null) }</span>
-<span class="nc" id="L88">        viewModelScope.launch {</span>
-<span class="nc" id="L89">            runCatching {</span>
-<span class="nc bnc" id="L90" title="All 2 branches missed.">                val synced = if (survey.synced) survey else surveys.sync(survey.id)</span>
-<span class="nc bnc" id="L91" title="All 14 branches missed.">                repo.submitGpsReference(requireNotNull(synced.remoteId), s.type, area?.takeIf { it &gt; 0 }, per?.takeIf { it &gt; 0 })</span>
-<span class="nc bnc" id="L92" title="All 2 branches missed.">            }.onSuccess { r -&gt; _state.update { it.copy(loading = false, report = r) } }</span>
-<span class="nc bnc" id="L93" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(loading = false, error = t.userMessage()) } }</span>
-<span class="nc" id="L94">        }</span>
-<span class="nc" id="L95">    }</span>
+<span class="nc" id="L93">        _state.update { it.copy(loading = true, error = null) }</span>
+<span class="nc" id="L94">        viewModelScope.launch {</span>
+<span class="nc" id="L95">            runCatching {</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">                val synced = if (survey.synced) survey else surveys.sync(survey.id)</span>
+<span class="nc bnc" id="L97" title="All 14 branches missed.">                repo.submitGpsReference(requireNotNull(synced.remoteId), s.type, area?.takeIf { it &gt; 0 }, per?.takeIf { it &gt; 0 })</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            }.onSuccess { r -&gt; _state.update { it.copy(loading = false, report = r) } }</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(loading = false, error = t.userMessage()) } }</span>
+<span class="nc" id="L100">        }</span>
+<span class="nc" id="L101">    }</span>
 }
 
 @Composable
-<span class="nc" id="L99">fun GpsReferenceScreen(vm: GpsReferenceViewModel, onBack: () -&gt; Unit) {</span>
-<span class="nc" id="L100">    val s by vm.state.collectAsStateWithLifecycle()</span>
-<span class="nc" id="L101">    Scaffold(topBar = { MetrikTopBar(&quot;Validar terreno (GPS)&quot;, onBack = onBack) }) { padding -&gt;</span>
-<span class="nc" id="L102">        Column(</span>
-<span class="nc" id="L103">            Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),</span>
-<span class="nc" id="L104">            verticalArrangement = Arrangement.spacedBy(12.dp),</span>
+<span class="nc" id="L105">fun GpsReferenceScreen(vm: GpsReferenceViewModel, onBack: () -&gt; Unit) {</span>
+<span class="nc" id="L106">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L107">    Scaffold(topBar = { MetrikTopBar(&quot;Validar terreno (GPS)&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L108">        Column(</span>
+<span class="nc" id="L109">            Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),</span>
+<span class="nc" id="L110">            verticalArrangement = Arrangement.spacedBy(12.dp),</span>
         ) {
-<span class="nc" id="L106">            Text(&quot;Un terreno no se mide con wincha: compáralo con una referencia confiable.&quot;, style = MaterialTheme.typography.bodyMedium)</span>
-<span class="nc" id="L107">            Text(&quot;¿Con qué lo comparas?&quot;, style = MaterialTheme.typography.titleSmall)</span>
-<span class="nc" id="L108">            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
-<span class="nc" id="L109">                GPS_REFERENCES.forEach { (key, label) -&gt;</span>
-<span class="nc" id="L110">                    FilterChip(selected = s.type == key, onClick = { vm.setType(key) }, label = { Text(label) }, modifier = Modifier.testTag(&quot;ref_$key&quot;))</span>
-<span class="nc" id="L111">                }</span>
-<span class="nc" id="L112">            }</span>
-<span class="nc" id="L113">            OutlinedTextField(s.areaText, vm::onArea, label = { Text(&quot;Área real (m²)&quot;) }, singleLine = true,</span>
-<span class="nc" id="L114">                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;ref_area&quot;))</span>
-<span class="nc" id="L115">            OutlinedTextField(s.perimeterText, vm::onPerimeter, label = { Text(&quot;Perímetro real (m)&quot;) }, singleLine = true,</span>
-<span class="nc" id="L116">                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;ref_perimeter&quot;))</span>
-<span class="nc" id="L117">            ErrorBanner(s.error)</span>
-<span class="nc" id="L118">            LoadingButton(&quot;Calcular margen de error&quot;, s.loading, vm::submit, Modifier.fillMaxWidth().testTag(&quot;ref_submit&quot;))</span>
-<span class="nc bnc" id="L119" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
-<span class="nc" id="L120">                Card(Modifier.fillMaxWidth().testTag(&quot;ref_report&quot;)) {</span>
-<span class="nc" id="L121">                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {</span>
-<span class="nc" id="L122">                        Text(&quot;Resultado · ${r.referenceLabel}&quot;, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc bnc" id="L123" title="All 4 branches missed.">                        StatRow(&quot;Área GPS vs real&quot;, &quot;${r.measuredAreaM2.m2()} vs ${r.realAreaM2?.m2() ?: &quot;—&quot;}&quot;)</span>
-<span class="nc bnc" id="L124" title="All 2 branches missed.">                        r.areaErrorPct?.let { StatRow(&quot;Error de área&quot;, it.pct()) }</span>
-<span class="nc bnc" id="L125" title="All 4 branches missed.">                        StatRow(&quot;Perímetro GPS vs real&quot;, &quot;${r.measuredPerimeterM.m(1)} vs ${r.realPerimeterM?.m(1) ?: &quot;—&quot;}&quot;)</span>
-<span class="nc bnc" id="L126" title="All 2 branches missed.">                        r.perimeterErrorPct?.let { StatRow(&quot;Error de perímetro&quot;, it.pct()) }</span>
-<span class="nc bnc" id="L127" title="All 2 branches missed.">                        r.vertexMaeM?.let { StatRow(&quot;Error medio por esquina&quot;, it.m(1)) }</span>
-<span class="nc bnc" id="L128" title="All 2 branches missed.">                        r.meetsTarget?.let {</span>
-<span class="nc bnc" id="L129" title="All 2 branches missed.">                            Text(if (it) &quot;✔ Cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot; else &quot;✘ No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
-<span class="nc bnc" id="L130" title="All 2 branches missed.">                                color = if (it) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold)</span>
-<span class="nc" id="L131">                        }</span>
-<span class="nc" id="L132">                    }</span>
-<span class="nc" id="L133">                }</span>
-<span class="nc" id="L134">            }</span>
-<span class="nc" id="L135">        }</span>
-<span class="nc" id="L136">    }</span>
-<span class="nc" id="L137">}</span>
+<span class="nc" id="L112">            Text(&quot;Un terreno no se mide con wincha: compáralo con una referencia confiable.&quot;, style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L113">            Text(&quot;¿Con qué lo comparas?&quot;, style = MaterialTheme.typography.titleSmall)</span>
+<span class="nc" id="L114">            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {</span>
+<span class="nc" id="L115">                GPS_REFERENCES.forEach { (key, label) -&gt;</span>
+<span class="nc" id="L116">                    FilterChip(selected = s.type == key, onClick = { vm.setType(key) }, label = { Text(label) }, modifier = Modifier.testTag(&quot;ref_$key&quot;))</span>
+<span class="nc" id="L117">                }</span>
+<span class="nc" id="L118">            }</span>
+<span class="nc" id="L119">            OutlinedTextField(s.areaText, vm::onArea, label = { Text(&quot;Área real (m²)&quot;) }, singleLine = true,</span>
+<span class="nc" id="L120">                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;ref_area&quot;))</span>
+<span class="nc" id="L121">            OutlinedTextField(s.perimeterText, vm::onPerimeter, label = { Text(&quot;Perímetro real (m)&quot;) }, singleLine = true,</span>
+<span class="nc" id="L122">                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;ref_perimeter&quot;))</span>
+<span class="nc" id="L123">            ErrorBanner(s.error)</span>
+<span class="nc" id="L124">            LoadingButton(&quot;Calcular margen de error&quot;, s.loading, vm::submit, Modifier.fillMaxWidth().testTag(&quot;ref_submit&quot;))</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            s.report?.let { r -&gt;</span>
+<span class="nc" id="L126">                Card(Modifier.fillMaxWidth().testTag(&quot;ref_report&quot;)) {</span>
+<span class="nc" id="L127">                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {</span>
+<span class="nc" id="L128">                        Text(&quot;Resultado · ${r.referenceLabel}&quot;, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc bnc" id="L129" title="All 4 branches missed.">                        StatRow(&quot;Área GPS vs real&quot;, &quot;${r.measuredAreaM2.m2()} vs ${r.realAreaM2?.m2() ?: &quot;—&quot;}&quot;)</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                        r.areaErrorPct?.let { StatRow(&quot;Error de área&quot;, it.pct()) }</span>
+<span class="nc bnc" id="L131" title="All 4 branches missed.">                        StatRow(&quot;Perímetro GPS vs real&quot;, &quot;${r.measuredPerimeterM.m(1)} vs ${r.realPerimeterM?.m(1) ?: &quot;—&quot;}&quot;)</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                        r.perimeterErrorPct?.let { StatRow(&quot;Error de perímetro&quot;, it.pct()) }</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">                        r.vertexMaeM?.let { StatRow(&quot;Error medio por esquina&quot;, it.m(1)) }</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                        r.meetsTarget?.let {</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">                            Text(if (it) &quot;✔ Cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot; else &quot;✘ No cumple el objetivo (≤ ${r.targetPct.toInt()} %)&quot;,</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">                                color = if (it) MetrikColors.Ok else MetrikColors.Bad, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L137">                        }</span>
+<span class="nc" id="L138">                    }</span>
+<span class="nc" id="L139">                }</span>
+<span class="nc" id="L140">            }</span>
+<span class="nc" id="L141">        }</span>
+<span class="nc" id="L142">    }</span>
+<span class="nc" id="L143">}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

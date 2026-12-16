@@ -1,0 +1,16 @@
+ID:                 FU-54
+Nombre:             Presupuesto del cerco con precios ingresados
+Tipo:               Unitaria (frontend)
+Requisito:          RF-24 (CU-09)
+Archivo:            com.metrik.app.feature.FenceViewModelTest :: presupuestoConPrecios
+Objetivo:           Verificar que solo se envían precios válidos de partidas presupuestables y que
+                    se muestra el presupuesto.
+Precondiciones:     Ninguna.
+Datos de entrada:   Precios: postes '25', línea '20' (informativa), rollos 'abc'; luego
+                    'Presupuestar'
+Resultado esperado: Se envía solo {posts_total=25.0}; el presupuesto muestra total S/ 4939,48
+Resultado obtenido: precios enviados={posts_total=25.0}, total=4939.48
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:22:43
+Captura:            FU-54_presupuesto_del_cerco_con_precios_ingresados.png

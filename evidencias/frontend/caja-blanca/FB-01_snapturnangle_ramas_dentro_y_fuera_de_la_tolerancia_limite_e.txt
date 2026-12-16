@@ -12,5 +12,5 @@ Resultado esperado: 80→90, 75→90 (borde incluido), 74.9→74.9, 100→90, 0�
 Resultado obtenido: resultados=[90.0, 90.0, 74.9, 90.0, 0.0, 45.0]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:05:20
+Fecha:              2026-12-16 12:59:09
 Captura:            FB-01_snapturnangle_ramas_dentro_y_fuera_de_la_tolerancia_limite_e.png

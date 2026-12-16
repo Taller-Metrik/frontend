@@ -1,0 +1,18 @@
+ID:                 FU-123
+Nombre:             Distancia entre vértices sin equivocarse
+Tipo:               Unitaria (frontend)
+Requisito:          RF-07
+Archivo:            com.metrik.app.feature.ViewModelsTest :: distanciaEntreVertices
+Objetivo:           Verificar que «Desde» y «Hasta» nunca quedan en la misma esquina (distancia 0) y
+                    que el camino por los ejes que se dibuja va primero al este y luego al norte.
+Precondiciones:     Ninguna.
+Datos de entrada:   Aula 5×4 m; Desde V1, Hasta V3; luego Hasta = V1 (la misma que Desde); camino de
+                    (0,0) a (5,4)
+Resultado esperado: Al elegir V1 en «Hasta» se intercambian: Desde V3, Hasta V1; camino (0,0) →
+                    (5,0) → (5,4)
+Resultado obtenido: antes=(0, 2), tras elegir V1 en Hasta=(2, 0), camino=[Point(x=0.0, y=0.0),
+                    Point(x=5.0, y=0.0), Point(x=5.0, y=4.0)]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:11:55
+Captura:            FU-123_distancia_entre_vertices_sin_equivocarse.png

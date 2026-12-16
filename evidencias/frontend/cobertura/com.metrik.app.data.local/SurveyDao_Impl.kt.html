@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.Flow
 <span class="nc" id="L34">  init {</span>
 <span class="nc" id="L35">    this.__db = __db</span>
 <span class="nc" id="L36">    this.__insertAdapterOfSurveyEntity = object : EntityInsertAdapter&lt;SurveyEntity&gt;() {</span>
-<span class="nc" id="L37">      protected override fun createQuery(): String = &quot;INSERT OR ABORT INTO `surveys` (`id`,`projectId`,`name`,`mode`,`pointsJson`,`cornersJson`,`gpsJson`,`captureJson`,`verticesJson`,`areaM2`,`perimeterM`,`scaleDenominator`,`closed`,`remoteId`,`createdAt`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?,?,?)&quot;</span>
+<span class="nc" id="L37">      protected override fun createQuery(): String = &quot;INSERT OR ABORT INTO `surveys` (`id`,`projectId`,`name`,`mode`,`pointsJson`,`cornersJson`,`gpsJson`,`captureJson`,`verticesJson`,`areaM2`,`perimeterM`,`scaleDenominator`,`closed`,`remoteId`,`createdAt`,`stagesJson`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)&quot;</span>
 
       protected override fun bind(statement: SQLiteStatement, entity: SurveyEntity) {
 <span class="nc" id="L40">        statement.bindLong(1, entity.id)</span>
@@ -73,325 +73,358 @@ import kotlinx.coroutines.flow.Flow
 <span class="nc" id="L73">          statement.bindLong(14, _tmpRemoteId.toLong())</span>
         }
 <span class="nc" id="L75">        statement.bindLong(15, entity.createdAt)</span>
-<span class="nc" id="L76">      }</span>
+<span class="nc" id="L76">        val _tmpStagesJson: String? = entity.stagesJson</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (_tmpStagesJson == null) {</span>
+<span class="nc" id="L78">          statement.bindNull(16)</span>
+        } else {
+<span class="nc" id="L80">          statement.bindText(16, _tmpStagesJson)</span>
+        }
+<span class="nc" id="L82">      }</span>
     }
-<span class="nc" id="L78">    this.__updateAdapterOfSurveyEntity = object : EntityDeleteOrUpdateAdapter&lt;SurveyEntity&gt;() {</span>
-<span class="nc" id="L79">      protected override fun createQuery(): String = &quot;UPDATE OR ABORT `surveys` SET `id` = ?,`projectId` = ?,`name` = ?,`mode` = ?,`pointsJson` = ?,`cornersJson` = ?,`gpsJson` = ?,`captureJson` = ?,`verticesJson` = ?,`areaM2` = ?,`perimeterM` = ?,`scaleDenominator` = ?,`closed` = ?,`remoteId` = ?,`createdAt` = ? WHERE `id` = ?&quot;</span>
+<span class="nc" id="L84">    this.__updateAdapterOfSurveyEntity = object : EntityDeleteOrUpdateAdapter&lt;SurveyEntity&gt;() {</span>
+<span class="nc" id="L85">      protected override fun createQuery(): String = &quot;UPDATE OR ABORT `surveys` SET `id` = ?,`projectId` = ?,`name` = ?,`mode` = ?,`pointsJson` = ?,`cornersJson` = ?,`gpsJson` = ?,`captureJson` = ?,`verticesJson` = ?,`areaM2` = ?,`perimeterM` = ?,`scaleDenominator` = ?,`closed` = ?,`remoteId` = ?,`createdAt` = ?,`stagesJson` = ? WHERE `id` = ?&quot;</span>
 
       protected override fun bind(statement: SQLiteStatement, entity: SurveyEntity) {
-<span class="nc" id="L82">        statement.bindLong(1, entity.id)</span>
-<span class="nc" id="L83">        statement.bindLong(2, entity.projectId.toLong())</span>
-<span class="nc" id="L84">        statement.bindText(3, entity.name)</span>
-<span class="nc" id="L85">        statement.bindText(4, entity.mode)</span>
-<span class="nc" id="L86">        statement.bindText(5, entity.pointsJson)</span>
-<span class="nc" id="L87">        val _tmpCornersJson: String? = entity.cornersJson</span>
-<span class="nc bnc" id="L88" title="All 2 branches missed.">        if (_tmpCornersJson == null) {</span>
-<span class="nc" id="L89">          statement.bindNull(6)</span>
+<span class="nc" id="L88">        statement.bindLong(1, entity.id)</span>
+<span class="nc" id="L89">        statement.bindLong(2, entity.projectId.toLong())</span>
+<span class="nc" id="L90">        statement.bindText(3, entity.name)</span>
+<span class="nc" id="L91">        statement.bindText(4, entity.mode)</span>
+<span class="nc" id="L92">        statement.bindText(5, entity.pointsJson)</span>
+<span class="nc" id="L93">        val _tmpCornersJson: String? = entity.cornersJson</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (_tmpCornersJson == null) {</span>
+<span class="nc" id="L95">          statement.bindNull(6)</span>
         } else {
-<span class="nc" id="L91">          statement.bindText(6, _tmpCornersJson)</span>
+<span class="nc" id="L97">          statement.bindText(6, _tmpCornersJson)</span>
         }
-<span class="nc" id="L93">        val _tmpGpsJson: String? = entity.gpsJson</span>
-<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (_tmpGpsJson == null) {</span>
-<span class="nc" id="L95">          statement.bindNull(7)</span>
+<span class="nc" id="L99">        val _tmpGpsJson: String? = entity.gpsJson</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (_tmpGpsJson == null) {</span>
+<span class="nc" id="L101">          statement.bindNull(7)</span>
         } else {
-<span class="nc" id="L97">          statement.bindText(7, _tmpGpsJson)</span>
+<span class="nc" id="L103">          statement.bindText(7, _tmpGpsJson)</span>
         }
-<span class="nc" id="L99">        val _tmpCaptureJson: String? = entity.captureJson</span>
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (_tmpCaptureJson == null) {</span>
-<span class="nc" id="L101">          statement.bindNull(8)</span>
+<span class="nc" id="L105">        val _tmpCaptureJson: String? = entity.captureJson</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (_tmpCaptureJson == null) {</span>
+<span class="nc" id="L107">          statement.bindNull(8)</span>
         } else {
-<span class="nc" id="L103">          statement.bindText(8, _tmpCaptureJson)</span>
+<span class="nc" id="L109">          statement.bindText(8, _tmpCaptureJson)</span>
         }
-<span class="nc" id="L105">        statement.bindText(9, entity.verticesJson)</span>
-<span class="nc" id="L106">        statement.bindDouble(10, entity.areaM2)</span>
-<span class="nc" id="L107">        statement.bindDouble(11, entity.perimeterM)</span>
-<span class="nc" id="L108">        statement.bindLong(12, entity.scaleDenominator.toLong())</span>
-<span class="nc bnc" id="L109" title="All 2 branches missed.">        val _tmp: Int = if (entity.closed) 1 else 0</span>
-<span class="nc" id="L110">        statement.bindLong(13, _tmp.toLong())</span>
-<span class="nc" id="L111">        val _tmpRemoteId: Int? = entity.remoteId</span>
-<span class="nc bnc" id="L112" title="All 2 branches missed.">        if (_tmpRemoteId == null) {</span>
-<span class="nc" id="L113">          statement.bindNull(14)</span>
+<span class="nc" id="L111">        statement.bindText(9, entity.verticesJson)</span>
+<span class="nc" id="L112">        statement.bindDouble(10, entity.areaM2)</span>
+<span class="nc" id="L113">        statement.bindDouble(11, entity.perimeterM)</span>
+<span class="nc" id="L114">        statement.bindLong(12, entity.scaleDenominator.toLong())</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        val _tmp: Int = if (entity.closed) 1 else 0</span>
+<span class="nc" id="L116">        statement.bindLong(13, _tmp.toLong())</span>
+<span class="nc" id="L117">        val _tmpRemoteId: Int? = entity.remoteId</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        if (_tmpRemoteId == null) {</span>
+<span class="nc" id="L119">          statement.bindNull(14)</span>
         } else {
-<span class="nc" id="L115">          statement.bindLong(14, _tmpRemoteId.toLong())</span>
+<span class="nc" id="L121">          statement.bindLong(14, _tmpRemoteId.toLong())</span>
         }
-<span class="nc" id="L117">        statement.bindLong(15, entity.createdAt)</span>
-<span class="nc" id="L118">        statement.bindLong(16, entity.id)</span>
-<span class="nc" id="L119">      }</span>
+<span class="nc" id="L123">        statement.bindLong(15, entity.createdAt)</span>
+<span class="nc" id="L124">        val _tmpStagesJson: String? = entity.stagesJson</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (_tmpStagesJson == null) {</span>
+<span class="nc" id="L126">          statement.bindNull(16)</span>
+        } else {
+<span class="nc" id="L128">          statement.bindText(16, _tmpStagesJson)</span>
+        }
+<span class="nc" id="L130">        statement.bindLong(17, entity.id)</span>
+<span class="nc" id="L131">      }</span>
     }
-<span class="nc" id="L121">  }</span>
+<span class="nc" id="L133">  }</span>
 
-<span class="nc" id="L123">  public override suspend fun insert(entity: SurveyEntity): Long = performSuspending(__db, false, true) { _connection -&gt;</span>
-<span class="nc" id="L124">    val _result: Long = __insertAdapterOfSurveyEntity.insertAndReturnId(_connection, entity)</span>
-<span class="nc" id="L125">    _result</span>
-<span class="nc" id="L126">  }</span>
+<span class="nc" id="L135">  public override suspend fun insert(entity: SurveyEntity): Long = performSuspending(__db, false, true) { _connection -&gt;</span>
+<span class="nc" id="L136">    val _result: Long = __insertAdapterOfSurveyEntity.insertAndReturnId(_connection, entity)</span>
+<span class="nc" id="L137">    _result</span>
+<span class="nc" id="L138">  }</span>
 
-<span class="nc" id="L128">  public override suspend fun update(entity: SurveyEntity): Unit = performSuspending(__db, false, true) { _connection -&gt;</span>
-<span class="nc" id="L129">    __updateAdapterOfSurveyEntity.handle(_connection, entity)</span>
-<span class="nc" id="L130">  }</span>
+<span class="nc" id="L140">  public override suspend fun update(entity: SurveyEntity): Unit = performSuspending(__db, false, true) { _connection -&gt;</span>
+<span class="nc" id="L141">    __updateAdapterOfSurveyEntity.handle(_connection, entity)</span>
+<span class="nc" id="L142">  }</span>
 
   public override suspend fun `get`(id: Long): SurveyEntity? {
-<span class="nc" id="L133">    val _sql: String = &quot;SELECT * FROM surveys WHERE id = ?&quot;</span>
-<span class="nc" id="L134">    return performSuspending(__db, true, false) { _connection -&gt;</span>
-<span class="nc" id="L135">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
-<span class="nc" id="L136">      try {</span>
-<span class="nc" id="L137">        var _argIndex: Int = 1</span>
-<span class="nc" id="L138">        _stmt.bindLong(_argIndex, id)</span>
-<span class="nc" id="L139">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
-<span class="nc" id="L140">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
-<span class="nc" id="L141">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
-<span class="nc" id="L142">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
-<span class="nc" id="L143">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
-<span class="nc" id="L144">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
-<span class="nc" id="L145">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
-<span class="nc" id="L146">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
-<span class="nc" id="L147">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
-<span class="nc" id="L148">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
-<span class="nc" id="L149">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
-<span class="nc" id="L150">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
-<span class="nc" id="L151">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
-<span class="nc" id="L152">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
-<span class="nc" id="L153">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
-<span class="nc" id="L154">        val _result: SurveyEntity?</span>
-<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (_stmt.step()) {</span>
-<span class="nc" id="L156">          val _tmpId: Long</span>
-<span class="nc" id="L157">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
-<span class="nc" id="L158">          val _tmpProjectId: Int</span>
-<span class="nc" id="L159">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
-<span class="nc" id="L160">          val _tmpName: String</span>
-<span class="nc" id="L161">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
-<span class="nc" id="L162">          val _tmpMode: String</span>
-<span class="nc" id="L163">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
-<span class="nc" id="L164">          val _tmpPointsJson: String</span>
-<span class="nc" id="L165">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
-<span class="nc" id="L166">          val _tmpCornersJson: String?</span>
-<span class="nc bnc" id="L167" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
-<span class="nc" id="L168">            _tmpCornersJson = null</span>
+<span class="nc" id="L145">    val _sql: String = &quot;SELECT * FROM surveys WHERE id = ?&quot;</span>
+<span class="nc" id="L146">    return performSuspending(__db, true, false) { _connection -&gt;</span>
+<span class="nc" id="L147">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
+<span class="nc" id="L148">      try {</span>
+<span class="nc" id="L149">        var _argIndex: Int = 1</span>
+<span class="nc" id="L150">        _stmt.bindLong(_argIndex, id)</span>
+<span class="nc" id="L151">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
+<span class="nc" id="L152">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
+<span class="nc" id="L153">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
+<span class="nc" id="L154">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
+<span class="nc" id="L155">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
+<span class="nc" id="L156">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
+<span class="nc" id="L157">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
+<span class="nc" id="L158">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
+<span class="nc" id="L159">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
+<span class="nc" id="L160">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
+<span class="nc" id="L161">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
+<span class="nc" id="L162">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
+<span class="nc" id="L163">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
+<span class="nc" id="L164">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
+<span class="nc" id="L165">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
+<span class="nc" id="L166">        val _columnIndexOfStagesJson: Int = getColumnIndexOrThrow(_stmt, &quot;stagesJson&quot;)</span>
+<span class="nc" id="L167">        val _result: SurveyEntity?</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (_stmt.step()) {</span>
+<span class="nc" id="L169">          val _tmpId: Long</span>
+<span class="nc" id="L170">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
+<span class="nc" id="L171">          val _tmpProjectId: Int</span>
+<span class="nc" id="L172">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
+<span class="nc" id="L173">          val _tmpName: String</span>
+<span class="nc" id="L174">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
+<span class="nc" id="L175">          val _tmpMode: String</span>
+<span class="nc" id="L176">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
+<span class="nc" id="L177">          val _tmpPointsJson: String</span>
+<span class="nc" id="L178">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
+<span class="nc" id="L179">          val _tmpCornersJson: String?</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
+<span class="nc" id="L181">            _tmpCornersJson = null</span>
           } else {
-<span class="nc" id="L170">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
+<span class="nc" id="L183">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
           }
-<span class="nc" id="L172">          val _tmpGpsJson: String?</span>
-<span class="nc bnc" id="L173" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
-<span class="nc" id="L174">            _tmpGpsJson = null</span>
+<span class="nc" id="L185">          val _tmpGpsJson: String?</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
+<span class="nc" id="L187">            _tmpGpsJson = null</span>
           } else {
-<span class="nc" id="L176">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
+<span class="nc" id="L189">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
           }
-<span class="nc" id="L178">          val _tmpCaptureJson: String?</span>
-<span class="nc bnc" id="L179" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
-<span class="nc" id="L180">            _tmpCaptureJson = null</span>
+<span class="nc" id="L191">          val _tmpCaptureJson: String?</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
+<span class="nc" id="L193">            _tmpCaptureJson = null</span>
           } else {
-<span class="nc" id="L182">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
+<span class="nc" id="L195">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
           }
-<span class="nc" id="L184">          val _tmpVerticesJson: String</span>
-<span class="nc" id="L185">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
-<span class="nc" id="L186">          val _tmpAreaM2: Double</span>
-<span class="nc" id="L187">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
-<span class="nc" id="L188">          val _tmpPerimeterM: Double</span>
-<span class="nc" id="L189">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
-<span class="nc" id="L190">          val _tmpScaleDenominator: Int</span>
-<span class="nc" id="L191">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
-<span class="nc" id="L192">          val _tmpClosed: Boolean</span>
-<span class="nc" id="L193">          val _tmp: Int</span>
-<span class="nc" id="L194">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
-<span class="nc bnc" id="L195" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
-<span class="nc" id="L196">          val _tmpRemoteId: Int?</span>
-<span class="nc bnc" id="L197" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
-<span class="nc" id="L198">            _tmpRemoteId = null</span>
+<span class="nc" id="L197">          val _tmpVerticesJson: String</span>
+<span class="nc" id="L198">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
+<span class="nc" id="L199">          val _tmpAreaM2: Double</span>
+<span class="nc" id="L200">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
+<span class="nc" id="L201">          val _tmpPerimeterM: Double</span>
+<span class="nc" id="L202">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
+<span class="nc" id="L203">          val _tmpScaleDenominator: Int</span>
+<span class="nc" id="L204">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
+<span class="nc" id="L205">          val _tmpClosed: Boolean</span>
+<span class="nc" id="L206">          val _tmp: Int</span>
+<span class="nc" id="L207">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
+<span class="nc" id="L209">          val _tmpRemoteId: Int?</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
+<span class="nc" id="L211">            _tmpRemoteId = null</span>
           } else {
-<span class="nc" id="L200">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
+<span class="nc" id="L213">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
           }
-<span class="nc" id="L202">          val _tmpCreatedAt: Long</span>
-<span class="nc" id="L203">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
-<span class="nc" id="L204">          _result = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt)</span>
+<span class="nc" id="L215">          val _tmpCreatedAt: Long</span>
+<span class="nc" id="L216">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
+<span class="nc" id="L217">          val _tmpStagesJson: String?</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfStagesJson)) {</span>
+<span class="nc" id="L219">            _tmpStagesJson = null</span>
+          } else {
+<span class="nc" id="L221">            _tmpStagesJson = _stmt.getText(_columnIndexOfStagesJson)</span>
+          }
+<span class="nc" id="L223">          _result = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt,_tmpStagesJson)</span>
         } else {
-<span class="nc" id="L206">          _result = null</span>
+<span class="nc" id="L225">          _result = null</span>
         }
-<span class="nc" id="L208">        _result</span>
+<span class="nc" id="L227">        _result</span>
       } finally {
-<span class="nc" id="L210">        _stmt.close()</span>
-<span class="nc" id="L211">      }</span>
+<span class="nc" id="L229">        _stmt.close()</span>
+<span class="nc" id="L230">      }</span>
     }
   }
 
   public override fun observeByProject(projectId: Int): Flow&lt;List&lt;SurveyEntity&gt;&gt; {
-<span class="nc" id="L216">    val _sql: String = &quot;SELECT * FROM surveys WHERE projectId = ? ORDER BY createdAt DESC&quot;</span>
-<span class="nc" id="L217">    return createFlow(__db, false, arrayOf(&quot;surveys&quot;)) { _connection -&gt;</span>
-<span class="nc" id="L218">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
-<span class="nc" id="L219">      try {</span>
-<span class="nc" id="L220">        var _argIndex: Int = 1</span>
-<span class="nc" id="L221">        _stmt.bindLong(_argIndex, projectId.toLong())</span>
-<span class="nc" id="L222">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
-<span class="nc" id="L223">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
-<span class="nc" id="L224">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
-<span class="nc" id="L225">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
-<span class="nc" id="L226">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
-<span class="nc" id="L227">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
-<span class="nc" id="L228">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
-<span class="nc" id="L229">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
-<span class="nc" id="L230">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
-<span class="nc" id="L231">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
-<span class="nc" id="L232">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
-<span class="nc" id="L233">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
-<span class="nc" id="L234">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
-<span class="nc" id="L235">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
-<span class="nc" id="L236">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
-<span class="nc" id="L237">        val _result: MutableList&lt;SurveyEntity&gt; = mutableListOf()</span>
-<span class="nc bnc" id="L238" title="All 2 branches missed.">        while (_stmt.step()) {</span>
-<span class="nc" id="L239">          val _item: SurveyEntity</span>
-<span class="nc" id="L240">          val _tmpId: Long</span>
-<span class="nc" id="L241">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
-<span class="nc" id="L242">          val _tmpProjectId: Int</span>
-<span class="nc" id="L243">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
-<span class="nc" id="L244">          val _tmpName: String</span>
-<span class="nc" id="L245">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
-<span class="nc" id="L246">          val _tmpMode: String</span>
-<span class="nc" id="L247">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
-<span class="nc" id="L248">          val _tmpPointsJson: String</span>
-<span class="nc" id="L249">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
-<span class="nc" id="L250">          val _tmpCornersJson: String?</span>
-<span class="nc bnc" id="L251" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
-<span class="nc" id="L252">            _tmpCornersJson = null</span>
+<span class="nc" id="L235">    val _sql: String = &quot;SELECT * FROM surveys WHERE projectId = ? ORDER BY createdAt DESC&quot;</span>
+<span class="nc" id="L236">    return createFlow(__db, false, arrayOf(&quot;surveys&quot;)) { _connection -&gt;</span>
+<span class="nc" id="L237">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
+<span class="nc" id="L238">      try {</span>
+<span class="nc" id="L239">        var _argIndex: Int = 1</span>
+<span class="nc" id="L240">        _stmt.bindLong(_argIndex, projectId.toLong())</span>
+<span class="nc" id="L241">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
+<span class="nc" id="L242">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
+<span class="nc" id="L243">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
+<span class="nc" id="L244">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
+<span class="nc" id="L245">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
+<span class="nc" id="L246">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
+<span class="nc" id="L247">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
+<span class="nc" id="L248">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
+<span class="nc" id="L249">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
+<span class="nc" id="L250">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
+<span class="nc" id="L251">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
+<span class="nc" id="L252">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
+<span class="nc" id="L253">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
+<span class="nc" id="L254">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
+<span class="nc" id="L255">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
+<span class="nc" id="L256">        val _columnIndexOfStagesJson: Int = getColumnIndexOrThrow(_stmt, &quot;stagesJson&quot;)</span>
+<span class="nc" id="L257">        val _result: MutableList&lt;SurveyEntity&gt; = mutableListOf()</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        while (_stmt.step()) {</span>
+<span class="nc" id="L259">          val _item: SurveyEntity</span>
+<span class="nc" id="L260">          val _tmpId: Long</span>
+<span class="nc" id="L261">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
+<span class="nc" id="L262">          val _tmpProjectId: Int</span>
+<span class="nc" id="L263">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
+<span class="nc" id="L264">          val _tmpName: String</span>
+<span class="nc" id="L265">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
+<span class="nc" id="L266">          val _tmpMode: String</span>
+<span class="nc" id="L267">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
+<span class="nc" id="L268">          val _tmpPointsJson: String</span>
+<span class="nc" id="L269">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
+<span class="nc" id="L270">          val _tmpCornersJson: String?</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
+<span class="nc" id="L272">            _tmpCornersJson = null</span>
           } else {
-<span class="nc" id="L254">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
+<span class="nc" id="L274">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
           }
-<span class="nc" id="L256">          val _tmpGpsJson: String?</span>
-<span class="nc bnc" id="L257" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
-<span class="nc" id="L258">            _tmpGpsJson = null</span>
+<span class="nc" id="L276">          val _tmpGpsJson: String?</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
+<span class="nc" id="L278">            _tmpGpsJson = null</span>
           } else {
-<span class="nc" id="L260">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
+<span class="nc" id="L280">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
           }
-<span class="nc" id="L262">          val _tmpCaptureJson: String?</span>
-<span class="nc bnc" id="L263" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
-<span class="nc" id="L264">            _tmpCaptureJson = null</span>
+<span class="nc" id="L282">          val _tmpCaptureJson: String?</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
+<span class="nc" id="L284">            _tmpCaptureJson = null</span>
           } else {
-<span class="nc" id="L266">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
+<span class="nc" id="L286">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
           }
-<span class="nc" id="L268">          val _tmpVerticesJson: String</span>
-<span class="nc" id="L269">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
-<span class="nc" id="L270">          val _tmpAreaM2: Double</span>
-<span class="nc" id="L271">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
-<span class="nc" id="L272">          val _tmpPerimeterM: Double</span>
-<span class="nc" id="L273">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
-<span class="nc" id="L274">          val _tmpScaleDenominator: Int</span>
-<span class="nc" id="L275">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
-<span class="nc" id="L276">          val _tmpClosed: Boolean</span>
-<span class="nc" id="L277">          val _tmp: Int</span>
-<span class="nc" id="L278">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
-<span class="nc bnc" id="L279" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
-<span class="nc" id="L280">          val _tmpRemoteId: Int?</span>
-<span class="nc bnc" id="L281" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
-<span class="nc" id="L282">            _tmpRemoteId = null</span>
+<span class="nc" id="L288">          val _tmpVerticesJson: String</span>
+<span class="nc" id="L289">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
+<span class="nc" id="L290">          val _tmpAreaM2: Double</span>
+<span class="nc" id="L291">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
+<span class="nc" id="L292">          val _tmpPerimeterM: Double</span>
+<span class="nc" id="L293">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
+<span class="nc" id="L294">          val _tmpScaleDenominator: Int</span>
+<span class="nc" id="L295">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
+<span class="nc" id="L296">          val _tmpClosed: Boolean</span>
+<span class="nc" id="L297">          val _tmp: Int</span>
+<span class="nc" id="L298">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
+<span class="nc bnc" id="L299" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
+<span class="nc" id="L300">          val _tmpRemoteId: Int?</span>
+<span class="nc bnc" id="L301" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
+<span class="nc" id="L302">            _tmpRemoteId = null</span>
           } else {
-<span class="nc" id="L284">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
+<span class="nc" id="L304">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
           }
-<span class="nc" id="L286">          val _tmpCreatedAt: Long</span>
-<span class="nc" id="L287">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
-<span class="nc" id="L288">          _item = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt)</span>
-<span class="nc" id="L289">          _result.add(_item)</span>
+<span class="nc" id="L306">          val _tmpCreatedAt: Long</span>
+<span class="nc" id="L307">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
+<span class="nc" id="L308">          val _tmpStagesJson: String?</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfStagesJson)) {</span>
+<span class="nc" id="L310">            _tmpStagesJson = null</span>
+          } else {
+<span class="nc" id="L312">            _tmpStagesJson = _stmt.getText(_columnIndexOfStagesJson)</span>
+          }
+<span class="nc" id="L314">          _item = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt,_tmpStagesJson)</span>
+<span class="nc" id="L315">          _result.add(_item)</span>
         }
-<span class="nc" id="L291">        _result</span>
+<span class="nc" id="L317">        _result</span>
       } finally {
-<span class="nc" id="L293">        _stmt.close()</span>
-<span class="nc" id="L294">      }</span>
+<span class="nc" id="L319">        _stmt.close()</span>
+<span class="nc" id="L320">      }</span>
     }
   }
 
   public override suspend fun pending(): List&lt;SurveyEntity&gt; {
-<span class="nc" id="L299">    val _sql: String = &quot;SELECT * FROM surveys WHERE remoteId IS NULL ORDER BY createdAt&quot;</span>
-<span class="nc" id="L300">    return performSuspending(__db, true, false) { _connection -&gt;</span>
-<span class="nc" id="L301">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
-<span class="nc" id="L302">      try {</span>
-<span class="nc" id="L303">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
-<span class="nc" id="L304">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
-<span class="nc" id="L305">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
-<span class="nc" id="L306">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
-<span class="nc" id="L307">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
-<span class="nc" id="L308">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
-<span class="nc" id="L309">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
-<span class="nc" id="L310">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
-<span class="nc" id="L311">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
-<span class="nc" id="L312">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
-<span class="nc" id="L313">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
-<span class="nc" id="L314">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
-<span class="nc" id="L315">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
-<span class="nc" id="L316">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
-<span class="nc" id="L317">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
-<span class="nc" id="L318">        val _result: MutableList&lt;SurveyEntity&gt; = mutableListOf()</span>
-<span class="nc bnc" id="L319" title="All 2 branches missed.">        while (_stmt.step()) {</span>
-<span class="nc" id="L320">          val _item: SurveyEntity</span>
-<span class="nc" id="L321">          val _tmpId: Long</span>
-<span class="nc" id="L322">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
-<span class="nc" id="L323">          val _tmpProjectId: Int</span>
-<span class="nc" id="L324">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
-<span class="nc" id="L325">          val _tmpName: String</span>
-<span class="nc" id="L326">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
-<span class="nc" id="L327">          val _tmpMode: String</span>
-<span class="nc" id="L328">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
-<span class="nc" id="L329">          val _tmpPointsJson: String</span>
-<span class="nc" id="L330">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
-<span class="nc" id="L331">          val _tmpCornersJson: String?</span>
-<span class="nc bnc" id="L332" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
-<span class="nc" id="L333">            _tmpCornersJson = null</span>
+<span class="nc" id="L325">    val _sql: String = &quot;SELECT * FROM surveys WHERE remoteId IS NULL ORDER BY createdAt&quot;</span>
+<span class="nc" id="L326">    return performSuspending(__db, true, false) { _connection -&gt;</span>
+<span class="nc" id="L327">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
+<span class="nc" id="L328">      try {</span>
+<span class="nc" id="L329">        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, &quot;id&quot;)</span>
+<span class="nc" id="L330">        val _columnIndexOfProjectId: Int = getColumnIndexOrThrow(_stmt, &quot;projectId&quot;)</span>
+<span class="nc" id="L331">        val _columnIndexOfName: Int = getColumnIndexOrThrow(_stmt, &quot;name&quot;)</span>
+<span class="nc" id="L332">        val _columnIndexOfMode: Int = getColumnIndexOrThrow(_stmt, &quot;mode&quot;)</span>
+<span class="nc" id="L333">        val _columnIndexOfPointsJson: Int = getColumnIndexOrThrow(_stmt, &quot;pointsJson&quot;)</span>
+<span class="nc" id="L334">        val _columnIndexOfCornersJson: Int = getColumnIndexOrThrow(_stmt, &quot;cornersJson&quot;)</span>
+<span class="nc" id="L335">        val _columnIndexOfGpsJson: Int = getColumnIndexOrThrow(_stmt, &quot;gpsJson&quot;)</span>
+<span class="nc" id="L336">        val _columnIndexOfCaptureJson: Int = getColumnIndexOrThrow(_stmt, &quot;captureJson&quot;)</span>
+<span class="nc" id="L337">        val _columnIndexOfVerticesJson: Int = getColumnIndexOrThrow(_stmt, &quot;verticesJson&quot;)</span>
+<span class="nc" id="L338">        val _columnIndexOfAreaM2: Int = getColumnIndexOrThrow(_stmt, &quot;areaM2&quot;)</span>
+<span class="nc" id="L339">        val _columnIndexOfPerimeterM: Int = getColumnIndexOrThrow(_stmt, &quot;perimeterM&quot;)</span>
+<span class="nc" id="L340">        val _columnIndexOfScaleDenominator: Int = getColumnIndexOrThrow(_stmt, &quot;scaleDenominator&quot;)</span>
+<span class="nc" id="L341">        val _columnIndexOfClosed: Int = getColumnIndexOrThrow(_stmt, &quot;closed&quot;)</span>
+<span class="nc" id="L342">        val _columnIndexOfRemoteId: Int = getColumnIndexOrThrow(_stmt, &quot;remoteId&quot;)</span>
+<span class="nc" id="L343">        val _columnIndexOfCreatedAt: Int = getColumnIndexOrThrow(_stmt, &quot;createdAt&quot;)</span>
+<span class="nc" id="L344">        val _columnIndexOfStagesJson: Int = getColumnIndexOrThrow(_stmt, &quot;stagesJson&quot;)</span>
+<span class="nc" id="L345">        val _result: MutableList&lt;SurveyEntity&gt; = mutableListOf()</span>
+<span class="nc bnc" id="L346" title="All 2 branches missed.">        while (_stmt.step()) {</span>
+<span class="nc" id="L347">          val _item: SurveyEntity</span>
+<span class="nc" id="L348">          val _tmpId: Long</span>
+<span class="nc" id="L349">          _tmpId = _stmt.getLong(_columnIndexOfId)</span>
+<span class="nc" id="L350">          val _tmpProjectId: Int</span>
+<span class="nc" id="L351">          _tmpProjectId = _stmt.getLong(_columnIndexOfProjectId).toInt()</span>
+<span class="nc" id="L352">          val _tmpName: String</span>
+<span class="nc" id="L353">          _tmpName = _stmt.getText(_columnIndexOfName)</span>
+<span class="nc" id="L354">          val _tmpMode: String</span>
+<span class="nc" id="L355">          _tmpMode = _stmt.getText(_columnIndexOfMode)</span>
+<span class="nc" id="L356">          val _tmpPointsJson: String</span>
+<span class="nc" id="L357">          _tmpPointsJson = _stmt.getText(_columnIndexOfPointsJson)</span>
+<span class="nc" id="L358">          val _tmpCornersJson: String?</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCornersJson)) {</span>
+<span class="nc" id="L360">            _tmpCornersJson = null</span>
           } else {
-<span class="nc" id="L335">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
+<span class="nc" id="L362">            _tmpCornersJson = _stmt.getText(_columnIndexOfCornersJson)</span>
           }
-<span class="nc" id="L337">          val _tmpGpsJson: String?</span>
-<span class="nc bnc" id="L338" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
-<span class="nc" id="L339">            _tmpGpsJson = null</span>
+<span class="nc" id="L364">          val _tmpGpsJson: String?</span>
+<span class="nc bnc" id="L365" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfGpsJson)) {</span>
+<span class="nc" id="L366">            _tmpGpsJson = null</span>
           } else {
-<span class="nc" id="L341">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
+<span class="nc" id="L368">            _tmpGpsJson = _stmt.getText(_columnIndexOfGpsJson)</span>
           }
-<span class="nc" id="L343">          val _tmpCaptureJson: String?</span>
-<span class="nc bnc" id="L344" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
-<span class="nc" id="L345">            _tmpCaptureJson = null</span>
+<span class="nc" id="L370">          val _tmpCaptureJson: String?</span>
+<span class="nc bnc" id="L371" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfCaptureJson)) {</span>
+<span class="nc" id="L372">            _tmpCaptureJson = null</span>
           } else {
-<span class="nc" id="L347">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
+<span class="nc" id="L374">            _tmpCaptureJson = _stmt.getText(_columnIndexOfCaptureJson)</span>
           }
-<span class="nc" id="L349">          val _tmpVerticesJson: String</span>
-<span class="nc" id="L350">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
-<span class="nc" id="L351">          val _tmpAreaM2: Double</span>
-<span class="nc" id="L352">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
-<span class="nc" id="L353">          val _tmpPerimeterM: Double</span>
-<span class="nc" id="L354">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
-<span class="nc" id="L355">          val _tmpScaleDenominator: Int</span>
-<span class="nc" id="L356">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
-<span class="nc" id="L357">          val _tmpClosed: Boolean</span>
-<span class="nc" id="L358">          val _tmp: Int</span>
-<span class="nc" id="L359">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
-<span class="nc bnc" id="L360" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
-<span class="nc" id="L361">          val _tmpRemoteId: Int?</span>
-<span class="nc bnc" id="L362" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
-<span class="nc" id="L363">            _tmpRemoteId = null</span>
+<span class="nc" id="L376">          val _tmpVerticesJson: String</span>
+<span class="nc" id="L377">          _tmpVerticesJson = _stmt.getText(_columnIndexOfVerticesJson)</span>
+<span class="nc" id="L378">          val _tmpAreaM2: Double</span>
+<span class="nc" id="L379">          _tmpAreaM2 = _stmt.getDouble(_columnIndexOfAreaM2)</span>
+<span class="nc" id="L380">          val _tmpPerimeterM: Double</span>
+<span class="nc" id="L381">          _tmpPerimeterM = _stmt.getDouble(_columnIndexOfPerimeterM)</span>
+<span class="nc" id="L382">          val _tmpScaleDenominator: Int</span>
+<span class="nc" id="L383">          _tmpScaleDenominator = _stmt.getLong(_columnIndexOfScaleDenominator).toInt()</span>
+<span class="nc" id="L384">          val _tmpClosed: Boolean</span>
+<span class="nc" id="L385">          val _tmp: Int</span>
+<span class="nc" id="L386">          _tmp = _stmt.getLong(_columnIndexOfClosed).toInt()</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">          _tmpClosed = _tmp != 0</span>
+<span class="nc" id="L388">          val _tmpRemoteId: Int?</span>
+<span class="nc bnc" id="L389" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfRemoteId)) {</span>
+<span class="nc" id="L390">            _tmpRemoteId = null</span>
           } else {
-<span class="nc" id="L365">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
+<span class="nc" id="L392">            _tmpRemoteId = _stmt.getLong(_columnIndexOfRemoteId).toInt()</span>
           }
-<span class="nc" id="L367">          val _tmpCreatedAt: Long</span>
-<span class="nc" id="L368">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
-<span class="nc" id="L369">          _item = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt)</span>
-<span class="nc" id="L370">          _result.add(_item)</span>
+<span class="nc" id="L394">          val _tmpCreatedAt: Long</span>
+<span class="nc" id="L395">          _tmpCreatedAt = _stmt.getLong(_columnIndexOfCreatedAt)</span>
+<span class="nc" id="L396">          val _tmpStagesJson: String?</span>
+<span class="nc bnc" id="L397" title="All 2 branches missed.">          if (_stmt.isNull(_columnIndexOfStagesJson)) {</span>
+<span class="nc" id="L398">            _tmpStagesJson = null</span>
+          } else {
+<span class="nc" id="L400">            _tmpStagesJson = _stmt.getText(_columnIndexOfStagesJson)</span>
+          }
+<span class="nc" id="L402">          _item = SurveyEntity(_tmpId,_tmpProjectId,_tmpName,_tmpMode,_tmpPointsJson,_tmpCornersJson,_tmpGpsJson,_tmpCaptureJson,_tmpVerticesJson,_tmpAreaM2,_tmpPerimeterM,_tmpScaleDenominator,_tmpClosed,_tmpRemoteId,_tmpCreatedAt,_tmpStagesJson)</span>
+<span class="nc" id="L403">          _result.add(_item)</span>
         }
-<span class="nc" id="L372">        _result</span>
+<span class="nc" id="L405">        _result</span>
       } finally {
-<span class="nc" id="L374">        _stmt.close()</span>
-<span class="nc" id="L375">      }</span>
+<span class="nc" id="L407">        _stmt.close()</span>
+<span class="nc" id="L408">      }</span>
     }
   }
 
   public override suspend fun delete(id: Long) {
-<span class="nc" id="L380">    val _sql: String = &quot;DELETE FROM surveys WHERE id = ?&quot;</span>
-<span class="nc" id="L381">    return performSuspending(__db, false, true) { _connection -&gt;</span>
-<span class="nc" id="L382">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
-<span class="nc" id="L383">      try {</span>
-<span class="nc" id="L384">        var _argIndex: Int = 1</span>
-<span class="nc" id="L385">        _stmt.bindLong(_argIndex, id)</span>
-<span class="nc" id="L386">        _stmt.step()</span>
+<span class="nc" id="L413">    val _sql: String = &quot;DELETE FROM surveys WHERE id = ?&quot;</span>
+<span class="nc" id="L414">    return performSuspending(__db, false, true) { _connection -&gt;</span>
+<span class="nc" id="L415">      val _stmt: SQLiteStatement = _connection.prepare(_sql)</span>
+<span class="nc" id="L416">      try {</span>
+<span class="nc" id="L417">        var _argIndex: Int = 1</span>
+<span class="nc" id="L418">        _stmt.bindLong(_argIndex, id)</span>
+<span class="nc" id="L419">        _stmt.step()</span>
       } finally {
-<span class="nc" id="L388">        _stmt.close()</span>
+<span class="nc" id="L421">        _stmt.close()</span>
       }
-<span class="nc" id="L390">    }</span>
+<span class="nc" id="L423">    }</span>
   }
 
   public companion object {
-<span class="nc" id="L394">    public fun getRequiredConverters(): List&lt;KClass&lt;*&gt;&gt; = emptyList()</span>
+<span class="nc" id="L427">    public fun getRequiredConverters(): List&lt;KClass&lt;*&gt;&gt; = emptyList()</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

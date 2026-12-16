@@ -1,0 +1,18 @@
+ID:                 FU-134
+Nombre:             Cancelar la importación del plano DXF
+Tipo:               Unitaria (frontend)
+Requisito:          RF-11
+Archivo:            com.metrik.app.feature.DxfComparisonSaveTest :: cancelarImportacion
+Objetivo:           Verificar que mientras el servidor lee el plano se puede cancelar, que no queda
+                    ningún plano a medias y que la respuesta que llega tarde se ignora.
+Precondiciones:     Ninguna.
+Datos de entrada:   Importar 'lote.dxf' con el servidor demorado; tocar «Cancelar importación»;
+                    luego el servidor responde
+Resultado esperado: Durante la lectura: importando y aviso al salir; tras cancelar: sin plano, sin
+                    aviso, mensaje «Importación cancelada»
+Resultado obtenido: durante: importando=true, aviso=true; después: plano=null, importando=false,
+                    aviso=false, mensaje=Importación cancelada
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:14:34
+Captura:            FU-134_cancelar_la_importacion_del_plano_dxf.png

@@ -1,0 +1,16 @@
+ID:                 FU-60
+Nombre:             Presupuesto de acabados desactualizado
+Tipo:               Unitaria (frontend)
+Requisito:          RF-22 / RF-23
+Archivo:            com.metrik.app.feature.FinishesViewModelTest :: presupuestoDesactualizado
+Objetivo:           Verificar que el metrado y el presupuesto anteriores se borran al cambiar la
+                    altura, la mano de obra o un precio del catálogo, porque ya no corresponden.
+Precondiciones:     Ninguna.
+Datos de entrada:   Metrado calculado; luego altura '2,70'; recalculado; luego precio propio del
+                    cemento '28'
+Resultado esperado: El resultado queda vacío después de cada cambio
+Resultado obtenido: resultado tras altura=null, tras precio=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:23:36
+Captura:            FU-60_presupuesto_de_acabados_desactualizado.png

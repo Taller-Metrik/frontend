@@ -1,0 +1,15 @@
+ID:                 FU-118
+Nombre:             Todas las referencias de terreno del backend
+Tipo:               Unitaria (frontend)
+Requisito:          RF-13, RF-14 (CU-06)
+Archivo:            com.metrik.app.feature.ModosYReferenciasTest :: referenciasDeTerreno
+Objetivo:           Verificar que la validación de terrenos ofrece los cinco tipos de referencia que
+                    acepta el backend.
+Precondiciones:     Ninguna.
+Datos de entrada:   Lista GPS_REFERENCES de la pantalla «Validar terreno»
+Resultado esperado: cancha, catastro, satelital, tramo_base y rtk, sin repetidos
+Resultado obtenido: claves=[cancha, catastro, satelital, tramo_base, rtk]
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:10:07
+Captura:            FU-118_todas_las_referencias_de_terreno_del_backend.png

@@ -13,5 +13,5 @@ Resultado obtenido: fase=FINISHED, simple=false, error=El terreno se cruza consi
                     borde sin volver por el mismo camino y vuelve al inicio (EX-06).
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:18:42
+Fecha:              2026-12-16 13:25:38
 Captura:            FU-72_terreno_gps_que_se_cruza_consigo_mismo.png

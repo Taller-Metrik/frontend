@@ -1,0 +1,18 @@
+ID:                 FU-51
+Nombre:             Descargar el informe técnico desde el plano
+Tipo:               Unitaria (frontend)
+Requisito:          RF-28 (CU-10)
+Archivo:            com.metrik.app.feature.ReportExportTest :: descargarInforme
+Objetivo:           Verificar que el botón sincroniza el recorrido si hace falta, pide el PDF al
+                    servidor y lo guarda.
+Precondiciones:     Ninguna.
+Datos de entrada:   Recorrido 'Aula Ñandú 2' solo en el celular; el servidor devuelve un PDF
+Resultado esperado: Se sincroniza, se pide el informe del id remoto y se guarda
+                    metrik_informe_aula_nandu_2.pdf con los bytes recibidos
+Resultado obtenido: pedido para id=[100], archivos=[metrik_informe_aula_nandu_2.pdf],
+                    mensaje=Informe técnico guardado en
+                    Descargas/MetriK/metrik_informe_aula_nandu_2.pdf, error=null
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:22:15
+Captura:            FU-51_descargar_el_informe_tecnico_desde_el_plano.png

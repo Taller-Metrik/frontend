@@ -10,5 +10,5 @@ Resultado esperado: closed=false y polígono de 4 vértices con 20 m²
 Resultado obtenido: closed=false, vértices=4, área=20.0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 12:10:12
+Fecha:              2026-12-16 13:06:27
 Captura:            FU-07_recorrido_que_no_se_cierra.png

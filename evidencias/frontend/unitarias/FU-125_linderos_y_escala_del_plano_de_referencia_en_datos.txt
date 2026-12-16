@@ -1,0 +1,19 @@
+ID:                 FU-125
+Nombre:             Linderos y escala del plano de referencia en datos
+Tipo:               Unitaria (frontend)
+Requisito:          RF-10
+Archivo:            com.metrik.app.feature.ScaledMapTest :: linderosYEquivalencia
+Objetivo:           Verificar la lista de linderos que se dibuja y se lista (de qué hito a qué hito,
+                    largo real y en el plano) y la equivalencia de la escala que acompaña a los
+                    chips.
+Precondiciones:     Ninguna.
+Datos de entrada:   Terreno 10 × 5 m (H1 a H4); escala 1:500
+Resultado esperado: H1→H2 10 m = 2,0 cm; H2→H3 5 m = 1,0 cm; H4→H1 cierra en H1; 1 cm = 5.00 m
+Resultado obtenido: linderos=[Lindero(from=0, to=1, lengthM=10.0, paperCm=2.0), Lindero(from=1,
+                    to=2, lengthM=5.0, paperCm=1.0), Lindero(from=2, to=3, lengthM=10.0,
+                    paperCm=2.0), Lindero(from=3, to=0, lengthM=5.0, paperCm=1.0)], equivalencia=1
+                    cm = 5.00 m
+Estado:             APROBADO
+Entorno:            JVM (Gradle testDebugUnitTest)
+Fecha:              2026-12-16 13:12:40
+Captura:            FU-125_linderos_y_escala_del_plano_de_referencia_en_datos.png
