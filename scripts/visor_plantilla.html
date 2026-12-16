@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetriK · Pruebas ejecutadas</title>
+<style>
+  :root { --ok:#1a7f4b; --bad:#c62828; --warn:#b26a00; --mut:#667085; --bg:#f6f7f9; --line:#e3e6ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:#1d2433; }
+  header { background:#12202f; color:#fff; padding:18px 28px; }
+  header h1 { margin:0 0 4px; font-size:20px; }
+  header p { margin:0; color:#b8c4d3; font-size:13px; }
+  main { max-width:1200px; margin:0 auto; padding:20px 28px 60px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card b { display:block; font-size:24px; }
+  .card span { color:var(--mut); font-size:12px; }
+  h2 { font-size:15px; margin:24px 0 8px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { padding:7px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef1f5; font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--mut); cursor:pointer; user-select:none; }
+  tr.fila { cursor:pointer; } tr.fila:hover { background:#f1f6ff; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pt { display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:3px; vertical-align:middle; }
+  .aprobada { background:var(--ok); } .fallida, .error { background:var(--bad); } .omitida { background:#9aa4b2; } .ausente { background:#ddd; }
+  .tag { padding:1px 8px; border-radius:10px; font-size:12px; color:#fff; }
+  .tag.ok { background:var(--ok); } .tag.bad { background:var(--bad); } .tag.warn { background:var(--warn); } .tag.sk { background:#9aa4b2; }
+  .barra { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 10px; align-items:center; }
+  input[type=search], select { padding:7px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff; }
+  input[type=search] { min-width:260px; }
+  tr.det td { background:#fafbfc; font-size:13px; }
+  tr.det dl { margin:0; display:grid; grid-template-columns:130px 1fr; gap:4px 12px; }
+  tr.det dt { color:var(--mut); } tr.det dd { margin:0; word-break:break-word; }
+  .mono { font-family:ui-monospace, Consolas, monospace; font-size:12px; }
+  .mut { color:var(--mut); }
+  .nota { background:#fff8e6; border:1px solid #f0dca0; border-radius:8px; padding:10px 14px; margin-bottom:16px; }
+  .nota.ok { background:#eaf7f0; border-color:#b7e0c8; }
+  footer { color:var(--mut); font-size:12px; margin-top:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MetriK · Pruebas unitarias e integración (app Android)</h1>
+  <p id="sub"></p>
+</header>
+<main>
+  <div id="aviso"></div>
+  <div class="cards" id="cards"></div>
+
+  <h2>Ejecuciones (una fila por corrida)</h2>
+  <table id="tcorridas"><thead><tr>
+    <th>Corrida</th><th class="num">Total</th><th class="num">Aprobadas</th><th class="num">Fallidas</th><th class="num">Omitidas</th><th class="num">Tiempo (s)</th>
+  </tr></thead><tbody></tbody></table>
+
+  <section id="valid" hidden>
+    <h2>Validación con polígonos de área y perímetro exactos (error antes y después de suavizar)</h2>
+    <p class="mut">10 semillas fijas de ruido por figura. «Antes» = trazo crudo; «después» = plano suavizado que exporta la app. Error absoluto medio, tal cual salió (sin acotar). El perímetro «antes» es la longitud del trazo con ruido: no es una estimación realista, solo muestra el efecto del ruido.</p>
+    <table id="tvalid"><thead><tr>
+      <th>Figura</th><th>Tipo</th><th class="num">Área exacta (m²)</th><th class="num">Error área antes (%)</th><th class="num">Error área después (%)</th>
+      <th class="num">Error perím. antes (%)</th><th class="num">Error perím. después (%)</th><th class="num">Suavizado OK</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <h2>Por tipo de prueba</h2>
+  <table id="ttipo"><thead><tr><th>Tipo</th><th class="num">Pruebas</th><th class="num">Con fallas</th><th class="num">Inestables</th></tr></thead><tbody></tbody></table>
+
+  <h2>Pruebas ejecutadas</h2>
+  <div class="barra">
+    <input type="search" id="q" placeholder="Buscar por ID, nombre, clase o requisito…">
+    <select id="tp"><option value="">Todos los tipos</option></select>
+    <select id="f">
+      <option value="">Todas</option>
+      <option value="fallas">Con fallas</option>
+      <option value="inestables">Inestables</option>
+      <option value="omitidas">Omitidas</option>
+      <option value="ok">Aprobadas en todas</option>
+    </select>
+    <span class="mut" id="cuenta"></span>
+  </div>
+  <table id="tpruebas"><thead><tr>
+    <th data-k="id">ID</th><th data-k="tipo">Tipo</th><th data-k="nombre">Prueba</th><th data-k="clase">Clase</th>
+    <th>Corridas</th><th data-k="tiempo_medio_s" class="num">Tiempo medio (s)</th><th data-k="estado">Resultado</th>
+  </tr></thead><tbody></tbody></table>
+
+  <footer id="pie"></footer>
+</main>
+<script>
+const D = /*DATOS*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (x, d = 3) => x == null ? "–" : Number(x).toFixed(d);
+
+function veredicto(p) {
+  const e = p.estados;
+  if (e.some(x => x === "fallida" || x === "error")) return ["bad", e.every(x => x === "fallida" || x === "error") ? "FALLA" : "INESTABLE"];
+  if (!p.estable) return ["warn", "INESTABLE"];
+  if (e.every(x => x === "omitida")) return ["sk", "OMITIDA"];
+  return ["ok", "APROBADA"];
+}
+
+function init() {
+  if (!D) { document.body.innerHTML = "<p style='padding:20px'>Este visor se genera con scripts/pruebas_a_json.py.</p>"; return; }
+  const m = D.meta, r = D.resumen;
+  $("#sub").textContent = `Rama ${m.rama} · commit ${m.commit} · generado ${m.generado.replace("T", " ")} · ${m.corridas} corridas`;
+  const fallas = r.pruebas_con_fallas.length, inest = r.pruebas_inestables.length;
+  $("#aviso").innerHTML = fallas || inest
+    ? `<div class="nota"><b>Hay resultados por revisar:</b> ${fallas} prueba(s) con fallas y ${inest} inestable(s) (distinto resultado entre corridas). Se reportan tal cual.</div>`
+    : `<div class="nota ok"><b>Sin fallas</b> en ${m.corridas} corridas: todas las pruebas dieron el mismo resultado en cada una.</div>`;
+  const c0 = D.corridas[0];
+  $("#cards").innerHTML = [
+    [m.corridas, "corridas ejecutadas"], [r.pruebas_distintas, "pruebas distintas"],
+    [`${r.corridas_sin_fallas}/${m.corridas}`, "corridas sin fallas"], [fallas, "pruebas con fallas"],
+    [inest, "pruebas inestables"], [`${fmt(r.tiempo_medio_s, 1)} ± ${fmt(r.tiempo_de_s, 1)}`, "tiempo suma de pruebas por corrida (s, media ± DE)"],
+  ].map(([n, t]) => `<div class="card"><b>${esc(n)}</b><span>${t}</span></div>`).join("");
+  $("#tcorridas tbody").innerHTML = D.corridas.map(c =>
+    `<tr><td>#${c.corrida}</td><td class="num">${c.total}</td><td class="num">${c.aprobadas}</td>` +
+    `<td class="num" style="color:${c.fallidas ? "var(--bad)" : "inherit"}">${c.fallidas}</td><td class="num">${c.omitidas}</td><td class="num">${fmt(c.tiempo_s)}</td></tr>`).join("");
+  $("#ttipo tbody").innerHTML = (D.por_tipo || []).map(x =>
+    `<tr><td>${esc(x.tipo)}</td><td class="num">${x.pruebas}</td><td class="num" style="color:${x.con_fallas ? "var(--bad)" : "inherit"}">${x.con_fallas}</td><td class="num">${x.inestables}</td></tr>`).join("");
+  (D.por_tipo || []).forEach(x => $("#tp").insertAdjacentHTML("beforeend", `<option>${esc(x.tipo)}</option>`));
+  if ((D.validacion_poligonos || []).length) {
+    $("#valid").hidden = false;
+    $("#tvalid tbody").innerHTML = D.validacion_poligonos.map(v =>
+      `<tr><td>${esc(v.figura)}</td><td>${esc(v.tipo)}</td><td class="num">${fmt(v.area_exacta_m2, 3)}</td>` +
+      `<td class="num">${fmt(v.media_abs_error_area_antes_pct, 2)}</td><td class="num"><b>${fmt(v.media_abs_error_area_despues_pct, 2)}</b></td>` +
+      `<td class="num">${fmt(v.media_abs_error_perimetro_antes_pct, 2)}</td><td class="num"><b>${fmt(v.media_abs_error_perimetro_despues_pct, 2)}</b></td>` +
+      `<td class="num">${v.suavizado_exitoso}/${v.semillas}</td></tr>`).join("");
+  }
+  $("#pie").textContent = `Fuente: ${m.fuente}. Comando: ${m.comando}. Cada cuadro de «Corridas» es una ejecución (verde aprobada, rojo fallida, gris omitida).`;
+  render();
+}
+
+let orden = { k: "id", asc: true };
+function render() {
+  const q = $("#q").value.trim().toLowerCase(), f = $("#f").value, tp = $("#tp").value;
+  let rows = D.pruebas.map(p => ({ ...p, estado: veredicto(p)[1] })).filter(p => {
+    if (tp && p.tipo !== tp) return false;
+    if (q && !(`${p.id} ${p.nombre} ${p.clase} ${p.metodo} ${p.requisito}`.toLowerCase().includes(q))) return false;
+    if (f === "fallas") return p.estados.some(e => e === "fallida" || e === "error");
+    if (f === "inestables") return !p.estable;
+    if (f === "omitidas") return p.estados.includes("omitida");
+    if (f === "ok") return p.estable && p.estados.every(e => e === "aprobada");
+    return true;
+  });
+  rows.sort((a, b) => {
+    const x = a[orden.k] ?? "", y = b[orden.k] ?? "";
+    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "es", { numeric: true })) * (orden.asc ? 1 : -1);
+  });
+  $("#cuenta").textContent = `${rows.length} de ${D.pruebas.length} pruebas`;
+  $("#tpruebas tbody").innerHTML = rows.map((p, i) => {
+    const [cls, txt] = veredicto(p);
+    const dots = p.estados.map((e, k) => `<span class="pt ${e}" title="Corrida ${k + 1}: ${e}"></span>`).join("");
+    const corto = p.clase.split(".").slice(-1)[0];
+    const obt = [...new Set(p.obtenido.filter(Boolean))];
+    return `<tr class="fila" data-i="${i}"><td class="mono">${esc(p.id || "–")}</td><td>${esc(p.tipo)}</td><td>${esc(p.nombre || p.metodo)}</td>` +
+      `<td class="mono mut" title="${esc(p.clase)}">${esc(corto)}</td><td>${dots}</td><td class="num">${fmt(p.tiempo_medio_s, 4)}</td>` +
+      `<td><span class="tag ${cls}">${txt}</span></td></tr>` +
+      `<tr class="det" hidden><td colspan="7"><dl>` +
+      `<dt>Método</dt><dd class="mono">${esc(p.clase)} :: ${esc(p.metodo)}</dd>` +
+      (p.requisito ? `<dt>Requisito</dt><dd>${esc(p.requisito)}</dd>` : "") +
+      (p.objetivo ? `<dt>Objetivo</dt><dd>${esc(p.objetivo)}</dd>` : "") +
+      (p.entrada ? `<dt>Entrada</dt><dd>${esc(p.entrada)}</dd>` : "") +
+      (p.esperado ? `<dt>Esperado</dt><dd>${esc(p.esperado)}</dd>` : "") +
+      (obt.length ? `<dt>Obtenido</dt><dd>${obt.map(esc).join("<br>")}${obt.length > 1 ? "<br><b>(varía entre corridas)</b>" : ""}</dd>` : "") +
+      `<dt>Estado por corrida</dt><dd>${p.estados.map((e, k) => `#${k + 1}: ${e}`).join(" · ")}</dd>` +
+      `<dt>Tiempo por corrida (s)</dt><dd class="mono">${p.tiempos_s.map(t => fmt(t, 4)).join(" · ")} &nbsp;(media ${fmt(p.tiempo_medio_s, 4)} ± ${fmt(p.tiempo_de_s, 4)})</dd>` +
+      (p.logs && p.logs.some(x => x) ? `<dt>Log (corrida 1)</dt><dd><pre class="mono" style="margin:0;white-space:pre-wrap">${esc(p.logs.find(x => x))}</pre></dd>` : "") +
+      (p.mensaje_fallo ? `<dt>Mensaje de fallo</dt><dd class="mono" style="color:var(--bad)">${esc(p.mensaje_fallo)}</dd>` : "") +
+      `</dl></td></tr>`;
+  }).join("");
+}
+$("#q").addEventListener("input", render);
+$("#f").addEventListener("change", render);
+$("#tp").addEventListener("change", render);
+$("#tpruebas tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr.fila"); if (tr) tr.nextElementSibling.hidden = !tr.nextElementSibling.hidden;
+});
+document.querySelectorAll("#tpruebas th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k; orden = { k, asc: orden.k === k ? !orden.asc : true }; render();
+}));
+init();
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.kotlin.dsl.KotlinClosure2
 
 plugins {
     alias(libs.plugins.android.application)
@@ -42,6 +43,12 @@ android {
         compose = true
         buildConfig = true
     }
+    // Pruebas organizadas como en el backend: tests/{unit,integration,functional,smoke,load,whitebox,support} + tests/fixtures.
+    // Las clases ya existentes siguen en app/src/test; lo nuevo puede ir en cualquiera de estas carpetas.
+    sourceSets.getByName("test") {
+        listOf("unit", "integration", "functional", "smoke", "load", "whitebox", "support").forEach { kotlin.srcDir("../tests/$it") }
+        resources.srcDir("../tests/fixtures")
+    }
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true // capturas de pantalla con Robolectric/Roborazzi
@@ -50,6 +57,49 @@ android {
             it.systemProperty("roborazzi.test.record", "true")
             // Robolectric en JDK 17+: acceso a internals de java.io / java.lang
             it.jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED", "--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.util=ALL-UNNAMED")
+
+            // Cada vez que se corren las pruebas, Gradle escribe build/pruebas-json/corrida.json con el
+            // resultado real de CADA prueba (estado, tiempo, mensaje de fallo). No se edita a mano.
+            val registro = mutableListOf<String>()
+            fun q(s: String?): String {
+                val t = (s ?: "").filter { c -> c >= ' ' }.replace("\\", "\\\\").replace("\"", "\\\"")
+                return "\"" + t + "\""
+            }
+            // Log de cada prueba: lo que imprimió durante su ejecución (consola estándar y de error), como texto JSON
+            val salida = mutableMapOf<String, StringBuilder>()
+            fun ql(s: String?): String {
+                val t = (s ?: "").take(20000).replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n").replace("\t", "\\t")
+                return "\"" + t.filter { c -> c >= ' ' } + "\""
+            }
+            it.onOutput(KotlinClosure2<TestDescriptor, TestOutputEvent, Unit>({ d, e ->
+                salida.getOrPut("${d.className}::${d.name}") { StringBuilder() }.append(e.message)
+                Unit
+            }))
+            it.afterTest(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
+                val estado = when (r.resultType) {
+                    TestResult.ResultType.SUCCESS -> "aprobada"
+                    TestResult.ResultType.SKIPPED -> "omitida"
+                    else -> "fallida"
+                }
+                val msg = r.exception?.message?.take(500)
+                registro += "{\"clase\":${q(d.className)},\"metodo\":${q(d.name)},\"estado\":${q(estado)}," +
+                    "\"tiempo_ms\":${r.endTime - r.startTime},\"inicio_ms\":${r.startTime},\"mensaje_fallo\":${q(msg)}," +
+                    "\"log\":${ql(salida.remove("${d.className}::${d.name}")?.toString())}}"
+                Unit
+            }))
+            it.afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
+                if (d.parent == null) { // suite raíz: toda la corrida
+                    val dir = project.layout.buildDirectory.dir("pruebas-json").get().asFile
+                    dir.mkdirs()
+                    File(dir, "corrida.json").writeText(
+                        "{\"tarea\":${q(it.path)},\"inicio_ms\":${r.startTime},\"fin_ms\":${r.endTime}," +
+                            "\"total\":${r.testCount},\"aprobadas\":${r.successfulTestCount},\"fallidas\":${r.failedTestCount}," +
+                            "\"omitidas\":${r.skippedTestCount},\"pruebas\":[" + registro.joinToString(",") + "]}",
+                    )
+                    registro.clear()
+                }
+                Unit
+            }))
         }
     }
 }

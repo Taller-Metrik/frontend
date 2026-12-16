@@ -1,0 +1,1 @@
+Pruebas de carga (FL-xx) del **cliente** de la app: muchas llamadas simultáneas a un servidor simulado local; se reportan fallas, tiempo y rendimiento tal cual salen. La carga al backend real es del repo backend.

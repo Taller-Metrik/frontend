@@ -1,4 +1,4 @@
-package com.metrik.app.e2e
+package com.metrik.app.functional
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -29,12 +29,12 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /**
- * Pruebas End-to-End: la app completa en el celular, de la pantalla de login al plano exportado.
+ * Pruebas funcionales: la app completa en el celular, de la pantalla de login al plano exportado.
  * El backend se simula dentro del dispositivo (MockWebServer) y el odómetro se inyecta solo en la prueba,
  * porque ARCore requiere mover físicamente el celular (eso se valida en campo con la wincha).
  */
 @RunWith(AndroidJUnit4::class)
-class EndToEndTest {
+class FlujoFuncionalTest {
     private val compose = createEmptyComposeRule()
     private val ev = DeviceEvidenceRule()
     @get:Rule val chain: RuleChain = RuleChain.outerRule(compose).around(ev)
@@ -83,7 +83,7 @@ class EndToEndTest {
 
     @Test
     @Evidencia(
-        id = "FE-01", nombre = "Inicio de sesión y creación de proyecto", requisito = "CU-01 (RF-16)",
+        id = "FF-01", nombre = "Inicio de sesión y creación de proyecto", requisito = "CU-01 (RF-16)",
         objetivo = "Verificar el flujo de entrada: contraseña errónea → mensaje; correcta → proyectos; crear proyecto.",
         precondiciones = "App recién abierta, sin sesión; backend simulado",
         entrada = "ana@metrik.pe con 'incorrecta' y luego 'clave-segura-123'; proyecto 'Pabellón A'",
@@ -101,7 +101,7 @@ class EndToEndTest {
 
     @Test
     @Evidencia(
-        id = "FE-02", nombre = "Medir un ambiente y exportar el plano a DXF", requisito = "CU-01, CU-04 (RF-01 a RF-12)",
+        id = "FF-02", nombre = "Medir un ambiente y exportar el plano a DXF", requisito = "CU-01, CU-04 (RF-01 a RF-12)",
         objetivo = "Verificar el flujo completo de medición: recorrido con esquinas → plano suavizado → guardar → sincronizar → DXF.",
         precondiciones = "Sesión iniciada; odómetro simulado inyectado por la prueba (aula 5 × 4 m a 1 m/s)",
         entrada = "Iniciar, 'Esquina' a los 5, 9, 14 y 18 s, Finalizar, nombre 'Aula 201', Guardar, DXF",
@@ -130,7 +130,7 @@ class EndToEndTest {
 
     @Test
     @Evidencia(
-        id = "FE-03", nombre = "Análisis ML y validación con wincha", requisito = "CU-06 (RF-13, RF-14, RF-15)",
+        id = "FF-03", nombre = "Análisis ML y validación con wincha", requisito = "CU-06 (RF-13, RF-14, RF-15)",
         objetivo = "Verificar: medir → analizar con ML → registrar lecturas de wincha → ver margen de error.",
         precondiciones = "Sesión iniciada; odómetro simulado inyectado por la prueba",
         entrada = "Recorrido simulado; 'Analizar ML'; lecturas 5 / 4 / 5 / 4 m",

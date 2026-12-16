@@ -49,7 +49,7 @@ class AppContainer(context: Context) {
     val location: LocationSource by lazy { FusedLocationSource(app, scope) }
     val heading: HeadingSensor by lazy { HeadingSensor(app) }
 
-    /** Solo pruebas E2E: reemplaza el odómetro físico. En la app real siempre es null. */
+    /** Solo pruebas funcionales: reemplaza el odómetro físico. En la app real siempre es null. */
     @VisibleForTesting
     var odometryOverride: OdometrySource? = null
 }

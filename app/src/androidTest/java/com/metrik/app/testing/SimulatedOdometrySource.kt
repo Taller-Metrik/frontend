@@ -10,7 +10,7 @@ import kotlin.math.hypot
 
 /** SOLO PARA PRUEBAS: la app en funcionamiento no tiene fuentes simuladas. */
 /**
- * Recorrido simulado de un ambiente (solo pruebas unitarias y E2E): recorre el polígono a
+ * Recorrido simulado de un ambiente (solo pruebas unitarias y funcionales): recorre el polígono a
  * `speedMps` con un pequeño ruido, como lo haría el odómetro real.
  */
 class SimulatedOdometrySource(

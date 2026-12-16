@@ -2,7 +2,7 @@
 
 1. Pruebas JVM (unitarias FU, integración FI): ejecuta cada prueba con Gradle y guarda su
    salida real de consola como imagen (mismo formato que el backend).
-2. Pruebas en el celular (caja negra FC, E2E FE, integración Room FI): instala la app y las
+2. Pruebas en el celular (caja negra FC, funcionales FF, humo FH, integración Room FI): instala la app y las
    pruebas, las ejecuta con `adb shell am instrument` y descarga las capturas de pantalla
    reales que toma cada prueba. (No se usa connectedAndroidTest porque desinstala la app y
    borra las capturas.)
@@ -40,7 +40,10 @@ TIPOS = {
     "FU": ("unitarias", "Unitaria (frontend)"),
     "FI": ("integracion", "Integración (frontend)"),
     "FC": ("caja-negra", "Caja negra (frontend)"),
-    "FE": ("e2e", "End-to-End (frontend)"),
+    "FF": ("funcionales", "Funcional (frontend)"),
+    "FH": ("humo", "Humo (frontend)"),
+    "FL": ("carga", "Carga (frontend)"),
+    "FB": ("caja-blanca", "Caja blanca (frontend)"),
 }
 
 # Reutiliza el renderizador de terminal del script del backend
@@ -123,7 +126,7 @@ def hay_dispositivo() -> bool:
 
 
 def evidencias_dispositivo() -> list[dict]:
-    print("2/2 Pruebas en el celular (caja negra, E2E, integración Room)...")
+    print("2/2 Pruebas en el celular (caja negra, funcionales, humo, integración Room)...")
     if not hay_dispositivo():
         print("   No hay celular conectado (adb devices). Se omiten.")
         return []
@@ -179,7 +182,7 @@ def indice(registros: list[dict]) -> None:
         f"# Evidencias de pruebas — Frontend (Android)\n\nGenerado: {datetime.now():%Y-%m-%d %H:%M}\n\n"
         f"**{aprobados} de {len(registros)} pruebas aprobadas.**\n\n"
         "Unitarias e integración JVM: captura de la ejecución en consola. "
-        "Caja negra y E2E: captura real de la pantalla del celular.\n\n"
+        "Caja negra, funcionales y humo: captura real de la pantalla del celular.\n\n"
         "| ID | Prueba | Tipo | Requisito | Estado |\n|----|--------|------|-----------|--------|\n" + "\n".join(filas) + "\n",
         encoding="utf-8",
     )

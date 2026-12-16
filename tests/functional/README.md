@@ -1,0 +1,1 @@
+Pruebas funcionales (FF-xx) en la JVM: flujos completos de usuario encadenando repositorios contra un servidor simulado (registro, proyecto, recorrido, DXF, wincha, sin conexión, sesión caducada). Las que usan la pantalla real están en `app/src/androidTest/.../functional`.
