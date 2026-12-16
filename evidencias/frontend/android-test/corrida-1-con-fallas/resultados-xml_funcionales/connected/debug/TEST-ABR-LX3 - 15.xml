@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="3" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-16T15:09:20" hostname="localhost">
+  <testsuite name="com.metrik.app.functional.FlujoFuncionalTest" tests="3" failures="1" errors="0" skipped="0" time="81.286" timestamp="2026-12-16T15:09:20" hostname="localhost">
+    <properties>
+      <property name="device" value="AQFS6R5225001988" />
+    </properties>
+    <testcase name="mlYValidacion" classname="com.metrik.app.functional.FlujoFuncionalTest" time="34.737" />
+    <testcase name="loginYProyecto" classname="com.metrik.app.functional.FlujoFuncionalTest" time="6.044" />
+    <testcase name="medirYExportar" classname="com.metrik.app.functional.FlujoFuncionalTest" time="40.505">
+      <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.metrik.app.functional.FlujoFuncionalTest.medirYExportar(FlujoFuncionalTest.kt:125)
+</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

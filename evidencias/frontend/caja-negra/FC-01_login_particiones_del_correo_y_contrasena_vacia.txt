@@ -1,0 +1,16 @@
+ID:                 FC-01
+Nombre:             Login: particiones del correo y contraseña vacía
+Tipo:               Caja negra (frontend)
+Requisito:          RF-16
+Archivo:            com.metrik.app.blackbox.BlackBoxTest :: loginParticiones
+Objetivo:           Verificar los mensajes de la pantalla de login para cada clase de entrada.
+Precondiciones:     Ninguna.
+Datos de entrada:   Correo vacío | 'ana@' | 'ana@metrik' | 'ana@metrik.pe' con contraseña vacía
+Resultado esperado: 'Ingresa tu correo' | 'Correo no válido' | 'Correo no válido' | 'Ingresa tu
+                    contraseña'; 0 llamadas al servidor
+Resultado obtenido: mensajes correctos para: [vacío, ana@, ana@metrik, válido sin contraseña];
+                    llamadas al servidor=0
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FC-01_login_particiones_del_correo_y_contrasena_vacia.png

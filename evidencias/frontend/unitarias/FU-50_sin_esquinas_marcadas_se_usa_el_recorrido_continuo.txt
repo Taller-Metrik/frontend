@@ -11,5 +11,5 @@ Resultado esperado: Fase FINISHED, área 6000 m² ± 5 %, sin margen U95 (no hub
 Resultado obtenido: fase=FINISHED, área=6009.9, vértices=4, error=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:59
+Fecha:              2026-12-16 12:17:57
 Captura:            FU-50_sin_esquinas_marcadas_se_usa_el_recorrido_continuo.png

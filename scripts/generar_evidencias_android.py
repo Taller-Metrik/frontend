@@ -44,6 +44,7 @@ TIPOS = {
     "FH": ("humo", "Humo (frontend)"),
     "FL": ("carga", "Carga (frontend)"),
     "FB": ("caja-blanca", "Caja blanca (frontend)"),
+    "FE": ("e2e", "E2E (frontend)"),
 }
 
 # Reutiliza el renderizador de terminal del script del backend

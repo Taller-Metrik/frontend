@@ -12,5 +12,5 @@ Resultado obtenido: 1) 'El recorrido necesita al menos 3 puntos distintos' 2) 'E
                     demasiado corto para formar un polígono'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:13:03
+Fecha:              2026-12-16 12:05:59
 Captura:            FB-06_smoothtrack_menos_de_3_puntos_distintos_y_recorrido_demasiad.png

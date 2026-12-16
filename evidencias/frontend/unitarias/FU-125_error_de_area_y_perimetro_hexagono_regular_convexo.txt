@@ -12,5 +12,5 @@ Resultado obtenido: Hexágono regular (lado 3 m) (exacto 23.383 m², 18.000 m) �
                     suavizado OK 10/10
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:20:39
+Fecha:              2026-12-16 12:13:12
 Captura:            FU-125_error_de_area_y_perimetro_hexagono_regular_convexo.png

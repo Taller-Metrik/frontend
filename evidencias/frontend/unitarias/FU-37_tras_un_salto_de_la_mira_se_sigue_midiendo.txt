@@ -12,5 +12,5 @@ Resultado esperado: Total 2,0 m (± 6 cm) y 1 salto
 Resultado obtenido: total=1.9666666666666668 m, saltos=1
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:27
+Fecha:              2026-12-16 12:16:13
 Captura:            FU-37_tras_un_salto_de_la_mira_se_sigue_midiendo.png

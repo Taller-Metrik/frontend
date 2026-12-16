@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthScreens.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.auth</a> &gt; <span class="el_source">AuthScreens.kt</span></div><h1>AuthScreens.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.auth
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.LoadingButton
+
+@Composable
+<span class="nc" id="L40">fun LoginScreen(vm: AuthViewModel, onLoggedIn: () -&gt; Unit, onRegister: () -&gt; Unit) {</span>
+<span class="nc" id="L41">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc bnc" id="L42" title="All 4 branches missed.">    LaunchedEffect(s.success) { if (s.success) onLoggedIn() }</span>
+<span class="nc" id="L43">    AuthScaffold(subtitle = &quot;Recorre un ambiente con tu celular y obtén su plano a escala&quot;) {</span>
+<span class="nc" id="L44">        EmailField(s.email, s.emailError, vm::onEmail)</span>
+<span class="nc" id="L45">        PasswordField(s.password, s.passwordError, vm::onPassword)</span>
+<span class="nc" id="L46">        ErrorBanner(s.error)</span>
+<span class="nc" id="L47">        LoadingButton(&quot;Iniciar sesión&quot;, s.loading, vm::login, Modifier.fillMaxWidth().testTag(&quot;login_submit&quot;))</span>
+<span class="nc" id="L48">        TextButton(onClick = onRegister, modifier = Modifier.testTag(&quot;go_register&quot;)) { Text(&quot;¿No tienes cuenta? Regístrate&quot;) }</span>
+<span class="nc" id="L49">    }</span>
+<span class="nc" id="L50">}</span>
+
+@Composable
+<span class="nc" id="L53">fun RegisterScreen(vm: AuthViewModel, onRegistered: () -&gt; Unit, onBack: () -&gt; Unit) {</span>
+<span class="nc" id="L54">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc bnc" id="L55" title="All 4 branches missed.">    LaunchedEffect(s.success) { if (s.success) onRegistered() }</span>
+<span class="nc" id="L56">    AuthScaffold(subtitle = &quot;Crea tu cuenta para guardar tus planos&quot;) {</span>
+<span class="nc" id="L57">        OutlinedTextField(</span>
+<span class="nc" id="L58">            value = s.fullName, onValueChange = vm::onName, label = { Text(&quot;Nombre completo&quot;) },</span>
+<span class="nc bnc" id="L59" title="All 4 branches missed.">            isError = s.nameError != null, supportingText = { s.nameError?.let { Text(it) } }, singleLine = true,</span>
+<span class="nc" id="L60">            modifier = Modifier.fillMaxWidth().testTag(&quot;register_name&quot;),</span>
+        )
+<span class="nc" id="L62">        EmailField(s.email, s.emailError, vm::onEmail)</span>
+<span class="nc" id="L63">        PasswordField(s.password, s.passwordError, vm::onPassword)</span>
+<span class="nc" id="L64">        ErrorBanner(s.error)</span>
+<span class="nc" id="L65">        LoadingButton(&quot;Crear cuenta&quot;, s.loading, vm::register, Modifier.fillMaxWidth().testTag(&quot;register_submit&quot;))</span>
+<span class="nc" id="L66">        TextButton(onClick = onBack) { Text(&quot;Ya tengo cuenta&quot;) }</span>
+<span class="nc" id="L67">    }</span>
+<span class="nc" id="L68">}</span>
+
+@Composable
+<span class="nc" id="L71">private fun AuthScaffold(subtitle: String, content: @Composable () -&gt; Unit) {</span>
+<span class="nc" id="L72">    Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {</span>
+<span class="nc" id="L73">        Column(</span>
+<span class="nc" id="L74">            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),</span>
+<span class="nc" id="L75">            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),</span>
+<span class="nc" id="L76">            horizontalAlignment = Alignment.CenterHorizontally,</span>
+        ) {
+<span class="nc" id="L78">            Icon(Icons.Filled.Straighten, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(72.dp))</span>
+<span class="nc" id="L79">            Text(&quot;MetriK&quot;, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)</span>
+<span class="nc" id="L80">            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L81">            Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L82">            content()</span>
+<span class="nc" id="L83">        }</span>
+<span class="nc" id="L84">    }</span>
+<span class="nc" id="L85">}</span>
+
+@Composable
+<span class="nc" id="L88">private fun EmailField(value: String, error: String?, onChange: (String) -&gt; Unit) {</span>
+<span class="nc" id="L89">    OutlinedTextField(</span>
+<span class="nc" id="L90">        value = value, onValueChange = onChange, label = { Text(&quot;Correo&quot;) }, singleLine = true,</span>
+<span class="nc bnc" id="L91" title="All 4 branches missed.">        isError = error != null, supportingText = { error?.let { Text(it) } },</span>
+<span class="nc" id="L92">        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),</span>
+<span class="nc" id="L93">        modifier = Modifier.fillMaxWidth().testTag(&quot;auth_email&quot;),</span>
+    )
+<span class="nc" id="L95">}</span>
+
+@Composable
+<span class="nc" id="L98">private fun PasswordField(value: String, error: String?, onChange: (String) -&gt; Unit) {</span>
+<span class="nc" id="L99">    OutlinedTextField(</span>
+<span class="nc" id="L100">        value = value, onValueChange = onChange, label = { Text(&quot;Contraseña&quot;) }, singleLine = true,</span>
+<span class="nc bnc" id="L101" title="All 4 branches missed.">        isError = error != null, supportingText = { error?.let { Text(it) } },</span>
+<span class="nc" id="L102">        visualTransformation = PasswordVisualTransformation(),</span>
+<span class="nc" id="L103">        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),</span>
+<span class="nc" id="L104">        modifier = Modifier.fillMaxWidth().testTag(&quot;auth_password&quot;),</span>
+    )
+<span class="nc" id="L106">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

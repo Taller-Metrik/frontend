@@ -9,8 +9,8 @@ Precondiciones:     Ninguna.
 Datos de entrada:   Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre
                     la misma excepción
 Resultado esperado: Las dos llamadas devuelven 'Altura fuera de rango'
-Resultado obtenido: 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Error del servidor (422)'
-Estado:             FALLIDO
+Resultado obtenido: 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Altura fuera de rango'
+Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:59
+Fecha:              2026-12-16 12:09:01
 Captura:            FI-28_usermessage_da_el_mismo_texto_cada_vez_que_se_llama.png

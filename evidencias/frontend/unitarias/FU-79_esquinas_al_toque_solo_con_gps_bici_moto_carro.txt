@@ -12,5 +12,5 @@ Resultado esperado: 4 vértices a < 3 m de los reales, área 6000 m² ± 3 %
 Resultado obtenido: esquinas=3, errores=[0.0, 0.8, 1.2, 0.9], área=5946.1, error=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:26:21
+Fecha:              2026-12-16 12:19:36
 Captura:            FU-79_esquinas_al_toque_solo_con_gps_bici_moto_carro.png

@@ -12,5 +12,5 @@ Resultado esperado: Antes (promedio 1/precisión²): la partida se corre > 1,5 m
 Resultado obtenido: antes 2.16 m, ahora 0.12 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:27:24
+Fecha:              2026-12-16 12:20:50
 Captura:            FU-97_un_rebote_en_la_medicion_de_precision_no_mueve_la_partida.png

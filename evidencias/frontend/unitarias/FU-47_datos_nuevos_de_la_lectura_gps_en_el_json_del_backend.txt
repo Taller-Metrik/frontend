@@ -14,5 +14,5 @@ Resultado obtenido: con datos: {"lat":-8.13,"lon":-
                     {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0}
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:34
+Fecha:              2026-12-16 12:17:30
 Captura:            FU-47_datos_nuevos_de_la_lectura_gps_en_el_json_del_backend.png

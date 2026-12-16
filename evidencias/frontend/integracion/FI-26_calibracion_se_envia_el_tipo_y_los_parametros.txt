@@ -11,5 +11,5 @@ Resultado obtenido: POST /api/v1/calibrations
                     {"kind":"step_length","params":{"longitud_paso_m":0.72}}
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:44
+Fecha:              2026-12-16 12:08:41
 Captura:            FI-26_calibracion_se_envia_el_tipo_y_los_parametros.png

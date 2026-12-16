@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Geometry.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.core.geometry</a> &gt; <span class="el_source">Geometry.kt</span></div><h1>Geometry.kt</h1><pre class="source lang-java linenums">package com.metrik.app.core.geometry
+
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
+
+/** Punto en el plano del piso, en metros. */
+<span class="fc" id="L8">data class Point(val x: Double, val y: Double) {</span>
+<span class="fc" id="L9">    operator fun minus(o: Point) = Point(x - o.x, y - o.y)</span>
+<span class="fc" id="L10">    operator fun plus(o: Point) = Point(x + o.x, y + o.y)</span>
+<span class="nc" id="L11">    operator fun times(k: Double) = Point(x * k, y * k)</span>
+<span class="fc" id="L12">    val norm: Double get() = hypot(x, y)</span>
+}
+
+<span class="fc" id="L15">class GeometryException(message: String) : IllegalArgumentException(message)</span>
+
+/** Mismo cálculo que backend/app/services/geometry.py (docs/03-algoritmos.md §4). */
+object Geometry {
+    private const val EPS = 1e-9
+
+<span class="fc" id="L21">    fun euclidean(a: Point, b: Point): Double = hypot(b.x - a.x, b.y - a.y)</span>
+
+<span class="fc" id="L23">    fun manhattan(a: Point, b: Point): Double = abs(b.x - a.x) + abs(b.y - a.y)</span>
+
+    /** Quita vértices repetidos consecutivos y el punto de cierre duplicado. */
+    fun normalize(vertices: List&lt;Point&gt;): List&lt;Point&gt; {
+<span class="fc" id="L27">        val cleaned = mutableListOf&lt;Point&gt;()</span>
+<span class="fc bfc" id="L28" title="All 6 branches covered.">        for (p in vertices) if (cleaned.isEmpty() || euclidean(cleaned.last(), p) &gt; EPS) cleaned += p</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        if (cleaned.size &gt; 1 &amp;&amp; euclidean(cleaned.first(), cleaned.last()) &lt;= EPS) cleaned.removeAt(cleaned.lastIndex)</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (cleaned.size &lt; 3) throw GeometryException(&quot;Se necesitan al menos 3 vértices distintos para formar un polígono&quot;)</span>
+<span class="fc" id="L31">        return cleaned</span>
+    }
+
+    /** Área con signo (Gauss / Shoelace). Positiva = antihorario. */
+    fun signedArea(v: List&lt;Point&gt;): Double {
+<span class="fc" id="L36">        var total = 0.0</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (i in v.indices) {</span>
+<span class="fc" id="L38">            val a = v[i]</span>
+<span class="fc" id="L39">            val b = v[(i + 1) % v.size]</span>
+<span class="fc" id="L40">            total += a.x * b.y - b.x * a.y</span>
+        }
+<span class="fc" id="L42">        return total / 2.0</span>
+    }
+
+<span class="fc" id="L45">    fun area(vertices: List&lt;Point&gt;): Double = abs(signedArea(normalize(vertices)))</span>
+
+<span class="fc" id="L47">    fun wallLengths(v: List&lt;Point&gt;): List&lt;Double&gt; = v.indices.map { euclidean(v[it], v[(it + 1) % v.size]) }</span>
+
+<span class="fc" id="L49">    fun perimeter(vertices: List&lt;Point&gt;): Double = wallLengths(normalize(vertices)).sum()</span>
+
+    /** Ángulo interior de cada vértice en grados; &gt; 180° = vértice cóncavo. */
+    fun interiorAngles(vertices: List&lt;Point&gt;): List&lt;Double&gt; {
+<span class="fc" id="L53">        val p = normalize(vertices)</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        val ccw = signedArea(p) &gt; 0</span>
+<span class="fc" id="L55">        return p.indices.map { i -&gt;</span>
+<span class="fc" id="L56">            val v = p[i]</span>
+<span class="fc" id="L57">            val a = p[(i - 1 + p.size) % p.size] - v</span>
+<span class="fc" id="L58">            val b = p[(i + 1) % p.size] - v</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            val cross = if (ccw) b.x * a.y - b.y * a.x else a.x * b.y - a.y * b.x</span>
+<span class="fc" id="L60">            val dot = a.x * b.x + a.y * b.y</span>
+<span class="fc" id="L61">            (Math.toDegrees(atan2(cross, dot)) + 360.0) % 360.0</span>
+        }
+    }
+
+<span class="fc" id="L65">    private fun orient(a: Point, b: Point, c: Point) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)</span>
+
+    private fun segmentsIntersect(p1: Point, p2: Point, p3: Point, p4: Point): Boolean {
+<span class="fc" id="L68">        val d1 = orient(p3, p4, p1)</span>
+<span class="fc" id="L69">        val d2 = orient(p3, p4, p2)</span>
+<span class="fc" id="L70">        val d3 = orient(p1, p2, p3)</span>
+<span class="fc" id="L71">        val d4 = orient(p1, p2, p4)</span>
+<span class="fc bfc" id="L72" title="All 8 branches covered.">        return ((d1 &gt; EPS &amp;&amp; d2 &lt; -EPS) || (d1 &lt; -EPS &amp;&amp; d2 &gt; EPS)) &amp;&amp;</span>
+<span class="fc bfc" id="L73" title="All 8 branches covered.">            ((d3 &gt; EPS &amp;&amp; d4 &lt; -EPS) || (d3 &lt; -EPS &amp;&amp; d4 &gt; EPS))</span>
+    }
+
+    /** True si ningún par de lados no adyacentes se cruza. */
+    fun isSimple(vertices: List&lt;Point&gt;): Boolean {
+<span class="fc" id="L78">        val p = normalize(vertices)</span>
+<span class="fc" id="L79">        val n = p.size</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        for (i in 0 until n) for (j in i + 2 until n) {</span>
+<span class="fc bfc" id="L81" title="All 4 branches covered.">            if (i == 0 &amp;&amp; j == n - 1) continue</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (segmentsIntersect(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n])) return false</span>
+        }
+<span class="fc" id="L84">        return true</span>
+    }
+
+    fun analyze(vertices: List&lt;Point&gt;): PolygonAnalysis {
+<span class="fc" id="L88">        val p = normalize(vertices)</span>
+<span class="fc" id="L89">        val angles = interiorAngles(p)</span>
+<span class="fc" id="L90">        val walls = wallLengths(p)</span>
+<span class="fc" id="L91">        val signed = signedArea(p)</span>
+<span class="fc" id="L92">        return PolygonAnalysis(</span>
+<span class="fc" id="L93">            vertices = p,</span>
+<span class="fc" id="L94">            areaM2 = abs(signed),</span>
+<span class="fc" id="L95">            perimeterM = walls.sum(),</span>
+<span class="fc" id="L96">            wallLengthsM = walls,</span>
+<span class="fc" id="L97">            interiorAnglesDeg = angles,</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            concaveVertices = angles.indices.filter { angles[it] &gt; 180.0 + 1e-6 },</span>
+<span class="fc" id="L99">            isSimple = isSimple(p),</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            counterClockwise = signed &gt; 0,</span>
+        )
+    }
+}
+
+<span class="fc" id="L105">data class PolygonAnalysis(</span>
+<span class="fc" id="L106">    val vertices: List&lt;Point&gt;,</span>
+<span class="fc" id="L107">    val areaM2: Double,</span>
+<span class="fc" id="L108">    val perimeterM: Double,</span>
+<span class="fc" id="L109">    val wallLengthsM: List&lt;Double&gt;,</span>
+<span class="fc" id="L110">    val interiorAnglesDeg: List&lt;Double&gt;,</span>
+<span class="fc" id="L111">    val concaveVertices: List&lt;Int&gt;,</span>
+<span class="fc" id="L112">    val isSimple: Boolean,</span>
+<span class="pc" id="L113">    val counterClockwise: Boolean,</span>
+) {
+<span class="nc" id="L115">    val isConvex: Boolean get() = concaveVertices.isEmpty()</span>
+<span class="nc" id="L116">    val angleSumDeg: Double get() = interiorAnglesDeg.sum()</span>
+<span class="nc" id="L117">    val expectedAngleSumDeg: Double get() = (vertices.size - 2) * 180.0</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

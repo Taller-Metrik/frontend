@@ -1,0 +1,7 @@
+fabricante: HONOR
+modelo: ABR-LX3
+android: 15 (SDK 35)
+serie: AQFS6R5225001988
+fecha: 2026-12-16
+comando: ./gradlew :app:connectedDebugAndroidTest
+nota: NO es el Galaxy A25 5G de referencia

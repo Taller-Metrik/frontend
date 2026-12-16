@@ -11,5 +11,5 @@ Resultado esperado: READY sin calibrar, área 6000 m² ± 3 %, guardado EXTERIOR
 Resultado obtenido: fase calibración=READY, calibrar=false, área=5924.6 m², guardado=EXTERIOR 1:500
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:21:38
+Fecha:              2026-12-16 12:14:14
 Captura:            FU-20_gps_calibracion_y_area_en_el_viewmodel.png

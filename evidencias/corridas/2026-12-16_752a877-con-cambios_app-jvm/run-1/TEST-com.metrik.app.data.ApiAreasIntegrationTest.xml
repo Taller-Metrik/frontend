@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.data.ApiAreasIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-16T15:59:00.821Z" hostname="XINEFDEV" time="2.023">
+  <properties/>
+  <testcase name="userMessageEsRepetible" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="1.726"/>
+  <testcase name="renombrarYEliminarProyecto" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.062"/>
+  <testcase name="validacionSinMedidas" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.022"/>
+  <testcase name="mensajesDeError" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.063"/>
+  <testcase name="listarRecorridosRemotos" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.033"/>
+  <testcase name="calibracion" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.027"/>
+  <testcase name="referenciaGps" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.035"/>
+  <testcase name="registroNormalizaYAbreSesion" classname="com.metrik.app.data.ApiAreasIntegrationTest" time="0.054"/>
+  <system-out><![CDATA[[FI-28] userMessage() da el mismo texto cada vez que se llama
+  Requisito : RNF-09
+  Entrada   : Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre la misma excepción
+  Esperado  : Las dos llamadas devuelven 'Altura fuera de rango'
+  Obtenido  : 1.ª llamada='Altura fuera de rango'; 2.ª llamada='Altura fuera de rango'
+EVIDENCIA_JSON {"id":"FI-28","nombre":"userMessage() da el mismo texto cada vez que se llama","requisito":"RNF-09","objetivo":"Verificar que mostrar el mensaje de un error no lo cambia si se pide otra vez (p. ej. al registrarlo y luego mostrarlo).","precondiciones":"","entrada":"Un 422 con detail 'Altura fuera de rango'; userMessage() llamado dos veces sobre la misma excepción","esperado":"Las dos llamadas devuelven 'Altura fuera de rango'","obtenido":"1.ª llamada='Altura fuera de rango'; 2.ª llamada='Altura fuera de rango'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"userMessageEsRepetible"}
+[FI-22] Renombrar y eliminar proyecto
+  Requisito : RF-16
+  Entrada   : rename(7, '  Pabellón B  ') y delete(7)
+  Esperado  : PATCH /projects/7 con {"name":"Pabellón B"} y DELETE /projects/7
+  Obtenido  : PATCH /api/v1/projects/7 {"name":"Pabellón B"} → 'Pabellón B'; DELETE /api/v1/projects/7
+EVIDENCIA_JSON {"id":"FI-22","nombre":"Renombrar y eliminar proyecto","requisito":"RF-16","objetivo":"Verificar los métodos HTTP, rutas y cuerpo de renombrar (PATCH) y eliminar (DELETE, respuesta 204 sin cuerpo).","precondiciones":"","entrada":"rename(7, '  Pabellón B  ') y delete(7)","esperado":"PATCH /projects/7 con {\"name\":\"Pabellón B\"} y DELETE /projects/7","obtenido":"PATCH /api/v1/projects/7 {\"name\":\"Pabellón B\"} → 'Pabellón B'; DELETE /api/v1/projects/7","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"renombrarYEliminarProyecto"}
+[FI-25] Reporte de validación: 409 significa «aún sin medidas»
+  Requisito : RF-13
+  Entrada   : GET /surveys/55/validation → 409, luego → 500
+  Esperado  : primer get() = null; segundo lanza HttpException 500
+  Obtenido  : 409 → null; 500 → HttpException: 'fallo interno'
+EVIDENCIA_JSON {"id":"FI-25","nombre":"Reporte de validación: 409 significa «aún sin medidas»","requisito":"RF-13","objetivo":"Verificar que un 409 del servidor se interpreta como 'sin reporte' y que otro error HTTP sí se propaga.","precondiciones":"","entrada":"GET /surveys/55/validation → 409, luego → 500","esperado":"primer get() = null; segundo lanza HttpException 500","obtenido":"409 → null; 500 → HttpException: 'fallo interno'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"validacionSinMedidas"}
+[FI-27] Mensajes de error: sin conexión, 404, 500 y 401 sin detalle
+  Requisito : RNF-09
+  Entrada   : Servidor apagado; 404; 500 sin detail; 401 sin detail
+  Esperado  : 'Sin conexión…', 'No encontrado', 'Error del servidor (500)', 'Sesión no válida…'
+  Obtenido  : 404 → 'No encontrado' | 500 → 'Error del servidor (500)' | 401 → 'Sesión no válida: vuelve a iniciar sesión' | sin red → 'Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'
+EVIDENCIA_JSON {"id":"FI-27","nombre":"Mensajes de error: sin conexión, 404, 500 y 401 sin detalle","requisito":"RNF-09","objetivo":"Verificar los textos que ve el usuario ante cada tipo de fallo de red o de servidor.","precondiciones":"","entrada":"Servidor apagado; 404; 500 sin detail; 401 sin detail","esperado":"'Sin conexión…', 'No encontrado', 'Error del servidor (500)', 'Sesión no válida…'","obtenido":"404 → 'No encontrado' | 500 → 'Error del servidor (500)' | 401 → 'Sesión no válida: vuelve a iniciar sesión' | sin red → 'Sin conexión con el servidor. Revisa tu conexión a internet y que el backend esté encendido'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"mensajesDeError"}
+[FI-23] Listar los recorridos de un proyecto en el servidor
+  Requisito : RF-17
+  Entrada   : GET /projects/3/surveys con dos recorridos sin vértices
+  Esperado  : 2 recorridos con nombre, área y perímetro; vértices vacíos
+  Obtenido  : Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0
+EVIDENCIA_JSON {"id":"FI-23","nombre":"Listar los recorridos de un proyecto en el servidor","requisito":"RF-17","objetivo":"Verificar que la lista resumen (sin vértices) se deserializa con sus valores por defecto.","precondiciones":"","entrada":"GET /projects/3/surveys con dos recorridos sin vértices","esperado":"2 recorridos con nombre, área y perímetro; vértices vacíos","obtenido":"Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"listarRecorridosRemotos"}
+[FI-26] Calibración: se envía el tipo y los parámetros
+  Requisito : RF-05
+  Entrada   : save('step_length', {longitud_paso_m: 0.72})
+  Esperado  : POST /calibrations con kind 'step_length' y params con longitud_paso_m 0.72
+  Obtenido  : POST /api/v1/calibrations {"kind":"step_length","params":{"longitud_paso_m":0.72}}
+EVIDENCIA_JSON {"id":"FI-26","nombre":"Calibración: se envía el tipo y los parámetros","requisito":"RF-05","objetivo":"Verificar el cuerpo de POST /calibrations.","precondiciones":"","entrada":"save('step_length', {longitud_paso_m: 0.72})","esperado":"POST /calibrations con kind 'step_length' y params con longitud_paso_m 0.72","obtenido":"POST /api/v1/calibrations {\"kind\":\"step_length\",\"params\":{\"longitud_paso_m\":0.72}}","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"calibracion"}
+[FI-24] Terreno GPS: referencia externa omite los campos nulos
+  Requisito : RF-14
+  Entrada   : submitGpsReference(55, 'catastro', área real 410.0, perímetro real null)
+  Esperado  : PUT /surveys/55/gps-reference con reference_type y real_area_m2 (sin real_perimeter_m); error de área leído
+  Obtenido  : PUT /api/v1/surveys/55/gps-reference {"reference_type":"catastro","real_area_m2":410.0} → error de área 2.0%, cumple=true
+EVIDENCIA_JSON {"id":"FI-24","nombre":"Terreno GPS: referencia externa omite los campos nulos","requisito":"RF-14","objetivo":"Verificar que la referencia GPS envía solo los datos reales indicados y deserializa el error medido.","precondiciones":"","entrada":"submitGpsReference(55, 'catastro', área real 410.0, perímetro real null)","esperado":"PUT /surveys/55/gps-reference con reference_type y real_area_m2 (sin real_perimeter_m); error de área leído","obtenido":"PUT /api/v1/surveys/55/gps-reference {\"reference_type\":\"catastro\",\"real_area_m2\":410.0} → error de área 2.0%, cumple=true","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"referenciaGps"}
+[FI-21] Registro: normaliza correo y nombre, y abre sesión
+  Requisito : RF-16
+  Entrada   : register(' ANA@MetriK.pe ', '  Ana Pérez ', clave) con respuestas simuladas de /auth/register, /auth/login y /auth/me
+  Esperado  : POST /auth/register con email 'ana@metrik.pe' y full_name 'Ana Pérez'; después login y /me; sesión con token
+  Obtenido  : rutas=[/api/v1/auth/register, /api/v1/auth/login, /api/v1/auth/me], body={"email":"ana@metrik.pe","full_name":"Ana Pérez","password":"clave-segura-123"}, token='tok9'
+EVIDENCIA_JSON {"id":"FI-21","nombre":"Registro: normaliza correo y nombre, y abre sesión","requisito":"RF-16","objetivo":"Verificar que el registro envía el correo en minúsculas y sin espacios, el nombre recortado, y luego inicia sesión.","precondiciones":"","entrada":"register(' ANA@MetriK.pe ', '  Ana Pérez ', clave) con respuestas simuladas de /auth/register, /auth/login y /auth/me","esperado":"POST /auth/register con email 'ana@metrik.pe' y full_name 'Ana Pérez'; después login y /me; sesión con token","obtenido":"rutas=[/api/v1/auth/register, /api/v1/auth/login, /api/v1/auth/me], body={\"email\":\"ana@metrik.pe\",\"full_name\":\"Ana Pérez\",\"password\":\"clave-segura-123\"}, token='tok9'","estado":"APROBADO","clase":"com.metrik.app.data.ApiAreasIntegrationTest","metodo":"registroNormalizaYAbreSesion"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

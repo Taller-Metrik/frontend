@@ -1,8 +1,8 @@
 # Evidencias de pruebas — Frontend (Android)
 
-Generado: 2026-12-16 00:27
+Generado: 2026-12-16 12:21
 
-**124 de 125 pruebas aprobadas.**
+**137 de 137 pruebas aprobadas.**
 
 Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, funcionales y humo: captura real de la pantalla del celular.
 
@@ -110,6 +110,8 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FI-05 | [Descarga del DXF y análisis ML](integracion/FI-05_descarga_del_dxf_y_analisis_ml.png) | Integración | RF-12, RF-15 | ✅ APROBADO |
 | FI-06 | [Enviar lecturas de wincha](integracion/FI-06_enviar_lecturas_de_wincha.png) | Integración | RF-13, RF-14 | ✅ APROBADO |
 | FI-07 | [Cambio de URL del servidor en caliente](integracion/FI-07_cambio_de_url_del_servidor_en_caliente.png) | Integración | RNF-09 | ✅ APROBADO |
+| FI-08 | [Room guarda y recupera el recorrido sin pérdida](integracion/FI-08_room_guarda_y_recupera_el_recorrido_sin_perdida.png) | Integración | RF-17, RNF-04 | ✅ APROBADO |
+| FI-09 | [Sincronización de pendientes con Room y la API](integracion/FI-09_sincronizacion_de_pendientes_con_room_y_la_api.png) | Integración | RF-17, EX-07 | ✅ APROBADO |
 | FI-10 | [Abrir una medición del servidor con sus vértices](integracion/FI-10_abrir_una_medicion_del_servidor_con_sus_vertices.png) | Integración | RF-17 | ✅ APROBADO |
 | FI-21 | [Registro: normaliza correo y nombre, y abre sesión](integracion/FI-21_registro_normaliza_correo_y_nombre_y_abre_sesion.png) | Integración | RF-16 | ✅ APROBADO |
 | FI-22 | [Renombrar y eliminar proyecto](integracion/FI-22_renombrar_y_eliminar_proyecto.png) | Integración | RF-16 | ✅ APROBADO |
@@ -118,13 +120,22 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FI-25 | [Reporte de validación: 409 significa «aún sin medidas»](integracion/FI-25_reporte_de_validacion_409_significa_aun_sin_medidas.png) | Integración | RF-13 | ✅ APROBADO |
 | FI-26 | [Calibración: se envía el tipo y los parámetros](integracion/FI-26_calibracion_se_envia_el_tipo_y_los_parametros.png) | Integración | RF-05 | ✅ APROBADO |
 | FI-27 | [Mensajes de error: sin conexión, 404, 500 y 401 sin detalle](integracion/FI-27_mensajes_de_error_sin_conexion_404_500_y_401_sin_detalle.png) | Integración | RNF-09 | ✅ APROBADO |
-| FI-28 | [userMessage() da el mismo texto cada vez que se llama](integracion/FI-28_usermessage_da_el_mismo_texto_cada_vez_que_se_llama.png) | Integración | RNF-09 | ❌ FALLIDO |
+| FI-28 | [userMessage() da el mismo texto cada vez que se llama](integracion/FI-28_usermessage_da_el_mismo_texto_cada_vez_que_se_llama.png) | Integración | RNF-09 | ✅ APROBADO |
+| FC-01 | [Login: particiones del correo y contraseña vacía](caja-negra/FC-01_login_particiones_del_correo_y_contrasena_vacia.png) | Caja | RF-16 | ✅ APROBADO |
+| FC-02 | [Registro: valores límite de la contraseña](caja-negra/FC-02_registro_valores_limite_de_la_contrasena.png) | Caja | RF-16, RNF-07 | ✅ APROBADO |
+| FC-03 | [Lecturas de wincha: entradas inválidas y límites](caja-negra/FC-03_lecturas_de_wincha_entradas_invalidas_y_limites.png) | Caja | RF-13 | ✅ APROBADO |
+| FC-04 | [Ajustes: modo de medición](caja-negra/FC-04_ajustes_modo_de_medicion.png) | Caja | RNF-06 | ✅ APROBADO |
+| FC-05 | [Plano: cambio de escala y distancias](caja-negra/FC-05_plano_cambio_de_escala_y_distancias.png) | Caja | RF-07, RF-10 | ✅ APROBADO |
+| FF-01 | [Inicio de sesión y creación de proyecto](funcionales/FF-01_inicio_de_sesion_y_creacion_de_proyecto.png) | Funcional | CU-01 (RF-16) | ✅ APROBADO |
+| FF-02 | [Medir un ambiente y exportar el plano a DXF](funcionales/FF-02_medir_un_ambiente_y_exportar_el_plano_a_dxf.png) | Funcional | CU-01, CU-04 (RF-01 a RF-12) | ✅ APROBADO |
+| FF-03 | [Análisis ML y validación con wincha](funcionales/FF-03_analisis_ml_y_validacion_con_wincha.png) | Funcional | CU-06 (RF-13, RF-14, RF-15) | ✅ APROBADO |
 | FF-04 | [Flujo completo: registro → proyecto → recorrido → DXF → wincha](funcionales/FF-04_flujo_completo_registro_proyecto_recorrido_dxf_wincha.png) | Funcional | CU-01 a CU-05 | ✅ APROBADO |
 | FF-05 | [Sin conexión: el recorrido queda pendiente y se envía al volver la red](funcionales/FF-05_sin_conexion_el_recorrido_queda_pendiente_y_se_envia_al_volv.png) | Funcional | RF-17 | ✅ APROBADO |
 | FF-06 | [Sesión caducada a mitad del flujo y cierre de sesión](funcionales/FF-06_sesion_caducada_a_mitad_del_flujo_y_cierre_de_sesion.png) | Funcional | RF-16 | ✅ APROBADO |
 | FH-01 | [Humo: el núcleo geométrico calcula área y perímetro](humo/FH-01_humo_el_nucleo_geometrico_calcula_area_y_perimetro.png) | Humo | RF-06 | ✅ APROBADO |
 | FH-02 | [Humo: un recorrido simple se suaviza a un plano de 4 vértices](humo/FH-02_humo_un_recorrido_simple_se_suaviza_a_un_plano_de_4_vertices.png) | Humo | RF-03 | ✅ APROBADO |
 | FH-03 | [Humo: el cliente HTTP llega al servidor y lee la respuesta](humo/FH-03_humo_el_cliente_http_llega_al_servidor_y_lee_la_respuesta.png) | Humo | RNF-09 | ✅ APROBADO |
+| FH-04 | [Humo: la app arranca y muestra el inicio de sesión](humo/FH-04_humo_la_app_arranca_y_muestra_el_inicio_de_sesion.png) | Humo | CU-01 | ✅ APROBADO |
 | FL-01 | [Carga: 2 000 consultas de proyectos con 50 en paralelo](carga/FL-01_carga_2_000_consultas_de_proyectos_con_50_en_paralelo.png) | Carga | RNF-01 | ✅ APROBADO |
 | FL-02 | [Carga: 500 inicios de sesión simultáneos (login + /me)](carga/FL-02_carga_500_inicios_de_sesion_simultaneos_login_me.png) | Carga | RNF-01 | ✅ APROBADO |
 | FB-01 | [snapTurnAngle: ramas dentro y fuera de la tolerancia (límite exacto)](caja-blanca/FB-01_snapturnangle_ramas_dentro_y_fuera_de_la_tolerancia_limite_e.png) | Caja | RF-02 | ✅ APROBADO |
@@ -133,3 +144,4 @@ Unitarias e integración JVM: captura de la ejecución en consola. Caja negra, f
 | FB-04 | [normalize: duplicados, punto de cierre repetido y menos de 3 vértices](caja-blanca/FB-04_normalize_duplicados_punto_de_cierre_repetido_y_menos_de_3_v.png) | Caja | RF-06 | ✅ APROBADO |
 | FB-05 | [isSimple: lados cruzados, sin cruce y lados que solo se tocan](caja-blanca/FB-05_issimple_lados_cruzados_sin_cruce_y_lados_que_solo_se_tocan.png) | Caja | RF-06 | ✅ APROBADO |
 | FB-06 | [smoothTrack: menos de 3 puntos distintos y recorrido demasiado corto](caja-blanca/FB-06_smoothtrack_menos_de_3_puntos_distintos_y_recorrido_demasiad.png) | Caja | RF-03 | ✅ APROBADO |
+| FE-01 | [E2E: de la app al backend real (login, plano, DXF, ML y validación)](e2e/FE-01_e2e_de_la_app_al_backend_real_login_plano_dxf_ml_y_validacio.png) | E2E | CU-01, CU-02, CU-04, CU-06 | ✅ APROBADO |

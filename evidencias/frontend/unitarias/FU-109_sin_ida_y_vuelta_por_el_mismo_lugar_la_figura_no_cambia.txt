@@ -13,5 +13,5 @@ Resultado esperado: Mismos vértices, sin cambios
 Resultado obtenido: figuras cambiadas: 0 de 14
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:19:13
+Fecha:              2026-12-16 12:11:34
 Captura:            FU-109_sin_ida_y_vuelta_por_el_mismo_lugar_la_figura_no_cambia.png

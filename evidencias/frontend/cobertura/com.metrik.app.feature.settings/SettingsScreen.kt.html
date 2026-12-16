@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SettingsScreen.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.settings</a> &gt; <span class="el_source">SettingsScreen.kt</span></div><h1>SettingsScreen.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrik.app.data.session.SessionStore
+import com.metrik.app.sensors.ArSupport
+import com.metrik.app.ui.components.MetrikTopBar
+import kotlinx.coroutines.launch
+
+<span class="nc" id="L32">private val MODES = listOf(</span>
+<span class="nc" id="L33">    Triple(&quot;auto&quot;, &quot;Automático&quot;, &quot;Usa la cámara (ARCore) si el celular la soporta; si no, los pasos.&quot;),</span>
+<span class="nc" id="L34">    Triple(&quot;arcore&quot;, &quot;Cámara (ARCore)&quot;, &quot;Más preciso. Lleva la mira por el borde donde el piso toca la pared mientras caminas.&quot;),</span>
+<span class="nc" id="L35">    Triple(&quot;steps&quot;, &quot;Pasos&quot;, &quot;Sin cámara: cuenta pasos (acelerómetro) y giros (giroscopio). Marca cada esquina.&quot;),</span>
+)
+
+/**
+ * Ajustes del usuario. La conexión con el backend NO se configura aquí: la URL se define al
+ * compilar (local.properties -&gt; metrik.api.url).
+ */
+@Composable
+<span class="nc bnc" id="L43" title="All 4 branches missed.">fun SettingsScreen(session: SessionStore, onBack: () -&gt; Unit, arSupportedOverride: Boolean? = null, onCalibration: () -&gt; Unit = {}) {</span>
+<span class="nc" id="L44">    val current by session.session.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L45">    val scope = rememberCoroutineScope()</span>
+<span class="nc" id="L46">    val context = LocalContext.current</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">    val arSupported = remember { arSupportedOverride ?: ArSupport.isSupported(context) }</span>
+
+<span class="nc" id="L49">    Scaffold(topBar = { MetrikTopBar(&quot;Ajustes&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L50">        Column(Modifier.padding(padding).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {</span>
+<span class="nc" id="L51">            Text(&quot;¿Cómo quieres medir?&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L52">            Text(</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                if (arSupported) &quot;✔ Tu celular es compatible con la cámara de medición (ARCore).&quot;</span>
+<span class="nc" id="L54">                else &quot;Tu celular no es compatible con ARCore: se medirá por pasos.&quot;,</span>
+<span class="nc" id="L55">                style = MaterialTheme.typography.bodyMedium,</span>
+<span class="nc" id="L56">                color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+            )
+<span class="nc" id="L58">            MODES.forEach { (key, title, description) -&gt;</span>
+<span class="nc" id="L59">                Card(</span>
+<span class="nc" id="L60">                    Modifier.fillMaxWidth()</span>
+<span class="nc" id="L61">                        .selectable(current.odometryMode == key, onClick = { scope.launch { session.setOdometryMode(key) } })</span>
+<span class="nc" id="L62">                        .testTag(&quot;mode_$key&quot;),</span>
+<span class="nc" id="L63">                ) {</span>
+<span class="nc" id="L64">                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {</span>
+<span class="nc" id="L65">                        RadioButton(selected = current.odometryMode == key, onClick = null)</span>
+<span class="nc" id="L66">                        Column(Modifier.padding(start = 8.dp)) {</span>
+<span class="nc" id="L67">                            Text(title, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L68">                            Text(description, style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L69">                        }</span>
+<span class="nc" id="L70">                    }</span>
+<span class="nc" id="L71">                }</span>
+<span class="nc" id="L72">            }</span>
+<span class="nc" id="L73">            Text(&quot;Calibración&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L74">            Text(</span>
+<span class="nc" id="L75">                &quot;Largo de paso, giroscopio y GPS, y la validación de sensores para el informe técnico.&quot;,</span>
+<span class="nc" id="L76">                style = MaterialTheme.typography.bodyMedium,</span>
+<span class="nc" id="L77">                color = MaterialTheme.colorScheme.onSurfaceVariant,</span>
+            )
+<span class="nc" id="L79">            Button(onClick = onCalibration, modifier = Modifier.fillMaxWidth().testTag(&quot;open_calibration_settings&quot;)) { Text(&quot;Calibración de sensores&quot;) }</span>
+<span class="nc" id="L80">        }</span>
+<span class="nc" id="L81">    }</span>
+<span class="nc" id="L82">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

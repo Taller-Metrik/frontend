@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CalibrationFeature.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.calibration</a> &gt; <span class="el_source">CalibrationFeature.kt</span></div><h1>CalibrationFeature.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.calibration
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.metrik.app.data.remote.userMessage
+import com.metrik.app.data.repository.CalibrationRepository
+import com.metrik.app.data.session.SessionStore
+import com.metrik.app.domain.GpsSample
+import com.metrik.app.gps.GpsMath
+import com.metrik.app.gps.LocationSource
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.StatRow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Locale
+
+<span class="fc" id="L46">enum class CalPhase { IDLE, RUNNING, DONE }</span>
+
+<span class="fc" id="L48">data class CalibrationUiState(</span>
+<span class="fc" id="L49">    val stepPhase: CalPhase = CalPhase.IDLE,</span>
+<span class="fc" id="L50">    val steps: Int = 0,</span>
+<span class="fc" id="L51">    val distanceText: String = &quot;10&quot;,</span>
+<span class="fc" id="L52">    val stepLengthM: Double? = null,</span>
+<span class="pc" id="L53">    val gyroPhase: CalPhase = CalPhase.IDLE,</span>
+<span class="pc" id="L54">    val gyroDriftDegPerMin: Double? = null,</span>
+<span class="pc" id="L55">    val gpsPhase: CalPhase = CalPhase.IDLE,</span>
+<span class="pc" id="L56">    val gpsReadings: Int = 0,</span>
+<span class="pc" id="L57">    val gps: GpsMath.StaticError? = null,</span>
+<span class="pc" id="L58">    val message: String? = null,</span>
+<span class="pc" id="L59">    val error: String? = null,</span>
+<span class="fc" id="L60">)</span>
+
+/** Calibración de sensores: largo de paso (acelerómetro), deriva del giroscopio y precisión del GPS. */
+<span class="fc" id="L63">class CalibrationViewModel(</span>
+<span class="fc" id="L64">    private val session: SessionStore,</span>
+<span class="fc" id="L65">    private val repo: CalibrationRepository,</span>
+<span class="fc" id="L66">    private val steps: Flow&lt;Unit&gt;,</span>
+<span class="fc" id="L67">    private val heading: Flow&lt;Double&gt;?,</span>
+<span class="fc" id="L68">    private val location: LocationSource,</span>
+<span class="fc" id="L69">    private val gyroSeconds: Long = 10,</span>
+<span class="fc" id="L70">    private val gpsReadings: Int = 15,</span>
+<span class="fc" id="L71">) : ViewModel() {</span>
+<span class="fc" id="L72">    private val _state = MutableStateFlow(CalibrationUiState())</span>
+<span class="fc" id="L73">    val state: StateFlow&lt;CalibrationUiState&gt; = _state</span>
+    private var stepJob: Job? = null
+
+<span class="fc" id="L76">    fun onDistance(text: String) = _state.update { it.copy(distanceText = text) }</span>
+
+    fun startSteps() {
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        stepJob?.cancel()</span>
+<span class="fc" id="L80">        _state.update { it.copy(stepPhase = CalPhase.RUNNING, steps = 0, stepLengthM = null, error = null) }</span>
+<span class="pc" id="L81">        stepJob = viewModelScope.launch { steps.collect { _state.update { s -&gt; s.copy(steps = s.steps + 1) } } }</span>
+<span class="fc" id="L82">    }</span>
+
+    /** Largo de paso = distancia real caminada / pasos detectados. */
+    fun finishSteps() {
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        stepJob?.cancel()</span>
+<span class="fc" id="L87">        val s = _state.value</span>
+<span class="fc" id="L88">        val distance = s.distanceText.replace(',', '.').toDoubleOrNull()</span>
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">        val length = if (distance != null &amp;&amp; s.steps &gt; 0) distance / s.steps else null</span>
+<span class="pc bpc" id="L90" title="4 of 8 branches missed.">        if (length == null || length !in 0.3..1.2) {</span>
+<span class="nc" id="L91">            _state.update { it.copy(stepPhase = CalPhase.IDLE, error = &quot;Camina al menos 5 m en línea recta (largo de paso entre 0,3 y 1,2 m)&quot;) }</span>
+<span class="nc" id="L92">            return</span>
+        }
+<span class="fc" id="L94">        _state.update { it.copy(stepPhase = CalPhase.DONE, stepLengthM = length) }</span>
+<span class="fc" id="L95">        save(&quot;step_length&quot;, mapOf(&quot;step_length_m&quot; to length, &quot;steps&quot; to s.steps.toDouble(), &quot;distance_m&quot; to distance!!)) {</span>
+<span class="fc" id="L96">            session.setStepLength(length)</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">    }</span>
+
+    /** Deriva del giroscopio: cuánto cambia el rumbo con el celular quieto. */
+    fun startGyro() {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        val flow = heading ?: run { _state.update { it.copy(error = &quot;Este celular no tiene giroscopio&quot;) }; return }</span>
+<span class="nc" id="L103">        _state.update { it.copy(gyroPhase = CalPhase.RUNNING, error = null) }</span>
+<span class="nc" id="L104">        viewModelScope.launch {</span>
+<span class="nc" id="L105">            val values = mutableListOf&lt;Double&gt;()</span>
+<span class="nc" id="L106">            withTimeoutOrNull(gyroSeconds * 1000) { flow.collect { values += it } }</span>
+<span class="nc" id="L107">            var drift = 0.0</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">            for (i in 1 until values.size) {</span>
+<span class="nc" id="L109">                var d = values[i] - values[i - 1]</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">                while (d &gt; 180) d -= 360</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">                while (d &lt; -180) d += 360</span>
+<span class="nc" id="L112">                drift += d</span>
+            }
+<span class="nc" id="L114">            val perMin = drift * 60.0 / gyroSeconds</span>
+<span class="nc" id="L115">            _state.update { it.copy(gyroPhase = CalPhase.DONE, gyroDriftDegPerMin = perMin) }</span>
+<span class="nc" id="L116">            save(&quot;gyro_drift&quot;, mapOf(&quot;drift_deg_per_min&quot; to perMin, &quot;seconds&quot; to gyroSeconds.toDouble())) {}</span>
+<span class="nc" id="L117">        }</span>
+<span class="nc" id="L118">    }</span>
+
+    /** Precisión del GPS con el celular quieto (CEP). */
+    fun startGps() {
+<span class="nc" id="L122">        _state.update { it.copy(gpsPhase = CalPhase.RUNNING, gpsReadings = 0, error = null) }</span>
+<span class="nc" id="L123">        viewModelScope.launch {</span>
+<span class="nc" id="L124">            val samples = mutableListOf&lt;GpsSample&gt;()</span>
+<span class="nc" id="L125">            runCatching {</span>
+<span class="nc" id="L126">                location.samples.collect { s -&gt;</span>
+<span class="nc" id="L127">                    samples += s</span>
+<span class="nc" id="L128">                    _state.update { it.copy(gpsReadings = samples.size) }</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">                    if (samples.size &gt;= gpsReadings) throw StopCollecting()</span>
+<span class="nc" id="L130">                }</span>
+<span class="nc" id="L131">            }</span>
+<span class="nc" id="L132">            val err = GpsMath.staticError(samples)</span>
+<span class="nc" id="L133">            _state.update { it.copy(gpsPhase = CalPhase.DONE, gps = err) }</span>
+<span class="nc" id="L134">            save(&quot;gps_static&quot;, mapOf(&quot;cep50_m&quot; to err.cep50M, &quot;r95_m&quot; to err.r95M, &quot;readings&quot; to err.n.toDouble())) {}</span>
+<span class="nc" id="L135">        }</span>
+<span class="nc" id="L136">    }</span>
+
+    private fun save(kind: String, params: Map&lt;String, Double&gt;, local: suspend () -&gt; Unit) {
+<span class="fc" id="L139">        viewModelScope.launch {</span>
+<span class="fc" id="L140">            local()</span>
+<span class="pc" id="L141">            runCatching { repo.save(kind, params) }</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                .onSuccess { _state.update { it.copy(message = &quot;Calibración guardada&quot;) } }</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                .onFailure { t -&gt; _state.update { it.copy(message = &quot;Guardada en el celular (sin conexión: ${t.userMessage()})&quot;) } }</span>
+<span class="fc" id="L144">        }</span>
+<span class="fc" id="L145">    }</span>
+
+<span class="nc" id="L147">    private class StopCollecting : RuntimeException()</span>
+}
+
+<span class="nc" id="L150">private fun f(v: Double, unit: String) = String.format(Locale.US, &quot;%.2f %s&quot;, v, unit)</span>
+
+@Composable
+<span class="nc bnc" id="L153" title="All 2 branches missed.">fun CalibrationScreen(vm: CalibrationViewModel, onBack: () -&gt; Unit, onValidateSensors: () -&gt; Unit = {}) {</span>
+<span class="nc" id="L154">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L155">    Scaffold(topBar = { MetrikTopBar(&quot;Calibrar sensores&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L156">        Column(</span>
+<span class="nc" id="L157">            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),</span>
+<span class="nc" id="L158">            verticalArrangement = Arrangement.spacedBy(14.dp),</span>
+        ) {
+<span class="nc" id="L160">            Text(&quot;Calibra una vez por celular. Mejora la medición por pasos y te dice si el GPS está listo.&quot;,</span>
+<span class="nc" id="L161">                style = MaterialTheme.typography.bodyMedium)</span>
+<span class="nc" id="L162">            ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            s.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }</span>
+
+<span class="nc" id="L165">            CalCard(&quot;1. Largo de paso (acelerómetro)&quot;, &quot;Marca dos puntos en el piso, mide la distancia con la wincha y camina de uno a otro.&quot;) {</span>
+<span class="nc" id="L166">                OutlinedTextField(</span>
+<span class="nc" id="L167">                    s.distanceText, vm::onDistance, label = { Text(&quot;Distancia real (m)&quot;) }, singleLine = true,</span>
+<span class="nc" id="L168">                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag(&quot;cal_distance&quot;),</span>
+                )
+<span class="nc" id="L170">                when (s.stepPhase) {</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">                    CalPhase.RUNNING -&gt; {</span>
+<span class="nc" id="L172">                        StatRow(&quot;Pasos detectados&quot;, s.steps.toString())</span>
+<span class="nc" id="L173">                        Button(onClick = vm::finishSteps, modifier = Modifier.fillMaxWidth().testTag(&quot;cal_steps_finish&quot;)) { Text(&quot;Llegué al punto final&quot;) }</span>
+                    }
+<span class="nc" id="L175">                    else -&gt; Button(onClick = vm::startSteps, modifier = Modifier.fillMaxWidth().testTag(&quot;cal_steps_start&quot;)) { Text(&quot;Empezar a caminar&quot;) }</span>
+                }
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                s.stepLengthM?.let { StatRow(&quot;Tu largo de paso&quot;, f(it, &quot;m&quot;)) }</span>
+<span class="nc" id="L178">            }</span>
+
+<span class="nc" id="L180">            CalCard(&quot;2. Giroscopio (deriva en reposo)&quot;, &quot;Deja el celular quieto sobre una mesa durante 10 segundos.&quot;) {</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">                if (s.gyroPhase == CalPhase.RUNNING) LinearProgressIndicator(Modifier.fillMaxWidth())</span>
+<span class="nc" id="L182">                else Button(onClick = vm::startGyro, modifier = Modifier.fillMaxWidth().testTag(&quot;cal_gyro&quot;)) { Text(&quot;Medir deriva&quot;) }</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">                s.gyroDriftDegPerMin?.let {</span>
+<span class="nc" id="L184">                    StatRow(&quot;Deriva&quot;, f(it, &quot;°/min&quot;))</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">                    Text(if (kotlin.math.abs(it) &lt; 1.0) &quot;✔ Giroscopio estable&quot; else &quot;⚠ Deriva alta: marca bien cada esquina al medir&quot;,</span>
+<span class="nc" id="L186">                        style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L187">                }</span>
+<span class="nc" id="L188">            }</span>
+
+<span class="nc" id="L190">            CalCard(&quot;3. GPS (precisión)&quot;, &quot;Al aire libre, quédate quieto mientras se toman 15 lecturas.&quot;) {</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                if (s.gpsPhase == CalPhase.RUNNING) {</span>
+<span class="nc" id="L192">                    LinearProgressIndicator(Modifier.fillMaxWidth()); Text(&quot;${s.gpsReadings} lecturas&quot;)</span>
+<span class="nc" id="L193">                } else Button(onClick = vm::startGps, modifier = Modifier.fillMaxWidth().testTag(&quot;cal_gps&quot;)) { Text(&quot;Medir precisión&quot;) }</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                s.gps?.let {</span>
+<span class="nc" id="L195">                    StatRow(&quot;Error típico (CEP 50 %)&quot;, f(it.cep50M, &quot;m&quot;))</span>
+<span class="nc" id="L196">                    StatRow(&quot;Error máximo habitual (R95)&quot;, f(it.r95M, &quot;m&quot;))</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">                    Text(if (it.needsCalibration) &quot;⚠ Señal débil: busca un lugar más abierto&quot; else &quot;✔ GPS listo para medir terrenos&quot;,</span>
+<span class="nc" id="L198">                        style = MaterialTheme.typography.bodySmall)</span>
+<span class="nc" id="L199">                }</span>
+<span class="nc" id="L200">            }</span>
+
+<span class="nc" id="L202">            CalCard(&quot;4. Validación de sensores&quot;, &quot;Ensayos con referencia conocida (GPS, pasos y giro) para medir el error y exportar los datos al informe técnico.&quot;) {</span>
+<span class="nc" id="L203">                Button(onClick = onValidateSensors, modifier = Modifier.fillMaxWidth().testTag(&quot;cal_validate_sensors&quot;)) { Text(&quot;Validación de sensores&quot;) }</span>
+<span class="nc" id="L204">            }</span>
+<span class="nc" id="L205">        }</span>
+<span class="nc" id="L206">    }</span>
+<span class="nc" id="L207">}</span>
+
+@Composable
+<span class="nc" id="L210">private fun CalCard(title: String, help: String, content: @Composable () -&gt; Unit) {</span>
+<span class="nc" id="L211">    Card(Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L212">        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {</span>
+<span class="nc" id="L213">            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L214">            Text(help, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</span>
+<span class="nc" id="L215">            content()</span>
+<span class="nc" id="L216">        }</span>
+<span class="nc" id="L217">    }</span>
+<span class="nc" id="L218">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

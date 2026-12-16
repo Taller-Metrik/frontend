@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MetrikDatabase.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.data.local</a> &gt; <span class="el_source">MetrikDatabase.kt</span></div><h1>MetrikDatabase.kt</h1><pre class="source lang-java linenums">package com.metrik.app.data.local
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Update
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.data.remote.MetrikJson
+import com.metrik.app.domain.CaptureInfo
+import com.metrik.app.domain.GpsSample
+import com.metrik.app.domain.LocalSurvey
+import com.metrik.app.domain.SurveyMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+
+<span class="fc" id="L23">@Entity(tableName = &quot;surveys&quot;)</span>
+<span class="pc" id="L24">data class SurveyEntity(</span>
+<span class="pc" id="L25">    @PrimaryKey(autoGenerate = true) val id: Long = 0,</span>
+<span class="fc" id="L26">    val projectId: Int,</span>
+<span class="fc" id="L27">    val name: String,</span>
+<span class="fc" id="L28">    val mode: String,</span>
+<span class="fc" id="L29">    val pointsJson: String,</span>
+<span class="fc" id="L30">    val cornersJson: String?,</span>
+<span class="fc" id="L31">    val gpsJson: String?,</span>
+<span class="fc" id="L32">    val captureJson: String?,</span>
+<span class="fc" id="L33">    val verticesJson: String,</span>
+<span class="fc" id="L34">    val areaM2: Double,</span>
+<span class="fc" id="L35">    val perimeterM: Double,</span>
+<span class="fc" id="L36">    val scaleDenominator: Int,</span>
+<span class="fc" id="L37">    val closed: Boolean,</span>
+<span class="fc" id="L38">    val remoteId: Int?,</span>
+<span class="fc" id="L39">    val createdAt: Long,</span>
+<span class="nc" id="L40">)</span>
+
+@Dao
+interface SurveyDao {
+    @Insert suspend fun insert(entity: SurveyEntity): Long
+    @Update suspend fun update(entity: SurveyEntity)
+    @Query(&quot;SELECT * FROM surveys WHERE id = :id&quot;) suspend fun get(id: Long): SurveyEntity?
+
+    @Query(&quot;SELECT * FROM surveys WHERE projectId = :projectId ORDER BY createdAt DESC&quot;)
+    fun observeByProject(projectId: Int): Flow&lt;List&lt;SurveyEntity&gt;&gt;
+
+    @Query(&quot;SELECT * FROM surveys WHERE remoteId IS NULL ORDER BY createdAt&quot;) suspend fun pending(): List&lt;SurveyEntity&gt;
+    @Query(&quot;DELETE FROM surveys WHERE id = :id&quot;) suspend fun delete(id: Long)
+}
+
+<span class="nc" id="L55">@Database(entities = [SurveyEntity::class], version = 1, exportSchema = false)</span>
+abstract class MetrikDatabase : RoomDatabase() {
+    abstract fun surveyDao(): SurveyDao
+
+    companion object {
+        fun create(context: Context): MetrikDatabase =
+<span class="nc" id="L61">            Room.databaseBuilder(context, MetrikDatabase::class.java, &quot;metrik.db&quot;).build()</span>
+
+        fun inMemory(context: Context): MetrikDatabase =
+<span class="nc" id="L64">            Room.inMemoryDatabaseBuilder(context, MetrikDatabase::class.java).allowMainThreadQueries().build()</span>
+    }
+}
+
+// ---------------------------------------------------------------- mapeo entidad &lt;-&gt; dominio
+
+<span class="fc" id="L70">private val pointList = ListSerializer(ListSerializer(Double.serializer()))</span>
+<span class="fc" id="L71">private fun List&lt;Point&gt;.toJson() = MetrikJson.encodeToString(pointList, map { listOf(it.x, it.y) })</span>
+<span class="fc" id="L72">private fun String.toPoints() = MetrikJson.decodeFromString(pointList, this).map { Point(it[0], it[1]) }</span>
+
+<span class="fc" id="L74">fun LocalSurvey.toEntity() = SurveyEntity(</span>
+<span class="fc" id="L75">    id = id,</span>
+<span class="fc" id="L76">    projectId = projectId,</span>
+<span class="fc" id="L77">    name = name,</span>
+<span class="fc" id="L78">    mode = mode.api,</span>
+<span class="fc" id="L79">    pointsJson = points.toJson(),</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">    cornersJson = corners?.toJson(),</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">    gpsJson = gps?.let { MetrikJson.encodeToString(ListSerializer(GpsSample.serializer()), it) },</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">    captureJson = capture?.let { MetrikJson.encodeToString(CaptureInfo.serializer(), it) },</span>
+<span class="fc" id="L83">    verticesJson = vertices.toJson(),</span>
+<span class="fc" id="L84">    areaM2 = areaM2,</span>
+<span class="fc" id="L85">    perimeterM = perimeterM,</span>
+<span class="fc" id="L86">    scaleDenominator = scaleDenominator,</span>
+<span class="fc" id="L87">    closed = closed,</span>
+<span class="fc" id="L88">    remoteId = remoteId,</span>
+<span class="fc" id="L89">    createdAt = createdAt,</span>
+<span class="fc" id="L90">)</span>
+
+<span class="fc" id="L92">fun SurveyEntity.toDomain() = LocalSurvey(</span>
+<span class="fc" id="L93">    id = id,</span>
+<span class="fc" id="L94">    projectId = projectId,</span>
+<span class="fc" id="L95">    name = name,</span>
+<span class="fc" id="L96">    mode = SurveyMode.entries.first { it.api == mode },</span>
+<span class="fc" id="L97">    points = pointsJson.toPoints(),</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">    corners = cornersJson?.toPoints(),</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">    gps = gpsJson?.let { MetrikJson.decodeFromString(ListSerializer(GpsSample.serializer()), it) },</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">    capture = captureJson?.let { MetrikJson.decodeFromString(CaptureInfo.serializer(), it) },</span>
+<span class="fc" id="L101">    vertices = verticesJson.toPoints(),</span>
+<span class="fc" id="L102">    areaM2 = areaM2,</span>
+<span class="fc" id="L103">    perimeterM = perimeterM,</span>
+<span class="fc" id="L104">    scaleDenominator = scaleDenominator,</span>
+<span class="fc" id="L105">    closed = closed,</span>
+<span class="fc" id="L106">    remoteId = remoteId,</span>
+<span class="fc" id="L107">    createdAt = createdAt,</span>
+<span class="fc" id="L108">)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -184,6 +184,7 @@ app/src/main/java/com/metrik/app/
 | Caja negra (FC) | `src/androidTest/.../blackbox` | en el celular |
 | Funcional (FF) | `src/androidTest/.../functional` y `tests/functional` | en el celular y en la JVM |
 | Humo (FH) | `tests/smoke` y `src/androidTest/.../smoke` | en la JVM y en el celular |
+| E2E (FE) | `src/androidTest/.../e2e` (app real + backend real por `adb reverse`) | en el celular; ver `docs/PRUEBAS.md` |
 | Carga (FL) | `tests/load` | `scripts/correr_pruebas.sh -g carga` |
 | Caja blanca (FB) | `tests/whitebox` | `scripts/correr_pruebas.sh -g caja-blanca` |
 | (no es un tipo de prueba) capturas de diseño | `src/test/.../screenshots` (Robolectric + Roborazzi) | con las unitarias; salen como «Sin clasificar» en el visor |
@@ -226,7 +227,7 @@ Evidencias (captura + descripción por prueba):
 ```
 
 El script escribe en `../evidencias/frontend/` (fuera del repo); la copia entregada está en [`evidencias/frontend/`](evidencias/frontend/README.md).
-Corridas con N repeticiones (`scripts/correr_pruebas.sh`): [`evidencias/corridas/`](evidencias/corridas/2026-12-16_e972739_app-jvm/resumen.md).
+Corridas con N repeticiones (`scripts/correr_pruebas.sh`): [`evidencias/corridas/`](evidencias/corridas/2026-12-16_752a877-con-cambios_app-jvm/resumen.md).
 
 ## Solución de problemas (ARCore)
 

@@ -11,5 +11,5 @@ Resultado esperado: Total 3.0 m, tramo 3.0 m, 4 puntos en el trazo
 Resultado obtenido: total=3.0, tramo=3.0, puntos=4
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:17:38
+Fecha:              2026-12-16 12:10:34
 Captura:            FU-10_odometro_acumula_distancia_y_descarta_temblor.png

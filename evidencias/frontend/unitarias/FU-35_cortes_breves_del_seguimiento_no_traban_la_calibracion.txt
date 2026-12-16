@@ -11,5 +11,5 @@ Resultado esperado: Calibración lista a 1,6 s
 Resultado obtenido: listo=true
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:14
+Fecha:              2026-12-16 12:15:59
 Captura:            FU-35_cortes_breves_del_seguimiento_no_traban_la_calibracion.png

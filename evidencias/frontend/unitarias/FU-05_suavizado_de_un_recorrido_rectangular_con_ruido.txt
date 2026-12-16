@@ -11,5 +11,5 @@ Resultado esperado: 4 vértices, ángulos de 90°, área 20 m² ± 2 %
 Resultado obtenido: 4 vértices, área=19.993 m², ángulos=[90, 90, 90, 90]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:16:59
+Fecha:              2026-12-16 12:09:59
 Captura:            FU-05_suavizado_de_un_recorrido_rectangular_con_ruido.png

@@ -4,44 +4,66 @@ Documento de entrega · Taller de Proyectos · 17/12/2026. Todo número de este 
 `evidencias/`; nada se copió a mano ni se estimó.
 
 > **Nota sobre los IDs.** El repositorio tiene 7 tipos de prueba: humo (FH), unitaria (FU), caja blanca (FB), caja negra (FC),
-> integración (FI), funcional (FF) y carga (FL). Los funcionales en el celular se llaman **FF** (no FE). La tabla de abajo se
+> integración (FI), funcional (FF) y carga (FL). Los funcionales en el celular se llaman **FF** y la prueba End-to-End es **FE-01**. La tabla de abajo se
 > generó leyendo las anotaciones `@Evidencia` del código, así que es la lista real.
 
-## Dispositivo de referencia y determinismo
+## Dispositivos y determinismo
 
-- **Celular:** Samsung Galaxy A25 5G (SM-A256E), Android 16. Las pruebas de `androidTest` se ejecutan ahí.
+- **Celular de referencia del proyecto:** Samsung Galaxy A25 5G (SM-A256E), Android 16.
+- **Celular en el que se ejecutaron las pruebas de `androidTest` (2026-12-16):** **HONOR ABR-LX3, Android 15 (SDK 35)**, serie
+  AQFS6R5225001988 (`evidencias/frontend/android-test/dispositivo.txt`). **No es el Galaxy A25**: los resultados de celular de este
+  documento son de ese equipo. Si se repiten en el A25, reemplazar `android-test/` con esa corrida.
 - **PC de las corridas JVM:** Windows 11, JDK de Android Studio (JBR), Gradle 9.8.2 (ver `entorno.txt` de cada corrida).
 - **Determinismo:**
   - `--rerun` obliga a Gradle a ejecutar todas las pruebas en cada corrida (no reutiliza resultados en caché).
   - Las pruebas JVM usan datos fijos: sin azar, sin hora real y sin red. La API es un servidor simulado (MockWebServer) y los
-    repositorios son fakes en memoria (`tests/support/`).
-  - En el celular, el backend es `FakeBackend` y el odómetro es `SimulatedOdometrySource` (aula de 5 × 4 m a 1 m/s inyectada por
-    la prueba): no dependen del GPS, de los sensores ni de la red.
-  - Cada corrida se repite N veces (aquí N = 3) y el resumen marca como *inestable* cualquier prueba con resultado distinto entre corridas.
+    repositorios son fakes en memoria (`tests/support/`). Cada corrida se repite N = 3 veces y el resumen marca como *inestable*
+    cualquier prueba con resultado distinto entre corridas (resultado: 0 inestables).
+  - En el celular, las pruebas FC, FF, FH y FI-08/09 usan un backend simulado (`FakeBackend`) y un odómetro simulado
+    (`SimulatedOdometrySource`: aula de 5 × 4 m a 1 m/s, semilla fija). No dependen del GPS, de los sensores ni de la red.
+  - La prueba E2E (FE-01) usa el backend **real** (FastAPI) con una base SQLite desechable; lo único simulado es el odómetro
+    (ARCore exige mover el celular). El usuario se crea en la propia prueba y el nombre del proyecto lleva un sufijo.
+  - Para repetir las pruebas del celular, el equipo debe tener la pantalla encendida y desbloqueada (`adb shell svc power stayon usb`):
+    con la pantalla bloqueada todas fallan con «No compose hierarchies found», que no es un fallo de la app.
 
 ## Resultados reales
 
-Corrida JVM: `scripts/correr_pruebas.sh -n 3 -g todas` sobre el commit `e972739` (con cambios sin confirmar, ver `entorno.txt`), 2026-12-16.
-Resumen completo: [`evidencias/corridas/2026-12-16_e972739_app-jvm/resumen.md`](../evidencias/corridas/2026-12-16_e972739_app-jvm/resumen.md).
+Corrida JVM final: `scripts/correr_pruebas.sh -n 3 -g todas`, 2026-12-16, commit `752a877` con cambios sin confirmar (`entorno.txt`).
+Resumen: [`evidencias/corridas/2026-12-16_752a877-con-cambios_app-jvm/resumen.md`](../evidencias/corridas/2026-12-16_752a877-con-cambios_app-jvm/resumen.md).
+Pruebas de celular: `evidencias/frontend/android-test/` (`connected.log`, `reporte/`, `resultados-xml/`): 12 pruebas, 0 fallas.
 
-| Tipo | Pruebas con ID | Aprobadas | Fallidas | Pendientes por celular | Omitidas |
+| Tipo | Pruebas con ID | Aprobadas | Fallidas | Sin ejecutar | Omitidas |
 |---|---|---|---|---|---|
 | Unitaria (FU) | 96 | 95 | 0 | 0 | 1 |
-| Integración (FI) | 18 | 15 | 1 | 2 | 0 |
+| Integración (FI) | 18 | 18 | 0 | 0 | 0 |
 | Caja blanca (FB) | 6 | 6 | 0 | 0 | 0 |
 | Carga (FL) | 2 | 2 | 0 | 0 | 0 |
-| Caja negra (FC) | 5 | 0 | 0 | 5 | 0 |
-| Funcional (FF) | 6 | 3 | 0 | 3 | 0 |
-| Humo (FH) | 4 | 3 | 0 | 1 | 0 |
+| Caja negra (FC) | 5 | 5 | 0 | 0 | 0 |
+| Funcional (FF) | 6 | 6 | 0 | 0 | 0 |
+| Humo (FH) | 4 | 4 | 0 | 0 | 0 |
+| E2E (FE) | 1 | 1 | 0 | 0 | 0 |
 
-- 3 corridas JVM, 186 pruebas por corrida (incluye 16 sin clasificar: capturas de diseño y otras sin ID), tiempo por corrida 47,5 ± 10,4 s.
-- En las 3 corridas falló **la misma prueba**: `FI-28` (`ApiAreasIntegrationTest::userMessageEsRepetible`). Es un fallo real del
-  código, no del entorno: `userMessage()` devuelve el detalle del servidor la primera vez («Altura fuera de rango») y
-  «Error del servidor (422)» la segunda, porque la primera lectura consume el cuerpo de la respuesta. No se ha corregido ni se
-  ha ocultado la prueba. 1 prueba omitida por corrida: `FU-102` (`@Ignore("reproduce falla; habilitar tras arreglo")`), no cuenta como aprobada.
-- Las pruebas FC, FF (FF-01 a FF-03) y FH-04 de `androidTest` **no se ejecutaron**: solo se comprobó que compilan
-  (`evidencias/frontend/android-test/compilacion.log`, BUILD SUCCESSFUL). No había celular conectado.
-- Las capturas por prueba (`.png` + `.txt`) generadas con `generar_evidencias_android.py --solo-jvm` están en `evidencias/frontend/`.
+- JVM: 3 corridas de 186 pruebas, 0 con fallas, 0 inestables, 66,3 ± 8,3 s por corrida (incluye 16 sin clasificar: capturas de diseño y otras sin ID).
+- **Cobertura de código (caja blanca, JaCoCo)**, paquete `core.geometry`: instrucciones 95 % (138 de 2 769 sin cubrir), ramas 86 %;
+  `Geometry` 100 % / 100 %, `Smoothing` 98 % / 88 %. Reporte en `evidencias/frontend/cobertura/`. Se genera con
+  `./gradlew :app:createDebugUnitTestCoverageReport -Pcobertura`. No se presenta un porcentaje global de la app.
+- `FU-102` está omitida por `@Ignore("reproduce falla; habilitar tras arreglo")`: es un fallo conocido del GPS (ida y vuelta por un
+  puente angosto) que no se corrigió. No cuenta como aprobada.
+- **Carga (FL):** miden el cliente de la app ante muchas llamadas simultáneas contra una API simulada, **no** al servidor real.
+  La carga del servidor está en el repositorio del backend.
+- **Agentes de IA:** no aplican. La app no incorpora un agente; el análisis ML es un modelo de clasificación del backend.
+
+### Historial: primera corrida y qué falló
+
+La primera corrida del día (`evidencias/corridas/2026-12-16_e972739_app-jvm_ANTES-de-correcciones/` y
+`evidencias/frontend/android-test/corrida-1-con-fallas/`) tuvo 4 fallos de celular y 1 de JVM. Se conservan como evidencia.
+
+| Prueba | Causa real | Corrección |
+|---|---|---|
+| FI-28 | `userMessage()` consumía el cuerpo del error: la 2.ª llamada daba «Error del servidor (422)» | `ApiClient.kt`: se lee una copia del cuerpo |
+| FF-02 | La app lanzaba `NetworkOnMainThreadException` al exportar el DXF (leía los bytes en el hilo principal): **error real de la app** | `PlanRepositories.kt`: `withContext(Dispatchers.IO)` |
+| FC-05 | La prueba suponía un único «100.0 mm»; el aula tiene dos muros de 5 m | `BlackBoxTest.kt`: se comprueba que aparece en los 2 muros |
+| FF-01, FF-03 | La app instalada en el celular tenía una base Room en versión 2 | Reinstalación con base limpia; no era un fallo del código |
 
 ## Cómo correr cada grupo
 
@@ -49,29 +71,27 @@ Resumen completo: [`evidencias/corridas/2026-12-16_e972739_app-jvm/resumen.md`](
 |---|---|---|
 | Todas las JVM, N corridas | `scripts/correr_pruebas.sh -n 3 -g todas -o evidencias/corridas/<fecha>_<commit>_app-jvm` | esa carpeta: `run-k/gradle.log`, `run-k/TEST-*.xml`, `entorno.txt`, `resumen.md/csv`, `resultados.json`, `visor.html` |
 | Un grupo JVM | `scripts/correr_pruebas.sh -n 1 -g unitarias` (también `integracion`, `caja-blanca`, `funcionales`, `humo`, `carga`) | `../evidencias/frontend-jvm/<fecha>_<commit>/` (fuera del repo si no se pasa `-o`) |
-| Capturas JVM | `python scripts/generar_evidencias_android.py --solo-jvm` | `../evidencias/frontend/` (copiado a `evidencias/frontend/`) |
-| Compilar pruebas de celular | `./gradlew :app:compileDebugAndroidTestKotlin` | `evidencias/frontend/android-test/compilacion.log` |
-| Pruebas de celular (FC, FF, FH-04, FI-08/09) | ver «Ejecución pendiente en el celular» | `evidencias/frontend/android-test/` |
+| Cobertura (caja blanca) | `./gradlew :app:createDebugUnitTestCoverageReport -Pcobertura` | `app/build/reports/coverage/` (copiado a `evidencias/frontend/cobertura/`) |
+| Capturas por prueba | `python scripts/generar_evidencias_android.py` (`--solo-jvm` sin celular) | `../evidencias/frontend/` (copiado a `evidencias/frontend/`) |
+| Compilar las pruebas de celular | `./gradlew :app:compileDebugAndroidTestKotlin` | `evidencias/frontend/android-test/compilacion.log` |
+| Pruebas de celular (FC, FF, FH-04, FI-08/09, FE-01) | `./gradlew :app:connectedDebugAndroidTest` | `evidencias/frontend/android-test/` |
 
-En Windows con PowerShell, Gradle requiere `JAVA_HOME` del JBR de Android Studio:
-`$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"`. Los scripts `.sh` se corren con Git Bash.
+En Windows hace falta `JAVA_HOME` del JBR de Android Studio (Git Bash): `export JAVA_HOME="C:\\Program Files\\Android\\Android Studio\\jbr"`.
 
-## Ejecución pendiente en el celular
-
-Requisitos: Galaxy A25 5G con **depuración USB** activada, conectado por cable, y `adb devices` mostrándolo como `device`
-(`adb.exe` está en `%LOCALAPPDATA%\Android\Sdk\platform-tools`). Desde la raíz del repo:
+### E2E contra el backend real (FE-01)
 
 ```bash
-export JAVA_HOME="C:\\Program Files\\Android\\Android Studio\\jbr"
-mkdir -p evidencias/frontend/android-test
-./gradlew :app:connectedDebugAndroidTest --console=plain | tee evidencias/frontend/android-test/connected.log
-cp -r app/build/reports/androidTests evidencias/frontend/android-test/reporte
-cp -r app/build/outputs/androidTest-results evidencias/frontend/android-test/resultados-xml
+# 1. Backend (repo backend, con su .venv) en el puerto 8000, con una base SQLite desechable
+cd ../backend
+DATABASE_URL="sqlite+aiosqlite:///C:/ruta/e2e.db" SECRET_KEY="clave-solo-para-pruebas-e2e-de-al-menos-32-caracteres" \
+  .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+# 2. El celular alcanza la PC por USB
+adb reverse tcp:8000 tcp:8000
+# 3. Ejecutar solo el E2E
+cd ../frontend
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.e2e.FlujoE2ETest
 ```
 
-Para las capturas reales de pantalla (instala la app y las pruebas con `am instrument` y descarga las capturas):
-`python scripts/generar_evidencias_android.py` (sin `--solo-jvm`). Después, completar la columna «Resultado obtenido» de
-`docs/CAJA_NEGRA.md` con lo que muestre el celular y volver a ejecutar `scripts/pruebas_celular.py -n 5` si se quiere repetir 5 veces.
 
 ## Tabla de pruebas
 
@@ -182,8 +202,8 @@ El estado es el de la corrida del 2026-12-16 en la PC; «Pendiente (celular)» =
 | FI-05 | Integración | `test/java/com/metrik/app/data/ApiIntegrationTest.kt` | Descarga del DXF y análisis ML: Bytes del DXF recibidos completos; probabilidad y muros corregidos deserializados | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-06 | Integración | `test/java/com/metrik/app/data/ApiIntegrationTest.kt` | Enviar lecturas de wincha: PUT con muros ordenados por índice; reporte deserializado | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-07 | Integración | `test/java/com/metrik/app/data/ApiIntegrationTest.kt` | Cambio de URL del servidor en caliente: Verificar que al cambiar la URL en Ajustes las siguientes llamadas van al nuevo servidor sin reiniciar. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
-| FI-08 | Integración | `androidTest/java/com/metrik/app/data/RoomIntegrationTest.kt` | Room guarda y recupera el recorrido sin pérdida: Verificar que trazo, GPS y metadatos de captura se guardan en SQLite y se leen idénticos. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.data.RoomIntegrationTest` | Pendiente (celular) |
-| FI-09 | Integración | `androidTest/java/com/metrik/app/data/RoomIntegrationTest.kt` | Sincronización de pendientes con Room y la API: Verificar que los recorridos medidos sin conexión quedan pendientes y se envían todos al sincronizar. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.data.RoomIntegrationTest` | Pendiente (celular) |
+| FI-08 | Integración | `androidTest/java/com/metrik/app/data/RoomIntegrationTest.kt` | Room guarda y recupera el recorrido sin pérdida: Verificar que trazo, GPS y metadatos de captura se guardan en SQLite y se leen idénticos. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.data.RoomIntegrationTest` | Aprobada (celular) |
+| FI-09 | Integración | `androidTest/java/com/metrik/app/data/RoomIntegrationTest.kt` | Sincronización de pendientes con Room y la API: Verificar que los recorridos medidos sin conexión quedan pendientes y se envían todos al sincronizar. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.data.RoomIntegrationTest` | Aprobada (celular) |
 | FI-10 | Integración | `test/java/com/metrik/app/data/ApiIntegrationTest.kt` | Abrir una medición del servidor con sus vértices: Verificar que al abrir una medición guardada en el servidor se descarga el detalle completo (la lista es un resumen sin vértices) y que una copia vacía se repara. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-21 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | Registro: normaliza correo y nombre, y abre sesión: Verificar que el registro envía el correo en minúsculas y sin espacios, el nombre recortado, y luego inicia sesión. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-22 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | Renombrar y eliminar proyecto: Verificar los métodos HTTP, rutas y cuerpo de renombrar (PATCH) y eliminar (DELETE, respuesta 204 sin cuerpo). | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
@@ -192,7 +212,7 @@ El estado es el de la corrida del 2026-12-16 en la PC; «Pendiente (celular)» =
 | FI-25 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | Reporte de validación: 409 significa «aún sin medidas»: Verificar que un 409 del servidor se interpreta como 'sin reporte' y que otro error HTTP sí se propaga. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-26 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | Calibración: se envía el tipo y los parámetros: Verificar el cuerpo de POST /calibrations. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FI-27 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | Mensajes de error: sin conexión, 404, 500 y 401 sin detalle: Verificar los textos que ve el usuario ante cada tipo de fallo de red o de servidor. | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
-| FI-28 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | userMessage() da el mismo texto cada vez que se llama: Verificar que mostrar el mensaje de un error no lo cambia si se pide otra vez (p. ej. al registrarlo y luego mostrarlo). | `scripts/correr_pruebas.sh -n 1 -g integracion` | **FALLA** |
+| FI-28 | Integración | `tests/integration/ApiAreasIntegrationTest.kt` | userMessage() da el mismo texto cada vez que se llama: Verificar que mostrar el mensaje de un error no lo cambia si se pide otra vez (p. ej. al registrarlo y luego mostrarlo). | `scripts/correr_pruebas.sh -n 1 -g integracion` | Aprobada |
 | FB-01 | Caja blanca | `tests/whitebox/CajaBlancaGeometriaTest.kt` | snapTurnAngle: ramas dentro y fuera de la tolerancia (límite exacto): Cubrir ambas ramas de `abs(angulo - cercano) <= tolerancia`, incluido el borde exacto. | `scripts/correr_pruebas.sh -n 1 -g caja-blanca` | Aprobada |
 | FB-02 | Caja blanca | `tests/whitebox/CajaBlancaGeometriaTest.kt` | closureTolerance: piso (base), tramo proporcional y techo de 3 m: Cubrir las tres ramas de minOf(maxOf(base, 5 % del camino), maxOf(base, 3)). | `scripts/correr_pruebas.sh -n 1 -g caja-blanca` | Aprobada |
 | FB-03 | Caja blanca | `tests/whitebox/CajaBlancaGeometriaTest.kt` | trimLoop: trazo corto, sin regreso al inicio y con regreso: Cubrir las tres salidas: menos de 6 puntos, punto más cercano fuera de la tolerancia, y recorte. | `scripts/correr_pruebas.sh -n 1 -g caja-blanca` | Aprobada |
@@ -201,18 +221,19 @@ El estado es el de la corrida del 2026-12-16 en la PC; «Pendiente (celular)» =
 | FB-06 | Caja blanca | `tests/whitebox/CajaBlancaGeometriaTest.kt` | smoothTrack: menos de 3 puntos distintos y recorrido demasiado corto: Cubrir las dos ramas de error al inicio del suavizado. | `scripts/correr_pruebas.sh -n 1 -g caja-blanca` | Aprobada |
 | FL-01 | Carga | `tests/load/CargaApiTest.kt` | Carga: 2 000 consultas de proyectos con 50 en paralelo: Medir fallas y tiempo del cliente ante muchas consultas simultáneas. | `scripts/correr_pruebas.sh -n 1 -g carga` | Aprobada |
 | FL-02 | Carga | `tests/load/CargaApiTest.kt` | Carga: 500 inicios de sesión simultáneos (login + /me): Medir fallas y tiempo del flujo de inicio de sesión repetido muchas veces a la vez. | `scripts/correr_pruebas.sh -n 1 -g carga` | Aprobada |
-| FC-01 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Login: particiones del correo y contraseña vacía: Verificar los mensajes de la pantalla de login para cada clase de entrada. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Pendiente (celular) |
-| FC-02 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Registro: valores límite de la contraseña: Verificar el límite inferior de longitud de la contraseña (8 caracteres). | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Pendiente (celular) |
-| FC-03 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Lecturas de wincha: entradas inválidas y límites: Verificar la validación de las lecturas de wincha antes de enviarlas. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Pendiente (celular) |
-| FC-04 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Ajustes: modo de medición: Verificar que el usuario elige cómo medir y que no se muestra ninguna configuración técnica de conexión. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Pendiente (celular) |
-| FC-05 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Plano: cambio de escala y distancias: Verificar que al elegir otra escala cambian las medidas en papel y que se muestran ambas distancias. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Pendiente (celular) |
-| FF-01 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Inicio de sesión y creación de proyecto: Verificar el flujo de entrada: contraseña errónea → mensaje; correcta → proyectos; crear proyecto. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Pendiente (celular) |
-| FF-02 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Medir un ambiente y exportar el plano a DXF: Verificar el flujo completo de medición: recorrido con esquinas → plano suavizado → guardar → sincronizar → DXF. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Pendiente (celular) |
-| FF-03 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Análisis ML y validación con wincha: Verificar: medir → analizar con ML → registrar lecturas de wincha → ver margen de error. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Pendiente (celular) |
+| FC-01 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Login: particiones del correo y contraseña vacía: Verificar los mensajes de la pantalla de login para cada clase de entrada. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Aprobada (celular) |
+| FC-02 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Registro: valores límite de la contraseña: Verificar el límite inferior de longitud de la contraseña (8 caracteres). | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Aprobada (celular) |
+| FC-03 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Lecturas de wincha: entradas inválidas y límites: Verificar la validación de las lecturas de wincha antes de enviarlas. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Aprobada (celular) |
+| FC-04 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Ajustes: modo de medición: Verificar que el usuario elige cómo medir y que no se muestra ninguna configuración técnica de conexión. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Aprobada (celular) |
+| FC-05 | Caja negra | `androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` | Plano: cambio de escala y distancias: Verificar que al elegir otra escala cambian las medidas en papel y que se muestran ambas distancias. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` | Aprobada (celular) |
+| FF-01 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Inicio de sesión y creación de proyecto: Verificar el flujo de entrada: contraseña errónea → mensaje; correcta → proyectos; crear proyecto. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Aprobada (celular) |
+| FF-02 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Medir un ambiente y exportar el plano a DXF: Verificar el flujo completo de medición: recorrido con esquinas → plano suavizado → guardar → sincronizar → DXF. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Aprobada (celular) |
+| FF-03 | Funcional | `androidTest/java/com/metrik/app/functional/FlujoFuncionalTest.kt` | Análisis ML y validación con wincha: Verificar: medir → analizar con ML → registrar lecturas de wincha → ver margen de error. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.functional.FlujoFuncionalTest` | Aprobada (celular) |
 | FF-04 | Funcional | `tests/functional/FlujoUsuarioTest.kt` | Flujo completo: registro → proyecto → recorrido → DXF → wincha: Recorrer el flujo principal de un usuario nuevo y verificar el orden de las llamadas y que, tras iniciar sesión, todas llevan el token. | `scripts/correr_pruebas.sh -n 1 -g funcionales` | Aprobada |
 | FF-05 | Funcional | `tests/functional/FlujoUsuarioTest.kt` | Sin conexión: el recorrido queda pendiente y se envía al volver la red: Verificar el trabajo sin conexión: guardar localmente, fallar al sincronizar sin red con mensaje claro y sincronizar después. | `scripts/correr_pruebas.sh -n 1 -g funcionales` | Aprobada |
 | FF-06 | Funcional | `tests/functional/FlujoUsuarioTest.kt` | Sesión caducada a mitad del flujo y cierre de sesión: Verificar que un 401 con sesión iniciada da un mensaje claro, que el recorrido local no se pierde y que cerrar sesión borra el token. | `scripts/correr_pruebas.sh -n 1 -g funcionales` | Aprobada |
 | FH-01 | Humo | `tests/smoke/HumoTest.kt` | Humo: el núcleo geométrico calcula área y perímetro: Comprobar que el cálculo básico responde. | `scripts/correr_pruebas.sh -n 1 -g humo` | Aprobada |
 | FH-02 | Humo | `tests/smoke/HumoTest.kt` | Humo: un recorrido simple se suaviza a un plano de 4 vértices: Comprobar que el suavizado arranca y termina sin error. | `scripts/correr_pruebas.sh -n 1 -g humo` | Aprobada |
 | FH-03 | Humo | `tests/smoke/HumoTest.kt` | Humo: el cliente HTTP llega al servidor y lee la respuesta: Comprobar que la app puede hablar con la API. | `scripts/correr_pruebas.sh -n 1 -g humo` | Aprobada |
-| FH-04 | Humo | `androidTest/java/com/metrik/app/smoke/HumoCelularTest.kt` | Humo: la app arranca y muestra el inicio de sesión: Comprobar que la app se abre sin cerrarse y llega a la primera pantalla. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.smoke.HumoCelularTest` | Pendiente (celular) |
+| FH-04 | Humo | `androidTest/java/com/metrik/app/smoke/HumoCelularTest.kt` | Humo: la app arranca y muestra el inicio de sesión: Comprobar que la app se abre sin cerrarse y llega a la primera pantalla. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.smoke.HumoCelularTest` | Aprobada (celular) |
+| FE-01 | E2E | `androidTest/java/com/metrik/app/e2e/FlujoE2ETest.kt` | E2E: de la app al backend real (login, plano, DXF, ML y validación): Verificar el flujo completo de un usuario con la app real, el servidor FastAPI y su base de datos, sin simulaciones de red. | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.e2e.FlujoE2ETest` | Aprobada (celular) |

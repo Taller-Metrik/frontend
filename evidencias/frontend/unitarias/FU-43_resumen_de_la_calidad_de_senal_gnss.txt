@@ -11,5 +11,5 @@ Resultado esperado: 6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 n
 Resultado obtenido: satélites=6, C/N0=36.5; vacía: 0, null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:24:05
+Fecha:              2026-12-16 12:17:00
 Captura:            FU-43_resumen_de_la_calidad_de_senal_gnss.png

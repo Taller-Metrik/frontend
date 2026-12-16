@@ -12,5 +12,5 @@ Resultado obtenido: repetido→4 vértices, cierre→4 vértices, 2 puntos→Geo
                     iguales→GeometryException
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:12:43
+Fecha:              2026-12-16 12:05:43
 Captura:            FB-04_normalize_duplicados_punto_de_cierre_repetido_y_menos_de_3_v.png

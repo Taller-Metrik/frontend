@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GpsCornerTap.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.gps</a> &gt; <span class="el_source">GpsCornerTap.kt</span></div><h1>GpsCornerTap.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.gps
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+
+/**
+ * Decide qué hacer al tocar «Esquina» (RF-18) para no ensuciar el final del recorrido: en el video del puente
+ * (14/11) se marcaron las esquinas 8, 9 y 10 a pocos metros entre sí y de la partida, y el plano salió con lados
+ * cortitos en zigzag. Función pura (sin estado) para poder probarla sola.
+ *
+ * Ningún toque se descarta en silencio: un lado de menos de [SHORT_SIDE_M] (el puente del profesor) o una esquina
+ * junto a la partida se piden confirmar, y tocar otra vez en el mismo lugar la marca como **confirmada** (la limpieza
+ * del final, [com.metrik.app.gps.GpsCornerCleanup], ya no la borra). El GPS (±3–4 m) no distingue un lado de 1,5 m:
+ * la confirmación de la persona sí.
+ */
+object GpsCornerTap {
+    enum class Decision {
+        /** Se marca la esquina. */
+<span class="fc" id="L19">        MARK,</span>
+        /** Se marca y queda confirmada por la persona: segundo toque en el lugar del aviso. */
+<span class="fc" id="L21">        CONFIRMED,</span>
+        /** Ya se volvió a la partida: lo que corresponde es Finalizar, no otra esquina (salvo que se confirme). */
+<span class="fc" id="L23">        AT_START,</span>
+        /** A menos de [SHORT_SIDE_M] de la última esquina: puede ser un lado corto real o un toque de más; se confirma. */
+<span class="fc" id="L25">        SHORT_SIDE,</span>
+    }
+
+    /** Radio mínimo de la partida: más cerca que esto, tocar «Esquina» con ≥ 2 esquinas es volver al inicio. */
+    const val MIN_START_RADIUS_M = 5.0
+    /** Tope del radio de la partida: con una calibración mala no se bloquean esquinas reales lejanas. */
+    const val MAX_START_RADIUS_M = 10.0
+    /** Un lado más corto que esto pide confirmar la esquina (antes se descartaba). */
+    const val SHORT_SIDE_M = 2.0
+    /** Un segundo toque a menos de esto del aviso es «en el mismo lugar»: confirma la esquina. */
+    const val CONFIRM_RADIUS_M = 2.0
+
+    /** Radio de la partida: el mayor entre [MIN_START_RADIUS_M] y el error al 95 % de la calibración (con tope). */
+    fun startRadiusM(calibrationR95M: Double?): Double =
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        maxOf(MIN_START_RADIUS_M, minOf(calibrationR95M ?: 0.0, MAX_START_RADIUS_M))</span>
+
+    /**
+     * @param position posición estimada (pasos) al tocar.
+     * @param start partida.
+     * @param lastCorner dónde se marcó la última esquina (null si ninguna).
+     * @param cornersFixed esquinas ya marcadas.
+     * @param warnedAt dónde se avisó la vez anterior («lado corto» o «estás en la partida»): si se vuelve a tocar ahí
+     *   mismo, la persona confirma que es una esquina real y se marca como confirmada.
+     */
+<span class="fc" id="L49">    fun decide(</span>
+        position: Point,
+        start: Point,
+        lastCorner: Point?,
+        cornersFixed: Int,
+        startRadiusM: Double,
+<span class="fc" id="L55">        warnedAt: Point? = null,</span>
+    ): Decision {
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (warnedAt != null &amp;&amp; Geometry.euclidean(position, warnedAt) &lt; CONFIRM_RADIUS_M) return Decision.CONFIRMED</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        if (lastCorner != null &amp;&amp; Geometry.euclidean(position, lastCorner) &lt; SHORT_SIDE_M) return Decision.SHORT_SIDE</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        val nearStart = cornersFixed &gt;= 2 &amp;&amp; Geometry.euclidean(position, start) &lt; startRadiusM</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        return if (nearStart) Decision.AT_START else Decision.MARK</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

@@ -1,7 +1,9 @@
 package com.metrik.app.blackbox
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -199,9 +201,10 @@ class BlackBoxTest {
         }
         compose.setContent { MetrikTheme { PlanScreen(PlanViewModel(1, OneSurvey(), noPlan) { _, _ -> "" }, {}, {}) } }
         compose.onNodeWithTag("wall_0").performScrollTo()
-        compose.onNodeWithText("100.0 mm", substring = true).assertExists()
+        // El aula tiene dos muros de 5 m (1 y 3): el valor aparece en ambos, no en uno solo.
+        compose.onAllNodesWithText("100.0 mm", substring = true).assertCountEquals(2)
         compose.onNodeWithTag("scale_100").performScrollTo().performClick()
-        compose.onNodeWithText("50.0 mm", substring = true).assertExists()
+        compose.onAllNodesWithText("50.0 mm", substring = true).assertCountEquals(2)
         compose.onNodeWithTag("dist_euclid").performScrollTo()
         compose.onNodeWithText("6.40 m").assertExists()
         compose.onNodeWithText("9.00 m").assertExists()

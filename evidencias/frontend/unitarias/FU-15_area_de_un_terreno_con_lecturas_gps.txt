@@ -11,5 +11,5 @@ Resultado esperado: Área 6000 m² ± 3 %
 Resultado obtenido: área=5899.4 m², perímetro=318.0 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:21:03
+Fecha:              2026-12-16 12:13:39
 Captura:            FU-15_area_de_un_terreno_con_lecturas_gps.png

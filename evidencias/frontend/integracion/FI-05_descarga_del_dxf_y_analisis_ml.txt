@@ -11,5 +11,5 @@ Resultado esperado: Bytes del DXF recibidos completos; probabilidad y muros corr
 Resultado obtenido: /api/v1/surveys/55/export/dxf?scale=100 → 34 bytes; P=0.93, muro 1 4.94→5.0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:14:41
+Fecha:              2026-12-16 12:07:30
 Captura:            FI-05_descarga_del_dxf_y_analisis_ml.png

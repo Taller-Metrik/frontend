@@ -13,5 +13,5 @@ Resultado esperado: closed = true (antes: false, porque 7,2 m > 3 × 1 m y > 10 
 Resultado obtenido: cerrado=true, cierre de los pasos=0.00 m, área=240 m²
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:17:48
+Fecha:              2026-12-16 12:10:40
 Captura:            FU-100_llegar_a_la_partida_cierra_aunque_el_gps_del_final_este_corr.png

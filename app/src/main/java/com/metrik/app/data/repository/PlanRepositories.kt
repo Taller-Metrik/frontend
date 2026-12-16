@@ -8,6 +8,8 @@ import com.metrik.app.data.remote.MlAnalysisDto
 import com.metrik.app.data.remote.ReferencesDto
 import com.metrik.app.data.remote.SurveyValidationDto
 import com.metrik.app.data.remote.WallReferenceDto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Funciones del plano que requieren el backend: DXF y análisis ML (RF-04, RF-12, RF-15). */
 interface PlanRepository {
@@ -16,7 +18,11 @@ interface PlanRepository {
 }
 
 class DefaultPlanRepository(private val api: ApiClient) : PlanRepository {
-    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray = api.api().exportDxf(remoteId, scale).bytes()
+    // bytes() lee la red: debe hacerse fuera del hilo principal (NetworkOnMainThreadException en el celular).
+    override suspend fun exportDxf(remoteId: Int, scale: Int): ByteArray {
+        val body = api.api().exportDxf(remoteId, scale)
+        return withContext(Dispatchers.IO) { body.bytes() }
+    }
     override suspend fun ml(remoteId: Int): MlAnalysisDto = api.api().ml(remoteId)
 }
 

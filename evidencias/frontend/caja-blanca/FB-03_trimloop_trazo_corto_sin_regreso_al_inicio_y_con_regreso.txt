@@ -12,5 +12,5 @@ Resultado esperado: Igual (5), igual (10), recortado a 9 puntos (índices 0 a 8)
 Resultado obtenido: corto=5, sin regreso=10, con regreso=9
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:12:21
+Fecha:              2026-12-16 12:05:35
 Captura:            FB-03_trimloop_trazo_corto_sin_regreso_al_inicio_y_con_regreso.png

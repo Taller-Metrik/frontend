@@ -11,5 +11,5 @@ Resultado esperado: Mensaje de sesión no válida; recorrido sigue pendiente; to
 Resultado obtenido: mensaje='Token expirado'; pendientes=1; token tras logout=null
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:13:34
+Fecha:              2026-12-16 12:06:25
 Captura:            FF-06_sesion_caducada_a_mitad_del_flujo_y_cierre_de_sesion.png

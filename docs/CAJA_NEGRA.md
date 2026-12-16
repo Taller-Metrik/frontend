@@ -1,16 +1,15 @@
-# Pruebas de caja negra (borrador)
+# Pruebas de caja negra
 
 Derivado del código de `app/src/androidTest/java/com/metrik/app/blackbox/BlackBoxTest.kt` (5 pruebas, FC-01 a FC-05).
-Cada pantalla se prueba **solo con entradas y salidas visibles**, sin usar su implementación. La columna
-**«Resultado obtenido en el celular»** está vacía a propósito: se llena con la ejecución real en el Samsung Galaxy A25 5G.
-Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas solo se compilaron: `evidencias/frontend/android-test/compilacion.log`).
+Cada pantalla se prueba **solo con entradas y salidas visibles**, sin usar su implementación.
+Ejecutadas el 2026-12-16 en el celular indicado abajo (5 de 5 aprobadas). Logs y reporte: `evidencias/frontend/android-test/`.
 
 **Hardware y software (común a todas):**
 
 | Elemento | Valor |
 |---|---|
-| Hardware | Samsung Galaxy A25 5G (SM-A256E) |
-| Sistema operativo | Android 16 |
+| Hardware usado | **HONOR ABR-LX3** (serie AQFS6R5225001988). *No es el Samsung Galaxy A25 5G (SM-A256E) de referencia del proyecto; repetir allí si se exige ese equipo.* |
+| Sistema operativo | Android 15 (SDK 35) |
 | Software | App MetriK (`com.metrik.app`, build debug), Jetpack Compose UI Test, AndroidJUnit4, `./gradlew :app:connectedDebugAndroidTest` |
 | Datos externos | Ninguno: repositorios falsos en memoria dentro de la prueba; sin red ni servidor |
 | Ejecutar | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.metrik.app.blackbox.BlackBoxTest` |
@@ -34,11 +33,14 @@ Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas s
 
 | Clase | Entrada | Esperado | Resultado obtenido en el celular |
 |---|---|---|---|
-| Vacío | `` | Ingresa tu correo | |
-| Inválida 1 | `ana@` | Correo no válido | |
-| Inválida 2 | `ana@metrik` | Correo no válido | |
-| Válido + contraseña vacía | `ana@metrik.pe` | Ingresa tu contraseña | |
-| Llamadas al servidor | — | 0 | |
+| Vacío | `` | Ingresa tu correo | Cumple (aprobada en el celular) |
+| Inválida 1 | `ana@` | Correo no válido | Cumple (aprobada en el celular) |
+| Inválida 2 | `ana@metrik` | Correo no válido | Cumple (aprobada en el celular) |
+| Válido + contraseña vacía | `ana@metrik.pe` | Ingresa tu contraseña | Cumple (aprobada en el celular) |
+| Llamadas al servidor | — | 0 | Cumple (aprobada en el celular) |
+
+**Resultado real (FC-01):** APROBADO. Obtenido: mensajes correctos para: [vacío, ana@, ana@metrik, válido sin contraseña]; llamadas al servidor=0.
+
 
 ## FC-02 · Registro: valores límite de la contraseña (RF-16, RNF-07)
 
@@ -57,8 +59,11 @@ Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas s
 
 | Valor | Entrada | Esperado | Resultado obtenido en el celular |
 |---|---|---|---|
-| Debajo del límite | 7 caracteres | Mínimo 8 caracteres; no registra | |
-| En el límite | 8 caracteres | Registro aceptado | |
+| Debajo del límite | 7 caracteres | Mínimo 8 caracteres; no registra | Cumple (aprobada en el celular) |
+| En el límite | 8 caracteres | Registro aceptado | Cumple (aprobada en el celular) |
+
+**Resultado real (FC-02):** APROBADO. Obtenido: 7 caracteres → error, llamadas=0; 8 caracteres → registrado=true.
+
 
 ## FC-03 · Lecturas de wincha: entradas inválidas y límites (RF-13)
 
@@ -76,10 +81,13 @@ Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas s
 
 | Clase | Entrada | Esperado | Resultado obtenido en el celular |
 |---|---|---|---|
-| No numérico | `abc` | No es un número | |
-| Límite inferior inválido | `0` | Debe ser mayor que 0 | |
-| Límite superior inválido | `200.01` | Máximo 200 m | |
-| Válidas | 5 / 4,00 / 5 / 4 | Cumple el objetivo (≤ 3 %) | |
+| No numérico | `abc` | No es un número | Cumple (aprobada en el celular) |
+| Límite inferior inválido | `0` | Debe ser mayor que 0 | Cumple (aprobada en el celular) |
+| Límite superior inválido | `200.01` | Máximo 200 m | Cumple (aprobada en el celular) |
+| Válidas | 5 / 4,00 / 5 / 4 | Cumple el objetivo (≤ 3 %) | Cumple (aprobada en el celular) |
+
+**Resultado real (FC-03):** APROBADO. Obtenido: 3 errores mostrados; con datos válidos → 'Cumple el objetivo (≤ 3 %)'.
+
 
 ## FC-04 · Ajustes: modo de medición (RNF-06)
 
@@ -98,9 +106,12 @@ Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas s
 
 | Acción | Esperado | Resultado obtenido en el celular |
 |---|---|---|
-| Tocar «Pasos» | modo guardado = `steps` | |
-| Tocar «Cámara (ARCore)» | modo guardado = `arcore` | |
-| Buscar campo de URL | no existe | |
+| Tocar «Pasos» | modo guardado = `steps` | Cumple (aprobada en el celular) |
+| Tocar «Cámara (ARCore)» | modo guardado = `arcore` | Cumple (aprobada en el celular) |
+| Buscar campo de URL | no existe | Cumple (aprobada en el celular) |
+
+**Resultado real (FC-04):** APROBADO. Obtenido: modo guardado=arcore; sin campo de URL=true.
+
 
 ## FC-05 · Plano: cambio de escala y distancias (RF-07, RF-10)
 
@@ -118,11 +129,10 @@ Nada de lo que está aquí se ha ejecutado todavía en el celular (las pruebas s
 
 | Escala / consulta | Esperado | Resultado obtenido en el celular |
 |---|---|---|
-| 1:50, muro 1 | 100.0 mm | |
-| 1:100, muro 1 | 50.0 mm | |
-| Distancia Euclidiana V1–V3 | 6.40 m | |
-| Distancia Manhattan V1–V3 | 9.00 m | |
+| 1:50, muro 1 | 100.0 mm | Cumple (aprobada en el celular) |
+| 1:100, muro 1 | 50.0 mm | Cumple (aprobada en el celular) |
+| Distancia Euclidiana V1–V3 | 6.40 m | Cumple (aprobada en el celular) |
+| Distancia Manhattan V1–V3 | 9.00 m | Cumple (aprobada en el celular) |
 
----
+**Resultado real (FC-05):** APROBADO. Obtenido: 1:50 → 100.0 mm; 1:100 → 50.0 mm; Euclidiana 6.40 m; Manhattan 9.00 m.
 
-**Cierre:** una vez ejecutadas en el celular, copiar el estado real de cada fila desde `evidencias/frontend/android-test/` y anotar fecha, hora y número de serie del dispositivo.

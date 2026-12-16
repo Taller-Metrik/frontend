@@ -13,5 +13,5 @@ Resultado obtenido: temblor=0.0 m, barrido=0.904138126514911 m, total tras
                     caminar=2.0041381265149107 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:08
+Fecha:              2026-12-16 12:15:52
 Captura:            FU-34_mira_temblor_quieto_no_suma_barrido_deliberado_si.png

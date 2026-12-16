@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ArCamera.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.sensors</a> &gt; <span class="el_source">ArCamera.kt</span></div><h1>ArCamera.kt</h1><pre class="source lang-java linenums">package com.metrik.app.sensors
+
+import android.app.Activity
+import android.content.Context
+import android.opengl.GLES11Ext
+import android.opengl.GLES20
+import android.opengl.GLSurfaceView
+import android.os.Handler
+import android.os.Looper
+import android.view.Surface
+import android.view.WindowManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.ar.core.ArCoreApk
+import com.google.ar.core.Config
+import com.google.ar.core.Coordinates2d
+import com.google.ar.core.Frame
+import com.google.ar.core.Plane
+import com.google.ar.core.Session
+import com.google.ar.core.TrackingFailureReason
+import com.google.ar.core.TrackingState
+import com.metrik.app.core.geometry.Point
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
+
+/** Disponibilidad de ARCore en este celular (RNF-05, EX-03). */
+object ArSupport {
+<span class="nc" id="L40">    fun isSupported(context: Context): Boolean = runCatching {</span>
+<span class="nc" id="L41">        ArCoreApk.getInstance().checkAvailability(context).isSupported</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">    }.getOrDefault(false)</span>
+
+    /**
+     * Como [isSupported], pero espera la respuesta: la primera consulta suele devolver
+     * UNKNOWN_CHECKING (transitorio) y antes se tomaba como &quot;sin ARCore&quot; → modo pasos sin cámara.
+     */
+    suspend fun awaitSupported(context: Context): Boolean {
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        repeat(25) { // hasta ~5 s</span>
+<span class="nc bnc" id="L50" title="All 4 branches missed.">            val availability = runCatching { ArCoreApk.getInstance().checkAvailability(context) }.getOrNull() ?: return false</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (!availability.isTransient) return availability.isSupported</span>
+<span class="nc" id="L52">            kotlinx.coroutines.delay(200)</span>
+<span class="nc" id="L53">        }</span>
+<span class="nc" id="L54">        return false</span>
+    }
+
+    /**
+     * Crea la sesión de ARCore; si falta &quot;Google Play Services for AR&quot; lo solicita.
+     * Devuelve null mientras se instala o si no es posible (con el motivo en [onError]).
+     * [userRequestedInstall] debe ser false al reintentar después de volver de la instalación.
+     */
+<span class="nc" id="L62">    fun createSession(</span>
+        activity: Activity,
+<span class="nc" id="L64">        userRequestedInstall: Boolean = true,</span>
+<span class="nc" id="L65">        onInstallRequested: () -&gt; Unit = {},</span>
+        onError: (String) -&gt; Unit,
+<span class="nc" id="L67">    ): Session? = try {</span>
+<span class="nc" id="L68">        when (ArCoreApk.getInstance().requestInstall(activity, userRequestedInstall)) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            ArCoreApk.InstallStatus.INSTALL_REQUESTED -&gt; { onInstallRequested(); null }</span>
+            else -&gt; {
+<span class="nc" id="L71">                val session = Session(activity)</span>
+<span class="nc" id="L72">                try {</span>
+<span class="nc" id="L73">                    session.configure(</span>
+<span class="nc" id="L74">                        Config(session).apply {</span>
+                            // Piso y paredes: ARCore los usa para anclar mejor el mapa y la app muestra
+                            // si ya los reconoció (antes estaba DISABLED y nunca se detectaban).
+<span class="nc" id="L77">                            planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL</span>
+<span class="nc" id="L78">                            updateMode = Config.UpdateMode.LATEST_CAMERA_IMAGE</span>
+                            // Autoenfoque: con enfoque fijo el piso cercano (1–2 m) sale borroso y ARCore
+                            // encuentra pocos puntos en él. La quietud ya la resuelve el odómetro (ZUPT).
+<span class="nc" id="L81">                            focusMode = Config.FocusMode.AUTO</span>
+<span class="nc" id="L82">                            lightEstimationMode = Config.LightEstimationMode.DISABLED</span>
+<span class="nc" id="L83">                        },</span>
+                    )
+<span class="nc" id="L85">                } catch (e: Exception) {</span>
+<span class="nc" id="L86">                    session.close() // si no, la sesión huérfana retiene la cámara y el reintento falla</span>
+<span class="nc" id="L87">                    throw e</span>
+                }
+<span class="nc" id="L89">                session</span>
+            }
+        }
+<span class="nc" id="L92">    } catch (e: Exception) {</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        onError(&quot;No se pudo iniciar ARCore: ${e.message ?: e.javaClass.simpleName}&quot;)</span>
+<span class="nc" id="L94">        null</span>
+<span class="nc" id="L95">    }</span>
+}
+
+/** Dibuja la imagen de la cámara de fondo (textura OES externa de ARCore). */
+<span class="nc" id="L99">private class CameraBackgroundRenderer {</span>
+<span class="nc" id="L100">    var textureId = -1; private set</span>
+    private var program = 0
+    private var aPosition = 0
+    private var aTexCoord = 0
+<span class="nc" id="L104">    private val quad: FloatBuffer = floatBuffer(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f))</span>
+<span class="nc" id="L105">    private val texCoords: FloatBuffer = floatBuffer(FloatArray(8))</span>
+
+    fun create() {
+<span class="nc" id="L108">        val tex = IntArray(1)</span>
+<span class="nc" id="L109">        GLES20.glGenTextures(1, tex, 0)</span>
+<span class="nc" id="L110">        textureId = tex[0]</span>
+<span class="nc" id="L111">        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)</span>
+<span class="nc" id="L112">        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)</span>
+<span class="nc" id="L113">        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)</span>
+<span class="nc" id="L114">        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)</span>
+<span class="nc" id="L115">        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)</span>
+<span class="nc" id="L116">        program = GLES20.glCreateProgram().also { p -&gt;</span>
+<span class="nc" id="L117">            GLES20.glAttachShader(p, shader(GLES20.GL_VERTEX_SHADER, VERTEX))</span>
+<span class="nc" id="L118">            GLES20.glAttachShader(p, shader(GLES20.GL_FRAGMENT_SHADER, FRAGMENT))</span>
+<span class="nc" id="L119">            GLES20.glLinkProgram(p)</span>
+<span class="nc" id="L120">        }</span>
+<span class="nc" id="L121">        aPosition = GLES20.glGetAttribLocation(program, &quot;a_Position&quot;)</span>
+<span class="nc" id="L122">        aTexCoord = GLES20.glGetAttribLocation(program, &quot;a_TexCoord&quot;)</span>
+<span class="nc" id="L123">    }</span>
+
+    fun draw(frame: Frame) {
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (frame.hasDisplayGeometryChanged()) {</span>
+<span class="nc" id="L127">            quad.position(0); texCoords.position(0)</span>
+<span class="nc" id="L128">            frame.transformCoordinates2d(</span>
+<span class="nc" id="L129">                Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES, quad,</span>
+<span class="nc" id="L130">                Coordinates2d.TEXTURE_NORMALIZED, texCoords,</span>
+            )
+        }
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (frame.timestamp == 0L) return</span>
+<span class="nc" id="L134">        quad.position(0); texCoords.position(0)</span>
+<span class="nc" id="L135">        GLES20.glDisable(GLES20.GL_DEPTH_TEST)</span>
+<span class="nc" id="L136">        GLES20.glDepthMask(false)</span>
+<span class="nc" id="L137">        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)</span>
+<span class="nc" id="L138">        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)</span>
+<span class="nc" id="L139">        GLES20.glUseProgram(program)</span>
+<span class="nc" id="L140">        GLES20.glVertexAttribPointer(aPosition, 2, GLES20.GL_FLOAT, false, 0, quad)</span>
+<span class="nc" id="L141">        GLES20.glVertexAttribPointer(aTexCoord, 2, GLES20.GL_FLOAT, false, 0, texCoords)</span>
+<span class="nc" id="L142">        GLES20.glEnableVertexAttribArray(aPosition)</span>
+<span class="nc" id="L143">        GLES20.glEnableVertexAttribArray(aTexCoord)</span>
+<span class="nc" id="L144">        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)</span>
+<span class="nc" id="L145">        GLES20.glDisableVertexAttribArray(aPosition)</span>
+<span class="nc" id="L146">        GLES20.glDisableVertexAttribArray(aTexCoord)</span>
+<span class="nc" id="L147">        GLES20.glDepthMask(true)</span>
+<span class="nc" id="L148">        GLES20.glEnable(GLES20.GL_DEPTH_TEST)</span>
+<span class="nc" id="L149">    }</span>
+
+<span class="nc" id="L151">    private fun shader(type: Int, code: String) = GLES20.glCreateShader(type).also {</span>
+<span class="nc" id="L152">        GLES20.glShaderSource(it, code)</span>
+<span class="nc" id="L153">        GLES20.glCompileShader(it)</span>
+<span class="nc" id="L154">    }</span>
+
+    companion object {
+        private const val VERTEX = &quot;&quot;&quot;
+            attribute vec4 a_Position;
+            attribute vec2 a_TexCoord;
+            varying vec2 v_TexCoord;
+            void main() { gl_Position = a_Position; v_TexCoord = a_TexCoord; }
+        &quot;&quot;&quot;
+        private const val FRAGMENT = &quot;&quot;&quot;
+            #extension GL_OES_EGL_image_external : require
+            precision mediump float;
+            varying vec2 v_TexCoord;
+            uniform samplerExternalOES sTexture;
+            void main() { gl_FragColor = texture2D(sTexture, v_TexCoord); }
+        &quot;&quot;&quot;
+
+        fun floatBuffer(data: FloatArray): FloatBuffer =
+<span class="nc" id="L172">            ByteBuffer.allocateDirect(data.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {</span>
+<span class="nc" id="L173">                put(data); position(0)</span>
+<span class="nc" id="L174">            }</span>
+    }
+}
+
+/**
+ * Renderizador (docs/03-algoritmos.md §1): en cada frame lanza un rayo desde la mira (centro de la
+ * pantalla) hasta el piso; ese punto es la &quot;rueda de medir&quot;. Apuntando al borde piso–pared, el trazo
+ * es el perímetro real del ambiente (antes se medía el camino del celular, que va 30–50 cm
+ * adentro de las paredes y achicaba el plano).
+ * La posición del celular se envía aparte solo para detectar si la persona está quieta.
+ */
+<span class="nc" id="L185">private class FloorOdometryRenderer(</span>
+<span class="nc" id="L186">    private val session: Session,</span>
+<span class="nc" id="L187">    private val displayRotation: () -&gt; Int,</span>
+<span class="nc" id="L188">    private val onSample: (OdometrySample) -&gt; Unit,</span>
+<span class="nc" id="L189">    private val onStatus: (ArStatus) -&gt; Unit,</span>
+) : GLSurfaceView.Renderer {
+<span class="nc" id="L191">    private val background = CameraBackgroundRenderer()</span>
+<span class="nc" id="L192">    private var gate = TrackingGate()</span>
+    private var frameCount = 0L
+<span class="nc" id="L194">    private val floorEstimator = FloorEstimator()</span>
+    private var walls = 0
+    private var lastStatus: ArStatus? = null
+    private var updateErrorReported = false
+<span class="nc" id="L198">    private var messages = MessageDebouncer()</span>
+    private var smoothed: Point? = null
+    private var floorSearchSinceNs: Long? = null
+<span class="nc" id="L201">    private var trackingLabel = &quot;iniciando&quot;</span>
+    private var lastPointCount = 0
+<span class="nc" id="L203">    private val camPos = DoubleArray(4) // x, y, z del celular y componente vertical de la mira (diagnóstico)</span>
+
+    /**
+     * Lo pide el hilo principal al pausar: al volver hay que calibrar otra vez (si no, la compuerta
+     * conservaba el tiempo anterior y dejaba pasar poses inestables) y volver a avisar el estado.
+     */
+<span class="nc" id="L209">    @Volatile var resetRequested = false</span>
+
+    private fun resetIfRequested() {
+<span class="nc bnc" id="L212" title="All 2 branches missed.">        if (!resetRequested) return</span>
+<span class="nc" id="L213">        resetRequested = false</span>
+<span class="nc" id="L214">        gate = TrackingGate()</span>
+<span class="nc" id="L215">        messages = MessageDebouncer()</span>
+<span class="nc" id="L216">        lastStatus = null</span>
+<span class="nc" id="L217">        updateErrorReported = false</span>
+<span class="nc" id="L218">        smoothed = null</span>
+<span class="nc" id="L219">        floorSearchSinceNs = null</span>
+<span class="nc" id="L220">    }</span>
+
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+<span class="nc" id="L223">        GLES20.glClearColor(0f, 0f, 0f, 1f)</span>
+<span class="nc" id="L224">        background.create()</span>
+<span class="nc" id="L225">        session.setCameraTextureName(background.textureId)</span>
+<span class="nc" id="L226">    }</span>
+
+    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
+<span class="nc" id="L229">        GLES20.glViewport(0, 0, w, h)</span>
+<span class="nc" id="L230">        session.setDisplayGeometry(displayRotation(), w, h)</span>
+<span class="nc" id="L231">    }</span>
+
+    override fun onDrawFrame(gl: GL10?) {
+<span class="nc" id="L234">        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)</span>
+<span class="nc" id="L235">        resetIfRequested()</span>
+<span class="nc" id="L236">        val frame = try {</span>
+<span class="nc" id="L237">            session.update().also { updateErrorReported = false }</span>
+<span class="nc" id="L238">        } catch (e: Exception) {</span>
+            // Antes se ignoraba en silencio (pantalla negra sin explicación)
+<span class="nc bnc" id="L240" title="All 2 branches missed.">            if (!updateErrorReported) {</span>
+<span class="nc" id="L241">                updateErrorReported = true</span>
+<span class="nc" id="L242">                report(ArStatus(ready = false, message = &quot;La cámara no responde (${e.javaClass.simpleName}). Cierra otras apps que usen la cámara y vuelve a entrar.&quot;))</span>
+            }
+<span class="nc" id="L244">            return</span>
+        }
+<span class="nc" id="L246">        background.draw(frame)</span>
+<span class="nc" id="L247">        val camera = frame.camera</span>
+<span class="nc" id="L248">        val now = System.nanoTime()</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        val tracking = camera.trackingState == TrackingState.TRACKING</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        trackingLabel = if (tracking) &quot;OK&quot; else camera.trackingFailureReason.name.lowercase()</span>
+<span class="nc" id="L251">        val pose = camera.pose</span>
+<span class="nc" id="L252">        camPos[0] = pose.tx().toDouble(); camPos[1] = pose.ty().toDouble(); camPos[2] = pose.tz().toDouble()</span>
+<span class="nc" id="L253">        camPos[3] = -pose.zAxis[1].toDouble() // componente vertical del rayo de la mira (&lt;0 = hacia abajo)</span>
+<span class="nc bnc" id="L254" title="All 4 branches missed.">        if (tracking &amp;&amp; frameCount++ % 10 == 0L) updateFloor(frame, pose.ty().toDouble())</span>
+<span class="nc" id="L255">        val stable = gate.onFrame(tracking, now)</span>
+<span class="nc bnc" id="L256" title="All 2 branches missed.">        if (!tracking) {</span>
+<span class="nc" id="L257">            smoothed = null</span>
+<span class="nc" id="L258">            emit(null, null, now, trackingMessage(camera.trackingFailureReason))</span>
+<span class="nc" id="L259">            return</span>
+        }
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (!stable) {</span>
+<span class="nc" id="L262">            smoothed = null</span>
+            // ARCore necesita VER la escena desde varios puntos: con el celular quieto nunca termina
+            // (antes el mensaje pedía quietud y la app se quedaba trabada aquí).
+<span class="nc" id="L265">            emit(null, null, now, &quot;Reconociendo el ambiente… desliza el celular despacio de lado a lado&quot;)</span>
+<span class="nc" id="L266">            return</span>
+        }
+        // Piso sin textura: si en unos segundos no hay plano ni puntos, se estima por la altura del celular
+<span class="nc bnc" id="L269" title="All 2 branches missed.">        val searchingSince = floorSearchSinceNs ?: now.also { floorSearchSinceNs = it }</span>
+<span class="nc bnc" id="L270" title="All 4 branches missed.">        if (floorEstimator.floorY == null &amp;&amp; now - searchingSince &gt; FLOOR_FALLBACK_NS) floorEstimator.assume(pose.ty().toDouble())</span>
+        // Solo se mide con la mira sobre el piso. Una vez conocida, la altura del piso no se pierde,
+        // así que un recorrido nunca mezcla la mira con otra fuente.
+<span class="nc bnc" id="L273" title="All 2 branches missed.">        val floorY = floorEstimator.floorY ?: run {</span>
+<span class="nc" id="L274">            emit(null, null, now, &quot;Buscando el piso… apunta al piso a 1–2 m y desliza el celular de lado a lado&quot;)</span>
+<span class="nc" id="L275">            return</span>
+        }
+        // La cámara mira por su eje −Z: el rayo de la mira es −zAxis desde la posición del celular
+<span class="nc" id="L278">        val z = pose.zAxis</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        val raw = FloorAim.intersect(</span>
+<span class="nc" id="L280">            pose.tx().toDouble(), pose.ty().toDouble(), pose.tz().toDouble(),</span>
+<span class="nc" id="L281">            -z[0].toDouble(), -z[1].toDouble(), -z[2].toDouble(), floorY,</span>
+<span class="nc" id="L282">        ) ?: run {</span>
+<span class="nc" id="L283">            smoothed = null</span>
+<span class="nc" id="L284">            emit(null, null, now, &quot;Apunta la mira al borde entre el piso y la pared (a menos de 4 m)&quot;)</span>
+<span class="nc" id="L285">            return</span>
+        }
+        // Filtro paso bajo (~0,15 s a 30 fps): quita el temblor de la mano antes del odómetro
+<span class="nc bnc" id="L288" title="All 4 branches missed.">        val p = smoothed?.let { it + (raw - it) * POSE_SMOOTHING } ?: raw</span>
+<span class="nc" id="L289">        smoothed = p</span>
+<span class="nc" id="L290">        emit(p, Point(pose.tx().toDouble(), -pose.tz().toDouble()), now, null)</span>
+<span class="nc" id="L291">    }</span>
+
+    private fun emit(position: Point?, device: Point?, now: Long, rawMessage: String?) {
+<span class="nc" id="L294">        val message = messages.onMessage(rawMessage, now)</span>
+<span class="nc" id="L295">        onSample(OdometrySample(position, now, message, device))</span>
+<span class="nc bnc" id="L296" title="All 2 branches missed.">        if (ArDiagnostics.recording) {</span>
+<span class="nc" id="L297">            ArDiagnostics.record(</span>
+<span class="nc" id="L298">                now, trackingLabel, lastPointCount, floorEstimator.source, floorEstimator.floorY,</span>
+<span class="nc bnc" id="L299" title="All 4 branches missed.">                camPos[0], camPos[1], camPos[2], camPos[3], position?.x, position?.y, rawMessage,</span>
+            )
+        }
+<span class="nc" id="L302">        report(</span>
+<span class="nc" id="L303">            ArStatus(</span>
+<span class="nc bnc" id="L304" title="All 4 branches missed.">                ready = position != null, message = message, floorDetected = floorEstimator.floorY != null,</span>
+<span class="nc bnc" id="L305" title="All 2 branches missed.">                walls = walls, aiming = position != null, floorSource = floorEstimator.source,</span>
+<span class="nc" id="L306">                diagnostics = &quot;Seguimiento: ${trackingLabel} · puntos: $lastPointCount · piso: ${floorEstimator.source}&quot;,</span>
+            ),
+        )
+<span class="nc" id="L309">    }</span>
+
+    /** Solo avisa a la UI cuando el estado cambia (no 60 veces por segundo). */
+    private fun report(status: ArStatus) {
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        if (status == lastStatus) return</span>
+<span class="nc" id="L314">        lastStatus = status</span>
+<span class="nc" id="L315">        onStatus(status)</span>
+<span class="nc" id="L316">    }</span>
+
+    /** Planos de ARCore + nube de puntos → altura del piso (ver [FloorEstimator]). */
+    private fun updateFloor(frame: Frame, cameraY: Double) {
+<span class="nc" id="L320">        val horizontal = mutableListOf&lt;Pair&lt;Double, Double&gt;&gt;()</span>
+<span class="nc" id="L321">        var w = 0</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">        for (plane in session.getAllTrackables(Plane::class.java)) {</span>
+<span class="nc bnc" id="L323" title="All 4 branches missed.">            if (plane.trackingState != TrackingState.TRACKING || plane.subsumedBy != null) continue</span>
+<span class="nc bnc" id="L324" title="All 3 branches missed.">            when (plane.type) {</span>
+                Plane.Type.HORIZONTAL_UPWARD_FACING -&gt;
+<span class="nc" id="L326">                    horizontal += plane.centerPose.ty().toDouble() to (plane.extentX * plane.extentZ).toDouble()</span>
+<span class="nc" id="L327">                Plane.Type.VERTICAL -&gt; w++</span>
+<span class="nc" id="L328">                else -&gt; Unit</span>
+            }
+        }
+<span class="nc" id="L331">        floorEstimator.onPlanes(horizontal, cameraY)</span>
+<span class="nc" id="L332">        walls = maxOf(walls, w)</span>
+        // Puntos 3D (x, y, z, confianza) que ARCore sigue en la imagen: existen aunque no haya &quot;plano&quot;
+<span class="nc" id="L334">        runCatching {</span>
+<span class="nc" id="L335">            frame.acquirePointCloud().use { cloud -&gt;</span>
+<span class="nc" id="L336">                val pts = cloud.points</span>
+<span class="nc" id="L337">                lastPointCount = pts.remaining() / 4</span>
+<span class="nc bnc" id="L338" title="All 2 branches missed.">                while (pts.remaining() &gt;= 4) {</span>
+<span class="nc" id="L339">                    pts.get() // x</span>
+<span class="nc" id="L340">                    val y = pts.get()</span>
+<span class="nc" id="L341">                    pts.get() // z</span>
+<span class="nc" id="L342">                    val confidence = pts.get()</span>
+                    // Confianza baja aceptada: en pisos lisos casi todos los puntos son de baja confianza;
+                    // el histograma ya descarta los sueltos.
+<span class="nc bnc" id="L345" title="All 2 branches missed.">                    if (confidence &gt;= 0.1f) floorEstimator.onPoint(y.toDouble(), cameraY)</span>
+                }
+<span class="nc" id="L347">            }</span>
+<span class="nc" id="L348">        }</span>
+<span class="nc" id="L349">    }</span>
+
+    private companion object {
+        const val POSE_SMOOTHING = 0.2
+        const val FLOOR_FALLBACK_NS = 5_000_000_000L // 5 s buscando el piso sin éxito → piso estimado
+    }
+
+<span class="nc bnc" id="L356" title="All 5 branches missed.">    private fun trackingMessage(reason: TrackingFailureReason) = when (reason) {</span>
+<span class="nc" id="L357">        TrackingFailureReason.INSUFFICIENT_LIGHT -&gt; &quot;Poca luz: enciende las luces&quot;</span>
+<span class="nc" id="L358">        TrackingFailureReason.EXCESSIVE_MOTION -&gt; &quot;Muy rápido: mueve el celular más despacio&quot;</span>
+<span class="nc" id="L359">        TrackingFailureReason.INSUFFICIENT_FEATURES -&gt; &quot;Pocas referencias: incluye en la imagen el borde entre piso y pared, o algún mueble&quot;</span>
+<span class="nc" id="L360">        TrackingFailureReason.CAMERA_UNAVAILABLE -&gt; &quot;Cámara no disponible&quot;</span>
+<span class="nc" id="L361">        else -&gt; &quot;Iniciando seguimiento… apunta al piso y desliza el celular despacio&quot;</span>
+<span class="nc" id="L362">    }</span>
+}
+
+/**
+ * Estado de ARCore para la UI: [ready] = la pose ya es confiable y se puede iniciar el recorrido;
+ * [floorDetected] = se conoce la altura del piso; [aiming] = la mira está sobre el piso (modo preciso).
+ */
+<span class="nc" id="L369">data class ArStatus(</span>
+<span class="nc" id="L370">    val ready: Boolean = false,</span>
+<span class="nc" id="L371">    val message: String? = null,</span>
+<span class="nc" id="L372">    val floorDetected: Boolean = false,</span>
+<span class="nc" id="L373">    val walls: Int = 0,</span>
+<span class="nc" id="L374">    val aiming: Boolean = false,</span>
+    /** &quot;plano&quot; | &quot;puntos&quot; | &quot;estimado&quot; | &quot;buscando&quot; */
+<span class="nc" id="L376">    val floorSource: String = &quot;buscando&quot;,</span>
+    /** Línea técnica para diagnosticar en el celular (seguimiento, puntos vistos, origen del piso). */
+<span class="nc" id="L378">    val diagnostics: String = &quot;&quot;,</span>
+<span class="nc" id="L379">)</span>
+
+/** Vista de cámara con ARCore que alimenta el odómetro. */
+@Composable
+fun ArCameraView(
+    session: Session,
+    onSample: (OdometrySample) -&gt; Unit,
+    onStatus: (ArStatus) -&gt; Unit,
+<span class="nc" id="L387">    modifier: Modifier = Modifier,</span>
+<span class="nc bnc" id="L388" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L389">    val context = LocalContext.current</span>
+<span class="nc" id="L390">    val lifecycleOwner = LocalLifecycleOwner.current</span>
+<span class="nc" id="L391">    val currentOnStatus by rememberUpdatedState(onStatus)</span>
+<span class="nc" id="L392">    val main = remember { Handler(Looper.getMainLooper()) }</span>
+<span class="nc" id="L393">    val renderer = remember(session) {</span>
+<span class="nc" id="L394">        FloorOdometryRenderer(</span>
+<span class="nc" id="L395">            session, { displayRotation(context) }, onSample,</span>
+<span class="nc" id="L396">            onStatus = { st -&gt; main.post { currentOnStatus(st) } }, // el renderizador corre en el hilo GL</span>
+<span class="nc" id="L397">        )</span>
+    }
+<span class="nc" id="L399">    val view = remember(session) {</span>
+<span class="nc" id="L400">        GLSurfaceView(context).apply {</span>
+<span class="nc" id="L401">            preserveEGLContextOnPause = true</span>
+<span class="nc" id="L402">            setEGLContextClientVersion(2)</span>
+<span class="nc" id="L403">            setEGLConfigChooser(8, 8, 8, 8, 16, 0)</span>
+<span class="nc" id="L404">            setRenderer(renderer)</span>
+<span class="nc" id="L405">            renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY</span>
+<span class="nc" id="L406">        }</span>
+    }
+    fun pause() {
+<span class="nc" id="L409">        view.onPause()</span>
+<span class="nc" id="L410">        session.pause()</span>
+<span class="nc" id="L411">        renderer.resetRequested = true</span>
+<span class="nc" id="L412">        main.removeCallbacksAndMessages(null) // descarta estados pendientes del hilo GL</span>
+<span class="nc" id="L413">        currentOnStatus(ArStatus()) // con la cámara pausada no se puede iniciar</span>
+<span class="nc" id="L414">    }</span>
+    fun resume() {
+<span class="nc" id="L416">        try {</span>
+<span class="nc" id="L417">            session.resume()</span>
+<span class="nc" id="L418">            view.onResume()</span>
+<span class="nc" id="L419">        } catch (e: Exception) {</span>
+            // Antes: runCatching silencioso → pantalla negra sin explicación
+<span class="nc bnc" id="L421" title="All 2 branches missed.">            currentOnStatus(ArStatus(message = &quot;No se pudo abrir la cámara: ${e.message ?: e.javaClass.simpleName}&quot;))</span>
+        }
+<span class="nc" id="L423">    }</span>
+<span class="nc" id="L424">    DisposableEffect(lifecycleOwner, session) {</span>
+<span class="nc" id="L425">        val observer = LifecycleEventObserver { _, event -&gt;</span>
+<span class="nc bnc" id="L426" title="All 3 branches missed.">            when (event) {</span>
+<span class="nc" id="L427">                Lifecycle.Event.ON_RESUME -&gt; resume()</span>
+<span class="nc" id="L428">                Lifecycle.Event.ON_PAUSE -&gt; pause()</span>
+<span class="nc" id="L429">                else -&gt; Unit</span>
+            }
+<span class="nc" id="L431">        }</span>
+<span class="nc" id="L432">        lifecycleOwner.lifecycle.addObserver(observer)</span>
+<span class="nc bnc" id="L433" title="All 2 branches missed.">        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) resume()</span>
+<span class="nc" id="L434">        onDispose {</span>
+<span class="nc" id="L435">            lifecycleOwner.lifecycle.removeObserver(observer)</span>
+<span class="nc" id="L436">            pause() // detiene el hilo GL antes de que MeasureScreen cierre la sesión</span>
+<span class="nc" id="L437">        }</span>
+    }
+<span class="nc" id="L439">    AndroidView(factory = { view }, modifier = modifier)</span>
+<span class="nc" id="L440">}</span>
+
+@Suppress(&quot;DEPRECATION&quot;)
+private fun displayRotation(context: Context): Int =
+<span class="nc bnc" id="L444" title="All 2 branches missed.">    (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay?.rotation ?: Surface.ROTATION_0</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

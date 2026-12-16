@@ -13,5 +13,5 @@ Resultado esperado: Piso ≈ −1,40 m (± 2 cm) por puntos; −1,38 m con el pl
 Resultado obtenido: por puntos=-1.400 m, con plano=-1.38 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:22:55
+Fecha:              2026-12-16 12:15:39
 Captura:            FU-32_altura_del_piso_sin_plano_de_arcore.png

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanDrawing.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.ui.components</a> &gt; <span class="el_source">PlanDrawing.kt</span></div><h1>PlanDrawing.kt</h1><pre class="source lang-java linenums">package com.metrik.app.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.ui.theme.MetrikColors
+import kotlin.math.min
+
+/**
+ * Dibuja el esbozo o el plano: trazo crudo (gris), esquinas marcadas, polígono suavizado y cotas.
+ * El eje Y se invierte para que el norte del recorrido quede hacia arriba.
+ */
+@Composable
+fun PlanDrawing(
+<span class="nc bnc" id="L31" title="All 2 branches missed.">    modifier: Modifier = Modifier,</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">    track: List&lt;Point&gt; = emptyList(),</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">    corners: List&lt;Point&gt; = emptyList(),</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">    polygon: List&lt;Point&gt; = emptyList(),</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">    current: Point? = null,</span>
+    /** Punto de partida fijo (verde, «Inicio») mientras se recorre. */
+<span class="nc bnc" id="L37" title="All 2 branches missed.">    start: Point? = null,</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">    showDimensions: Boolean = true,</span>
+<span class="nc" id="L39">    numberWalls: Boolean = false, // &quot;M1 · 6.00 m&quot; y punto verde en la esquina de inicio (validación con wincha)</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L41">    val measurer = rememberTextMeasurer()</span>
+<span class="nc" id="L42">    val labelColor = MaterialTheme.colorScheme.onSurface</span>
+<span class="nc" id="L43">    val gridColor = MaterialTheme.colorScheme.outlineVariant</span>
+<span class="nc bnc" id="L44" title="All 34 branches missed.">    Canvas(modifier.fillMaxSize().testTag(&quot;plan_drawing&quot;)) {</span>
+<span class="nc" id="L45">        val all = track + corners + polygon + listOfNotNull(current, start)</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (all.isEmpty()) return@Canvas</span>
+<span class="nc" id="L47">        val pad = 110f // margen para que las cotas de los muros laterales no se corten</span>
+<span class="nc bnc" id="L48" title="All 4 branches missed.">        val minX = all.minOf { it.x }</span>
+<span class="nc bnc" id="L49" title="All 4 branches missed.">        val maxX = all.maxOf { it.x }</span>
+<span class="nc bnc" id="L50" title="All 4 branches missed.">        val minY = all.minOf { it.y }</span>
+<span class="nc bnc" id="L51" title="All 4 branches missed.">        val maxY = all.maxOf { it.y }</span>
+<span class="nc" id="L52">        val spanX = (maxX - minX).coerceAtLeast(1.0)</span>
+<span class="nc" id="L53">        val spanY = (maxY - minY).coerceAtLeast(1.0)</span>
+<span class="nc" id="L54">        val s = min((size.width - 2 * pad) / spanX, (size.height - 2 * pad) / spanY).toFloat()</span>
+<span class="nc" id="L55">        val offX = (size.width - spanX.toFloat() * s) / 2</span>
+<span class="nc" id="L56">        val offY = (size.height - spanY.toFloat() * s) / 2</span>
+<span class="nc" id="L57">        fun map(p: Point) = Offset(offX + ((p.x - minX) * s).toFloat(), size.height - offY - ((p.y - minY) * s).toFloat())</span>
+
+<span class="nc" id="L59">        drawGrid(s, gridColor)</span>
+
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (track.size &gt; 1) {</span>
+<span class="nc" id="L62">            val path = Path().apply {</span>
+<span class="nc" id="L63">                moveTo(map(track[0]).x, map(track[0]).y)</span>
+<span class="nc" id="L64">                track.drop(1).forEach { lineTo(map(it).x, map(it).y) }</span>
+<span class="nc" id="L65">            }</span>
+<span class="nc" id="L66">            drawPath(path, MetrikColors.Track, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))</span>
+        }
+
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (polygon.size &gt;= 3) {</span>
+<span class="nc" id="L70">            val path = Path().apply {</span>
+<span class="nc" id="L71">                moveTo(map(polygon[0]).x, map(polygon[0]).y)</span>
+<span class="nc" id="L72">                polygon.drop(1).forEach { lineTo(map(it).x, map(it).y) }</span>
+<span class="nc" id="L73">                close()</span>
+<span class="nc" id="L74">            }</span>
+<span class="nc" id="L75">            drawPath(path, MetrikColors.Wall.copy(alpha = 0.08f))</span>
+<span class="nc" id="L76">            drawPath(path, MetrikColors.Wall, style = Stroke(width = 7f, join = StrokeJoin.Miter))</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (showDimensions) {</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                for (i in polygon.indices) {</span>
+<span class="nc" id="L79">                    val a = polygon[i]</span>
+<span class="nc" id="L80">                    val b = polygon[(i + 1) % polygon.size]</span>
+<span class="nc" id="L81">                    val mid = map(Point((a.x + b.x) / 2, (a.y + b.y) / 2))</span>
+<span class="nc" id="L82">                    val label = measurer.measure(</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                        (if (numberWalls) &quot;M${i + 1} · &quot; else &quot;&quot;) + Geometry.euclidean(a, b).m(),</span>
+<span class="nc" id="L84">                        TextStyle(fontSize = 12.sp, color = labelColor, background = MetrikColors.Amber.copy(alpha = 0.85f)),</span>
+                    )
+<span class="nc" id="L86">                    drawText(label, topLeft = Offset(mid.x - label.size.width / 2, mid.y - label.size.height / 2))</span>
+                }
+            }
+        }
+
+<span class="nc bnc" id="L91" title="All 6 branches missed.">        if (numberWalls &amp;&amp; polygon.isNotEmpty()) drawCircle(MetrikColors.Ok, radius = 12f, center = map(polygon[0]))</span>
+<span class="nc" id="L92">        corners.forEach { drawCircle(MetrikColors.Corner, radius = 9f, center = map(it)) }</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        start?.let {</span>
+<span class="nc" id="L94">            drawCircle(MetrikColors.Ok, radius = 13f, center = map(it))</span>
+<span class="nc" id="L95">            drawCircle(MetrikColors.Petrol, radius = 13f, center = map(it), style = Stroke(3f))</span>
+<span class="nc" id="L96">            val label = measurer.measure(&quot;Inicio&quot;, TextStyle(fontSize = 11.sp, color = labelColor))</span>
+<span class="nc" id="L97">            drawText(label, topLeft = map(it) + Offset(16f, -label.size.height / 2f))</span>
+<span class="nc" id="L98">        }</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        current?.let {</span>
+<span class="nc" id="L100">            drawCircle(MetrikColors.Amber, radius = 14f, center = map(it))</span>
+<span class="nc" id="L101">            drawCircle(MetrikColors.Petrol, radius = 14f, center = map(it), style = Stroke(3f))</span>
+<span class="nc" id="L102">        }</span>
+<span class="nc" id="L103">    }</span>
+<span class="nc" id="L104">}</span>
+
+/** Cuadrícula de 1 m. */
+private fun DrawScope.drawGrid(pxPerMeter: Float, color: androidx.compose.ui.graphics.Color) {
+<span class="nc bnc" id="L108" title="All 2 branches missed.">    if (pxPerMeter &lt; 6f) return</span>
+<span class="nc" id="L109">    val effect = PathEffect.dashPathEffect(floatArrayOf(4f, 8f))</span>
+<span class="nc" id="L110">    var x = 0f</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">    while (x &lt; size.width) { drawLine(color, Offset(x, 0f), Offset(x, size.height), 1f, pathEffect = effect); x += pxPerMeter }</span>
+<span class="nc" id="L112">    var y = 0f</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">    while (y &lt; size.height) { drawLine(color, Offset(0f, y), Offset(size.width, y), 1f, pathEffect = effect); y += pxPerMeter }</span>
+<span class="nc" id="L114">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

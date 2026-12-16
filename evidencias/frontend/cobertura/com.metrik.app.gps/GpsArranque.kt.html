@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GpsArranque.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">GpsArranque.kt</span></div><h1>GpsArranque.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import com.metrik.app.domain.GpsSample
+
+/**
+ * Arranque del GPS al medir la precisión: decide desde qué lectura la posición ya es confiable.
+ *
+ * Al encender el GPS, el chip y el Fused Location Provider todavía convergen: las primeras lecturas salen
+ * corridas 5–15 m y se van acercando solas durante 5–20 s, **aunque la precisión que informan ya sea de 3–4 m**
+ * (o vienen de Wi-Fi o de la red celular, sin satélites). Antes se promediaban desde la primera y la partida
+ * quedaba corrida: todo el recorrido se dibujaba torcido alrededor de ella.
+ *
+ * 1. **Calentamiento:** se ignoran los primeros [warmupS] segundos.
+ * 2. **Solo GNSS con buena señal:** precisión ≤ [maxAccuracyM], con datos de satélites ([GpsPrecision.acceptsSignal]).
+ * 3. **Convergencia:** la mediana de las lecturas de los últimos [windowS] s está a ≤ [driftM] de la mediana de los
+ *    [windowS] s anteriores. Mirar solo la dispersión de una ventana no basta: una deriva lenta cabe en 2 m.
+ * 4. **Tope:** si en [timeoutS] s no converge (bajo techo, persona moviéndose), se sigue igual con las lecturas que
+ *    haya, aceptando las que no traen datos de satélites, y queda marcado como [Status.UNSTABLE].
+ *
+ * Los segundos se cuentan con la hora de las lecturas, no con su cantidad (el GPS puede entregar a 1 o 2 Hz).
+ */
+<span class="fc" id="L24">class GpsStartGate(</span>
+<span class="fc" id="L25">    private val warmupS: Double = 5.0,</span>
+<span class="fc" id="L26">    private val windowS: Double = 5.0,</span>
+<span class="fc" id="L27">    private val driftM: Double = 1.0,</span>
+<span class="fc" id="L28">    private val timeoutS: Double = 60.0,</span>
+<span class="fc" id="L29">    private val maxAccuracyM: Double = 6.0,</span>
+    /** false = sin calentamiento ni convergencia: toda lectura precisa cuenta desde la primera. */
+<span class="fc" id="L31">    private val enabled: Boolean = true,</span>
+<span class="fc" id="L32">) {</span>
+<span class="fc" id="L33">    enum class Status { WARMING_UP, STABILIZING, STABLE, UNSTABLE }</span>
+
+<span class="fc bfc" id="L35" title="All 2 branches covered.">    var status: Status = if (enabled) Status.WARMING_UP else Status.STABLE</span>
+        private set
+    private var firstS: Double? = null
+<span class="fc" id="L38">    private val window = ArrayDeque&lt;GpsSample&gt;()</span>
+
+    /** true si la posición ya converge (o se agotó el tope): las lecturas que siguen cuentan para la partida. */
+<span class="fc bfc" id="L41" title="All 4 branches covered.">    val ready: Boolean get() = status == Status.STABLE || status == Status.UNSTABLE</span>
+
+    /**
+     * Ofrece una lectura (todas, incluso las imprecisas: marcan el paso del tiempo). Devuelve las lecturas que
+     * cuentan para la partida: ninguna mientras calienta o converge; al converger, las de la última ventana
+     * (ya son buenas, no se desperdician); después, la lectura misma si es válida.
+     */
+    fun offer(s: GpsSample): List&lt;GpsSample&gt; {
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        val start = firstS ?: s.timestampS.also { firstS = it }</span>
+<span class="fc" id="L50">        val elapsed = s.timestampS - start</span>
+<span class="fc bfc" id="L51" title="All 8 branches covered.">        if (ready) return if (valid(s, allowNoGnss = status == Status.UNSTABLE || !enabled)) listOf(s) else emptyList()</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (elapsed &gt;= timeoutS) {</span>
+<span class="fc" id="L53">            status = Status.UNSTABLE</span>
+<span class="pc bnc" id="L54" title="All 2 branches missed.">            val kept = window.filter { it.timestampS &gt; s.timestampS - windowS }</span>
+<span class="fc" id="L55">            window.clear()</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">            return kept + listOfNotNull(s.takeIf { valid(it, allowNoGnss = true) })</span>
+        }
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        if (elapsed &lt; warmupS || !valid(s, allowNoGnss = false)) return emptyList()</span>
+<span class="fc" id="L59">        status = Status.STABILIZING</span>
+<span class="fc" id="L60">        window += s</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        while (window.first().timestampS &lt; s.timestampS - 2 * windowS) window.removeFirst()</span>
+<span class="fc" id="L62">        val cut = s.timestampS - windowS</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        val older = window.filter { it.timestampS &lt;= cut }</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        val newer = window.filter { it.timestampS &gt; cut }</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (older.size &lt; MIN_PER_WINDOW || newer.size &lt; MIN_PER_WINDOW) return emptyList()</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (window.first().timestampS &gt; s.timestampS - 2 * windowS + SPAN_TOLERANCE_S) return emptyList()</span>
+<span class="fc" id="L67">        val origin = window.first()</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (Geometry.euclidean(median(older, origin), median(newer, origin)) &gt; driftM) return emptyList()</span>
+<span class="fc" id="L69">        status = Status.STABLE</span>
+<span class="fc" id="L70">        window.clear()</span>
+<span class="fc" id="L71">        return newer</span>
+    }
+
+    private fun valid(s: GpsSample, allowNoGnss: Boolean) =
+<span class="pc bpc" id="L75" title="1 of 8 branches missed.">        s.accuracyM &lt;= maxAccuracyM &amp;&amp; GpsPrecision.acceptsSignal(s) &amp;&amp; (allowNoGnss || s.satellites != null)</span>
+
+    private fun median(samples: List&lt;GpsSample&gt;, origin: GpsSample): Point {
+<span class="fc" id="L78">        val xy = GpsMath.toEnu(samples, origin.lat, origin.lon)</span>
+<span class="fc" id="L79">        return Point(mid(xy.map { it.x }), mid(xy.map { it.y }))</span>
+    }
+
+    private fun mid(v: List&lt;Double&gt;): Double {
+<span class="fc" id="L83">        val s = v.sorted()</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2</span>
+    }
+
+    companion object {
+        private const val MIN_PER_WINDOW = 3
+        /** La ventana doble debe cubrir casi 2 × [windowS] (a 1 Hz la primera lectura cae hasta 1 s después del borde). */
+        private const val SPAN_TOLERANCE_S = 1.5
+
+        /** Sin calentamiento ni convergencia (pruebas con lecturas sintéticas, sin datos de satélites). */
+<span class="fc" id="L93">        fun off() = GpsStartGate(enabled = false)</span>
+    }
+}
+
+/** Partida fijada con las lecturas quietas: centro robusto (mediana + descarte 3σ) y su incertidumbre real. */
+<span class="pc" id="L98">data class StartFix(val sample: GpsSample, val sigmaM: Double)</span>
+
+/** Partida robusta con [GpsPrecision.fixCorner]: un rebote no la arrastra y su σ no es la mejor precisión informada. */
+fun robustStart(calibration: List&lt;GpsSample&gt;): StartFix? {
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">    if (calibration.isEmpty()) return null</span>
+<span class="fc" id="L103">    val o = calibration.first()</span>
+<span class="fc" id="L104">    val fix = GpsPrecision.fixCorner(</span>
+<span class="fc" id="L105">        GpsMath.toEnu(calibration, o.lat, o.lon),</span>
+<span class="fc" id="L106">        calibration.map { GpsPrecision.sigmaFromAccuracy(it.accuracyM) },</span>
+<span class="fc" id="L107">        calibration.last().timestampS - calibration.first().timestampS + 1,</span>
+    )
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">    val p = GpsMath.fromEnu(fix.point, o.lat, o.lon, fix.sigmaM * GpsPrecision.ACCURACY_TO_SIGMA, calibration.maxOf { it.timestampS })</span>
+<span class="fc" id="L110">    return StartFix(p, fix.sigmaM)</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

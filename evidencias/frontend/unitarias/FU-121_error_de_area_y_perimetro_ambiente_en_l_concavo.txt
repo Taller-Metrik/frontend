@@ -11,5 +11,5 @@ Resultado obtenido: Ambiente en L (exacto 20.000 m², 24.000 m) · |error| medio
                     después 0.135% · perímetro: antes 39.429% → después 0.085% · suavizado OK 10/10
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:20:14
+Fecha:              2026-12-16 12:12:41
 Captura:            FU-121_error_de_area_y_perimetro_ambiente_en_l_concavo.png

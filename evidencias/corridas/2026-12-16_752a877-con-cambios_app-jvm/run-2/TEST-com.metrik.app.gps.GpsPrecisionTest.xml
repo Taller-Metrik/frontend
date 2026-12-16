@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.metrik.app.gps.GpsPrecisionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-16T16:00:17.163Z" hostname="XINEFDEV" time="0.025">
+  <properties/>
+  <testcase name="incertidumbreCuadrado" classname="com.metrik.app.gps.GpsPrecisionTest" time="0.001"/>
+  <testcase name="fijarEsquina" classname="com.metrik.app.gps.GpsPrecisionTest" time="0.007"/>
+  <testcase name="resumenCalidadSenal" classname="com.metrik.app.gps.GpsPrecisionTest" time="0.007"/>
+  <testcase name="jsonDeLecturaGps" classname="com.metrik.app.gps.GpsPrecisionTest" time="0.004"/>
+  <testcase name="poligonoEsquinasFijadas" classname="com.metrik.app.gps.GpsPrecisionTest" time="0.005"/>
+  <system-out><![CDATA[[FU-45] Incertidumbre del área de un cuadrado
+  Requisito : RF-21
+  Entrada   : Cuadrado de 100 m de lado, σ = 1 m por vértice, k = 2
+  Esperado  : U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,66 m
+  Obtenido  : U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m
+EVIDENCIA_JSON {"id":"FU-45","nombre":"Incertidumbre del área de un cuadrado","requisito":"RF-21","objetivo":"Verificar σ_A² = ¼ Σ σᵢ² dᵢ² en el celular con el caso cerrado σ_A = √2·σ·L.","precondiciones":"","entrada":"Cuadrado de 100 m de lado, σ = 1 m por vértice, k = 2","esperado":"U95 del área = 282,8 m² (2,83 %); U95 del perímetro = 5,66 m","obtenido":"U95 área=282.8 m² (2.83 %), U95 perímetro=5.66 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"incertidumbreCuadrado"}
+[FU-44] Fijación de una esquina con descarte de saltos
+  Requisito : RF-18
+  Entrada   : 30 lecturas quietas en (10, 20) con σ=1,5 m y 3 saltos de 25 m
+  Esperado  : Esquina a menos de 0,8 m del punto real, al menos los 3 saltos descartados (≥ 28 lecturas usadas) y σ ≥ 0,5 m
+  Obtenido  : error=0.52 m, σ=1.52 m, descartadas=4
+EVIDENCIA_JSON {"id":"FU-44","nombre":"Fijación de una esquina con descarte de saltos","requisito":"RF-18","objetivo":"Verificar el promedio ponderado y el descarte de lecturas a más de 3σ (mismo algoritmo que el backend).","precondiciones":"","entrada":"30 lecturas quietas en (10, 20) con σ=1,5 m y 3 saltos de 25 m","esperado":"Esquina a menos de 0,8 m del punto real, al menos los 3 saltos descartados (≥ 28 lecturas usadas) y σ ≥ 0,5 m","obtenido":"error=0.52 m, σ=1.52 m, descartadas=4","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"fijarEsquina"}
+[FU-43] Resumen de la calidad de señal GNSS
+  Requisito : RF-20
+  Entrada   : C/N0 de los satélites usados: 40, 38, 35, 33, 20 y 15 dB-Hz; y una lista vacía
+  Esperado  : 6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 nulo
+  Obtenido  : satélites=6, C/N0=36.5; vacía: 0, null
+EVIDENCIA_JSON {"id":"FU-43","nombre":"Resumen de la calidad de señal GNSS","requisito":"RF-20","objetivo":"Verificar que se cuentan los satélites usados en la solución y se promedia el C/N0 de los 4 más fuertes.","precondiciones":"","entrada":"C/N0 de los satélites usados: 40, 38, 35, 33, 20 y 15 dB-Hz; y una lista vacía","esperado":"6 satélites y C/N0 = 36,5 dB-Hz; sin satélites: 0 y C/N0 nulo","obtenido":"satélites=6, C/N0=36.5; vacía: 0, null","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"resumenCalidadSenal"}
+[FU-47] Datos nuevos de la lectura GPS en el JSON del backend
+  Requisito : RF-18 / RF-20
+  Entrada   : Lectura con esquina 2, 9 satélites y 36 dB-Hz; y lectura sin esos datos
+  Esperado  : La primera incluye las 3 claves; la segunda no incluye ninguna
+  Obtenido  : con datos: {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0,"satellites":9,"cn0_dbhz":36.0,"vertex_id":2} | sin datos: {"lat":-8.13,"lon":-79.04,"accuracy_m":3.0,"timestamp_s":10.0}
+EVIDENCIA_JSON {"id":"FU-47","nombre":"Datos nuevos de la lectura GPS en el JSON del backend","requisito":"RF-18 / RF-20","objetivo":"Verificar que vertex_id, satellites y cn0_dbhz se envían solo cuando existen (compatibilidad).","precondiciones":"","entrada":"Lectura con esquina 2, 9 satélites y 36 dB-Hz; y lectura sin esos datos","esperado":"La primera incluye las 3 claves; la segunda no incluye ninguna","obtenido":"con datos: {\"lat\":-8.13,\"lon\":-79.04,\"accuracy_m\":3.0,\"timestamp_s\":10.0,\"satellites\":9,\"cn0_dbhz\":36.0,\"vertex_id\":2} | sin datos: {\"lat\":-8.13,\"lon\":-79.04,\"accuracy_m\":3.0,\"timestamp_s\":10.0}","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"jsonDeLecturaGps"}
+[FU-46] Polígono con esquinas fijadas y cierre
+  Requisito : RF-18 / RF-19
+  Entrada   : Terreno 100×60 m: 60 lecturas quietas por esquina (σ=1,5 m) y la primera esquina vuelta a fijar al final
+  Esperado  : 4 vértices, área 6000 m² ± 3 %, cierre informado y área real dentro de ± U95
+  Obtenido  : vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m
+EVIDENCIA_JSON {"id":"FU-46","nombre":"Polígono con esquinas fijadas y cierre","requisito":"RF-18 / RF-19","objetivo":"Verificar que el celular arma el terreno con las esquinas fijadas y mide el error de cierre.","precondiciones":"","entrada":"Terreno 100×60 m: 60 lecturas quietas por esquina (σ=1,5 m) y la primera esquina vuelta a fijar al final","esperado":"4 vértices, área 6000 m² ± 3 %, cierre informado y área real dentro de ± U95","obtenido":"vértices=4, área=5910.2 m² ± 334.6, cierre=1.75 m","estado":"APROBADO","clase":"com.metrik.app.gps.GpsPrecisionTest","metodo":"poligonoEsquinasFijadas"}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

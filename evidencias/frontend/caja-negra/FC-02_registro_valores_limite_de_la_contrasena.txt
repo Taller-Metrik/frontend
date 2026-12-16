@@ -1,0 +1,14 @@
+ID:                 FC-02
+Nombre:             Registro: valores límite de la contraseña
+Tipo:               Caja negra (frontend)
+Requisito:          RF-16, RNF-07
+Archivo:            com.metrik.app.blackbox.BlackBoxTest :: registroLimites
+Objetivo:           Verificar el límite inferior de longitud de la contraseña (8 caracteres).
+Precondiciones:     Ninguna.
+Datos de entrada:   Contraseña de 7 caracteres y luego de 8 caracteres
+Resultado esperado: 7 → 'Mínimo 8 caracteres' sin registrar; 8 → registro aceptado
+Resultado obtenido: 7 caracteres → error, llamadas=0; 8 caracteres → registrado=true
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FC-02_registro_valores_limite_de_la_contrasena.png

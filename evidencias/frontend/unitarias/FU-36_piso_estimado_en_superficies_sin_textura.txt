@@ -11,5 +11,5 @@ Resultado esperado: Estimado −1,30 m (origen 'estimado'); luego −1,45 m (ori
 Resultado obtenido: estimado=-1.3 (estimado), real=-1.455 (puntos)
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:21
+Fecha:              2026-12-16 12:16:06
 Captura:            FU-36_piso_estimado_en_superficies_sin_textura.png

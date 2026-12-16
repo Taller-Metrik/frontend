@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MeasureScreen.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.feature.measure</a> &gt; <span class="el_source">MeasureScreen.kt</span></div><h1>MeasureScreen.kt</h1><pre class="source lang-java linenums">package com.metrik.app.feature.measure
+
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddLocation
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.ar.core.Session
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.rememberCoroutineScope
+import com.metrik.app.feature.plan.saveToDownloads
+import com.metrik.app.sensors.ArDiagnostics
+import kotlinx.coroutines.launch
+import com.metrik.app.sensors.ArCameraView
+import com.metrik.app.sensors.ArOdometrySource
+import com.metrik.app.sensors.ArStatus
+import com.metrik.app.sensors.ArSupport
+import com.metrik.app.sensors.OdometrySource
+import com.metrik.app.sensors.HeadingSensor
+import com.metrik.app.sensors.StepOdometrySource
+import com.metrik.app.ui.components.ErrorBanner
+import com.metrik.app.ui.components.MetrikTopBar
+import com.metrik.app.ui.components.PlanDrawing
+import com.metrik.app.ui.components.StatRow
+import com.metrik.app.ui.components.StepsGuide
+import com.metrik.app.ui.components.deg
+import com.metrik.app.ui.components.m
+import com.metrik.app.ui.components.m2
+import com.metrik.app.ui.theme.MetrikColors
+
+/** Modo de odómetro resuelto según Ajustes y el soporte del celular. */
+<span class="fc" id="L83">fun resolveOdometryMode(preference: String, arSupported: Boolean): String = when (preference) {</span>
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">    &quot;arcore&quot; -&gt; if (arSupported) &quot;arcore&quot; else &quot;steps&quot;</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">    &quot;steps&quot; -&gt; &quot;steps&quot;</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">    else -&gt; if (arSupported) &quot;arcore&quot; else &quot;steps&quot;</span>
+<span class="fc" id="L87">}</span>
+
+@Composable
+fun MeasureScreen(
+    vm: MeasureViewModel,
+    odometryPreference: String,
+    heading: HeadingSensor,
+<span class="nc bnc" id="L94" title="All 2 branches missed.">    injectedSource: OdometrySource? = null,</span>
+<span class="nc" id="L95">    stepLengthM: Double = 0.70,</span>
+    onBack: () -&gt; Unit,
+    onSaved: (Long) -&gt; Unit,
+<span class="nc bnc" id="L98" title="All 2 branches missed.">) {</span>
+<span class="nc" id="L99">    val s by vm.state.collectAsStateWithLifecycle()</span>
+<span class="nc" id="L100">    val context = LocalContext.current</span>
+<span class="nc" id="L101">    val activity = context as Activity</span>
+    // null = consultando (la primera respuesta de ARCore suele ser &quot;verificando&quot;)
+<span class="nc bnc" id="L103" title="All 2 branches missed.">    var arSupported by remember { mutableStateOf&lt;Boolean?&gt;(if (injectedSource != null) false else null) }</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">    LaunchedEffect(Unit) { if (arSupported == null) arSupported = ArSupport.awaitSupported(context) }</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">    val mode = remember(odometryPreference, arSupported) {</span>
+<span class="nc bnc" id="L106" title="All 6 branches missed.">        injectedSource?.kind ?: arSupported?.let { resolveOdometryMode(odometryPreference, it) } ?: &quot;checking&quot;</span>
+    }
+<span class="nc" id="L108">    var cameraGranted by remember {</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)</span>
+    }
+<span class="nc" id="L111">    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cameraGranted = it }</span>
+<span class="nc" id="L112">    var session by remember { mutableStateOf&lt;Session?&gt;(null) }</span>
+<span class="nc" id="L113">    var arError by remember { mutableStateOf&lt;String?&gt;(null) }</span>
+<span class="nc" id="L114">    var arStatus by remember { mutableStateOf(ArStatus()) }</span>
+<span class="nc" id="L115">    var diagnosticsPath by remember { mutableStateOf&lt;String?&gt;(null) }</span>
+<span class="nc" id="L116">    val scope = rememberCoroutineScope()</span>
+    // rememberSaveable: ARCore pide que estas marcas sobrevivan a la recreación de la Activity
+<span class="nc" id="L118">    var installRequested by rememberSaveable { mutableStateOf(false) }</span>
+<span class="nc" id="L119">    var permissionAsked by rememberSaveable { mutableStateOf(false) }</span>
+<span class="nc" id="L120">    val arSource = remember { ArOdometrySource() }</span>
+    // Al volver de instalar &quot;Google Play Services for AR&quot; hay que reintentar crear la sesión
+<span class="nc" id="L122">    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()</span>
+<span class="nc" id="L123">    val resumed = lifecycleState.isAtLeast(Lifecycle.State.RESUMED)</span>
+
+<span class="nc bnc" id="L125" title="All 6 branches missed.">    LaunchedEffect(mode, cameraGranted, resumed) {</span>
+<span class="nc bnc" id="L126" title="All 6 branches missed.">        if (injectedSource != null || !resumed || mode != &quot;arcore&quot;) return@LaunchedEffect</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        if (!cameraGranted) {</span>
+            // Una sola vez: el diálogo pausa la Activity y, si se niega, se volvía a pedir en bucle
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (!permissionAsked) { permissionAsked = true; permission.launch(Manifest.permission.CAMERA) }</span>
+<span class="nc" id="L130">            return@LaunchedEffect</span>
+        }
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (session == null) {</span>
+<span class="nc" id="L133">            arError = null</span>
+<span class="nc" id="L134">            session = ArSupport.createSession(</span>
+<span class="nc" id="L135">                activity,</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">                userRequestedInstall = !installRequested,</span>
+<span class="nc" id="L137">                onInstallRequested = { installRequested = true },</span>
+<span class="nc" id="L138">            ) { arError = it }</span>
+        }
+<span class="nc" id="L140">    }</span>
+    // MeasureScreen es el único dueño de la sesión. Este efecto se declara antes que el contenido,
+    // así que Compose lo descarta después que ArCameraView (que ya pausó el hilo GL y la sesión).
+<span class="nc" id="L143">    DisposableEffect(Unit) { onDispose { session?.close() } }</span>
+<span class="nc bnc" id="L144" title="All 4 branches missed.">    LaunchedEffect(s.savedLocalId) { s.savedLocalId?.let(onSaved) }</span>
+
+<span class="nc" id="L146">    Scaffold(topBar = { MetrikTopBar(&quot;Medir ambiente&quot;, onBack = onBack) }) { padding -&gt;</span>
+<span class="nc" id="L147">        Column(Modifier.padding(padding).fillMaxSize()) {</span>
+            // Vista superior: cámara AR o información del modo
+<span class="nc" id="L149">            Box(Modifier.fillMaxWidth().weight(1f).background(Color.Black)) {</span>
+<span class="nc" id="L150">                val sess = session</span>
+<span class="nc bnc" id="L151" title="All 6 branches missed.">                if (injectedSource == null &amp;&amp; mode == &quot;arcore&quot; &amp;&amp; sess != null) {</span>
+<span class="nc" id="L152">                    ArCameraView(sess, onSample = arSource::emit, onStatus = { arStatus = it }, modifier = Modifier.fillMaxSize())</span>
+                    // Mira: lo que se mide es el punto del piso que queda en su centro (verde = sobre el piso)
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                    val aimColor = if (arStatus.aiming) MetrikColors.Ok else Color.White</span>
+<span class="nc" id="L155">                    Canvas(Modifier.align(Alignment.Center).size(56.dp).testTag(&quot;ar_crosshair&quot;)) {</span>
+<span class="nc" id="L156">                        val c = center</span>
+<span class="nc" id="L157">                        val r = size.minDimension / 2</span>
+<span class="nc" id="L158">                        drawCircle(aimColor, radius = r * 0.45f, center = c, style = Stroke(width = 3.dp.toPx()))</span>
+<span class="nc" id="L159">                        drawLine(aimColor, Offset(c.x - r, c.y), Offset(c.x - r * 0.55f, c.y), strokeWidth = 3.dp.toPx())</span>
+<span class="nc" id="L160">                        drawLine(aimColor, Offset(c.x + r * 0.55f, c.y), Offset(c.x + r, c.y), strokeWidth = 3.dp.toPx())</span>
+<span class="nc" id="L161">                        drawLine(aimColor, Offset(c.x, c.y - r), Offset(c.x, c.y - r * 0.55f), strokeWidth = 3.dp.toPx())</span>
+<span class="nc" id="L162">                        drawLine(aimColor, Offset(c.x, c.y + r * 0.55f), Offset(c.x, c.y + r), strokeWidth = 3.dp.toPx())</span>
+<span class="nc" id="L163">                        drawCircle(aimColor, radius = 3.dp.toPx(), center = c)</span>
+<span class="nc" id="L164">                    }</span>
+<span class="nc" id="L165">                    Column(</span>
+<span class="nc" id="L166">                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))</span>
+<span class="nc" id="L167">                            .padding(horizontal = 12.dp, vertical = 6.dp),</span>
+                    ) {
+<span class="nc" id="L169">                        Text(</span>
+<span class="nc bnc" id="L170" title="All 3 branches missed.">                            when (arStatus.floorSource) {</span>
+<span class="nc" id="L171">                                &quot;plano&quot;, &quot;puntos&quot; -&gt; &quot;Piso ✔  ·  Pon la mira en la línea donde el piso toca la pared y camina junto a ella&quot;</span>
+<span class="nc" id="L172">                                &quot;estimado&quot; -&gt; &quot;Piso estimado por la altura del celular (menos preciso): mantén el celular a la altura del pecho&quot;</span>
+<span class="nc" id="L173">                                else -&gt; &quot;Buscando el piso: apunta al piso a 1–2 m y desliza el celular de lado a lado (sin girarlo)&quot;</span>
+                            },
+<span class="nc bnc" id="L175" title="All 3 branches missed.">                            color = when (arStatus.floorSource) {</span>
+<span class="nc" id="L176">                                &quot;plano&quot;, &quot;puntos&quot; -&gt; MetrikColors.Ok</span>
+<span class="nc" id="L177">                                &quot;estimado&quot; -&gt; MetrikColors.Amber</span>
+<span class="nc" id="L178">                                else -&gt; Color.White</span>
+                            },
+<span class="nc" id="L180">                            style = MaterialTheme.typography.labelLarge,</span>
+<span class="nc" id="L181">                            modifier = Modifier.testTag(&quot;ar_planes&quot;),</span>
+                        )
+<span class="nc bnc" id="L183" title="All 4 branches missed.">                        if (arStatus.diagnostics.isNotEmpty()) {</span>
+<span class="nc" id="L184">                            Text(</span>
+<span class="nc" id="L185">                                arStatus.diagnostics, color = Color.White.copy(alpha = 0.7f),</span>
+<span class="nc" id="L186">                                style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(&quot;ar_diagnostics&quot;),</span>
+                            )
+<span class="nc" id="L188">                        }</span>
+<span class="nc" id="L189">                    }</span>
+<span class="nc" id="L190">                } else {</span>
+<span class="nc" id="L191">                    Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {</span>
+<span class="nc" id="L192">                        Text(</span>
+<span class="nc" id="L193">                            when (mode) {</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                                &quot;steps&quot; -&gt; &quot;Odómetro por pasos (sin ARCore)\nCamina pegado a las paredes con el celular al frente&quot;</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                                &quot;checking&quot; -&gt; &quot;Verificando ARCore…&quot;</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                                else -&gt; if (!cameraGranted) &quot;Se necesita permiso de cámara&quot; else &quot;Iniciando ARCore…&quot;</span>
+                            },
+<span class="nc" id="L198">                            color = Color.White, style = MaterialTheme.typography.bodyLarge,</span>
+                        )
+<span class="nc bnc" id="L200" title="All 6 branches missed.">                        if (mode == &quot;arcore&quot; &amp;&amp; !cameraGranted &amp;&amp; injectedSource == null) {</span>
+<span class="nc" id="L201">                            Spacer(Modifier.height(12.dp))</span>
+<span class="nc" id="L202">                            OutlinedButton(onClick = { permission.launch(Manifest.permission.CAMERA) }) {</span>
+<span class="nc" id="L203">                                Text(&quot;Dar permiso de cámara&quot;, color = Color.White)</span>
+<span class="nc" id="L204">                            }</span>
+<span class="nc" id="L205">                        }</span>
+<span class="nc" id="L206">                    }</span>
+                }
+                // Antes de iniciar, el estado de ARCore (calibrando / buscando piso); durante el recorrido, el del odómetro
+<span class="nc bnc" id="L209" title="All 6 branches missed.">                val banner = arError ?: (if (s.phase == MeasurePhase.IDLE &amp;&amp; mode == &quot;arcore&quot;) arStatus.message else s.message)</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">                if (banner != null) {</span>
+<span class="nc" id="L211">                    Text(</span>
+<span class="nc" id="L212">                        banner, color = Color.White,</span>
+<span class="nc" id="L213">                        modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)</span>
+<span class="nc" id="L214">                            .background(Color(0xAA000000), MaterialTheme.shapes.small).padding(8.dp).testTag(&quot;measure_message&quot;),</span>
+                    )
+<span class="nc" id="L216">                }</span>
+<span class="nc" id="L217">                Text(</span>
+<span class="nc" id="L218">                    &quot;Modo: ${mode.uppercase()}&quot;, color = MetrikColors.Amber,</span>
+<span class="nc" id="L219">                    modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),</span>
+                )
+<span class="nc" id="L221">            }</span>
+
+            // Esbozo en vivo / plano resultante
+<span class="nc" id="L224">            Card(Modifier.fillMaxWidth().weight(1f).padding(8.dp)) {</span>
+<span class="nc" id="L225">                PlanDrawing(</span>
+<span class="nc" id="L226">                    track = s.track, corners = s.corners, polygon = s.polygon,</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">                    current = if (s.phase == com.metrik.app.feature.measure.MeasurePhase.MEASURING) s.current else null,</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                    showDimensions = s.phase == MeasurePhase.FINISHED,</span>
+                )
+<span class="nc" id="L230">            }</span>
+
+<span class="nc" id="L232">            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {</span>
+<span class="nc" id="L233">                StepsGuide(</span>
+<span class="nc" id="L234">                    &quot;Cómo medir&quot;,</span>
+<span class="nc" id="L235">                    listOf(</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                        if (mode == &quot;arcore&quot;) &quot;Pon la mira en una esquina del piso y toca Iniciar.&quot; else &quot;Párate en una esquina del ambiente y toca Iniciar.&quot;,</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                        if (mode == &quot;arcore&quot;) &quot;Camina llevando la mira por el borde piso–pared; con la mira en cada esquina toca Esquina.&quot;</span>
+<span class="nc" id="L238">                        else &quot;Camina pegado a la pared; al llegar a cada esquina toca Esquina.&quot;,</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">                        if (mode == &quot;arcore&quot;) &quot;Lleva la mira de vuelta a la esquina inicial y toca Finalizar.&quot; else &quot;Vuelve al punto de inicio y toca Finalizar.&quot;,</span>
+                    ),
+<span class="nc" id="L241">                    current = when {</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">                        s.phase == MeasurePhase.IDLE -&gt; 0</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">                        s.phase == MeasurePhase.MEASURING -&gt; 1</span>
+<span class="nc" id="L244">                        else -&gt; 2</span>
+                    },
+<span class="nc" id="L246">                    modifier = Modifier.padding(vertical = 8.dp),</span>
+                )
+<span class="nc" id="L248">                ErrorBanner(s.error)</span>
+<span class="nc bnc" id="L249" title="All 4 branches missed.">                when (s.phase) {</span>
+<span class="nc" id="L250">                    MeasurePhase.IDLE -&gt; Button(</span>
+<span class="nc" id="L251">                        onClick = {</span>
+<span class="nc bnc" id="L252" title="All 4 branches missed.">                            val source = injectedSource ?: if (mode == &quot;arcore&quot;) arSource else StepOdometrySource(context, stepLengthM)</span>
+<span class="nc bnc" id="L253" title="All 2 branches missed.">                            if (source === arSource) { diagnosticsPath = null; ArDiagnostics.start() }</span>
+<span class="nc bnc" id="L254" title="All 4 branches missed.">                            vm.start(source, if (heading.available &amp;&amp; injectedSource == null) heading.headingDeg else null)</span>
+<span class="nc" id="L255">                        },</span>
+                        // Con ARCore solo se inicia cuando el seguimiento ya es estable: antes, iniciar
+                        // mientras ARCore armaba su mapa sumaba metros sin moverse.
+<span class="nc bnc" id="L258" title="All 10 branches missed.">                        enabled = injectedSource != null || mode == &quot;steps&quot; || (mode == &quot;arcore&quot; &amp;&amp; session != null &amp;&amp; arStatus.ready),</span>
+<span class="nc" id="L259">                        modifier = Modifier.fillMaxWidth().testTag(&quot;measure_start&quot;),</span>
+<span class="nc" id="L260">                    ) {</span>
+<span class="nc" id="L261">                        Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(6.dp))</span>
+<span class="nc bnc" id="L262" title="All 8 branches missed.">                        val waiting = injectedSource == null &amp;&amp; (mode == &quot;checking&quot; || (mode == &quot;arcore&quot; &amp;&amp; !arStatus.ready))</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">                        Text(if (waiting) &quot;Esperando a la cámara…&quot; else &quot;Iniciar recorrido&quot;)</span>
+<span class="nc" id="L264">                    }</span>
+
+<span class="nc" id="L266">                    MeasurePhase.MEASURING -&gt; {</span>
+<span class="nc" id="L267">                        StatRow(&quot;Tramo actual&quot;, s.segmentM.m())</span>
+<span class="nc" id="L268">                        StatRow(&quot;Distancia total&quot;, s.totalM.m())</span>
+<span class="nc" id="L269">                        StatRow(&quot;Muros marcados&quot;, s.walls.size.toString())</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">                        s.distanceToStartM?.let { d -&gt;</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">                            if (s.nearStart) Text(</span>
+<span class="nc" id="L272">                                &quot;✔ Llegaste al punto de inicio: toca Finalizar&quot;,</span>
+<span class="nc" id="L273">                                color = MetrikColors.Ok, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag(&quot;near_start&quot;),</span>
+<span class="nc" id="L274">                            ) else StatRow(&quot;Distancia al inicio&quot;, d.m())</span>
+<span class="nc" id="L275">                        }</span>
+<span class="nc bnc" id="L276" title="All 4 branches missed.">                        s.walls.lastOrNull()?.turnSnappedDeg?.let { StatRow(&quot;Último giro (giroscopio)&quot;, it.deg()) }</span>
+<span class="nc" id="L277">                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {</span>
+<span class="nc" id="L278">                            Button(</span>
+<span class="nc" id="L279">                                onClick = vm::markCorner, modifier = Modifier.weight(1f).testTag(&quot;measure_corner&quot;),</span>
+<span class="nc" id="L280">                                colors = ButtonDefaults.buttonColors(containerColor = MetrikColors.Corner),</span>
+<span class="nc" id="L281">                            ) { Icon(Icons.Filled.AddLocation, null); Spacer(Modifier.width(6.dp)); Text(&quot;Esquina&quot;) }</span>
+<span class="nc" id="L282">                            Button(</span>
+<span class="nc" id="L283">                                onClick = {</span>
+<span class="nc" id="L284">                                    vm.finish()</span>
+                                    // Registro de lo que vio la cámara → Descargas/MetriK (para diagnosticar en pruebas)
+<span class="nc bnc" id="L286" title="All 2 branches missed.">                                    ArDiagnostics.stop()?.let { csv -&gt;</span>
+<span class="nc" id="L287">                                        val name = &quot;MetriK_diagnostico_&quot; + java.text.SimpleDateFormat(&quot;yyyyMMdd_HHmmss&quot;, java.util.Locale.US).format(java.util.Date()) + &quot;.csv&quot;</span>
+<span class="nc" id="L288">                                        scope.launch {</span>
+<span class="nc" id="L289">                                            diagnosticsPath = runCatching { saveToDownloads(context, name, csv.toByteArray(), &quot;text/csv&quot;) }</span>
+<span class="nc bnc" id="L290" title="All 2 branches missed.">                                                .getOrElse { &quot;no se pudo guardar (${it.message})&quot; }</span>
+<span class="nc" id="L291">                                        }</span>
+<span class="nc" id="L292">                                    }</span>
+<span class="nc" id="L293">                                },</span>
+<span class="nc" id="L294">                                modifier = Modifier.weight(1f).testTag(&quot;measure_finish&quot;),</span>
+<span class="nc" id="L295">                            ) {</span>
+<span class="nc" id="L296">                                Icon(Icons.Filled.CheckCircle, null); Spacer(Modifier.width(6.dp)); Text(&quot;Finalizar&quot;)</span>
+<span class="nc" id="L297">                            }</span>
+<span class="nc" id="L298">                        }</span>
+                    }
+
+<span class="nc" id="L301">                    MeasurePhase.FINISHED -&gt; {</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">                        diagnosticsPath?.let {</span>
+<span class="nc" id="L303">                            Text(</span>
+<span class="nc" id="L304">                                &quot;Diagnóstico de la cámara guardado: $it&quot;,</span>
+<span class="nc" id="L305">                                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(&quot;diagnostics_saved&quot;),</span>
+                            )
+<span class="nc" id="L307">                        }</span>
+<span class="nc" id="L308">                        val a = s.analysis</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">                        if (a != null) {</span>
+<span class="nc" id="L310">                            Text(&quot;Plano suavizado&quot;, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</span>
+<span class="nc" id="L311">                            StatRow(&quot;Área&quot;, a.areaM2.m2())</span>
+<span class="nc" id="L312">                            StatRow(&quot;Perímetro&quot;, a.perimeterM.m())</span>
+<span class="nc" id="L313">                            StatRow(&quot;Muros&quot;, &quot;${a.wallLengthsM.size} (${a.concaveVertices.size} esquina(s) cóncava(s))&quot;)</span>
+<span class="nc" id="L314">                            StatRow(&quot;Error de cierre&quot;, s.closureErrorM.m())</span>
+<span class="nc" id="L315">                            StatRow(&quot;Escala sugerida&quot;, &quot;1:${s.scaleDenominator}&quot;)</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">                            if (!s.closed) Text(</span>
+<span class="nc" id="L317">                                &quot;El recorrido no terminó en el punto de inicio: se cerró automáticamente (EX-01)&quot;,</span>
+<span class="nc" id="L318">                                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,</span>
+<span class="nc" id="L319">                            )</span>
+<span class="nc" id="L320">                            var name by rememberSaveable { mutableStateOf(&quot;&quot;) }</span>
+<span class="nc" id="L321">                            OutlinedTextField(</span>
+<span class="nc" id="L322">                                name, { name = it }, label = { Text(&quot;Nombre del ambiente&quot;) }, singleLine = true,</span>
+<span class="nc" id="L323">                                modifier = Modifier.fillMaxWidth().testTag(&quot;survey_name&quot;),</span>
+                            )
+<span class="nc" id="L325">                            Button(onClick = { vm.save(name) }, modifier = Modifier.fillMaxWidth().testTag(&quot;survey_save&quot;)) { Text(&quot;Guardar plano&quot;) }</span>
+<span class="nc" id="L326">                        }</span>
+<span class="nc" id="L327">                        OutlinedButton(onClick = vm::reset, modifier = Modifier.fillMaxWidth()) {</span>
+<span class="nc" id="L328">                            Icon(Icons.Filled.Replay, null); Spacer(Modifier.width(6.dp)); Text(&quot;Repetir recorrido&quot;)</span>
+<span class="nc" id="L329">                        }</span>
+                    }
+<span class="nc" id="L331">                }</span>
+<span class="nc" id="L332">                Spacer(Modifier.height(8.dp))</span>
+<span class="nc" id="L333">            }</span>
+<span class="nc" id="L334">        }</span>
+<span class="nc" id="L335">    }</span>
+<span class="nc" id="L336">}</span>
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

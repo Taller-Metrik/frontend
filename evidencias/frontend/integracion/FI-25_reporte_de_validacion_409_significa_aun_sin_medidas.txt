@@ -11,5 +11,5 @@ Resultado esperado: primer get() = null; segundo lanza HttpException 500
 Resultado obtenido: 409 → null; 500 → HttpException: 'fallo interno'
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:37
+Fecha:              2026-12-16 12:08:34
 Captura:            FI-25_reporte_de_validacion_409_significa_aun_sin_medidas.png

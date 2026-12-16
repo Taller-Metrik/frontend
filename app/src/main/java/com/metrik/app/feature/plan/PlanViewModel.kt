@@ -105,7 +105,7 @@ class PlanViewModel(
     private fun runBusy(block: suspend () -> Unit) {
         _state.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
-            runCatching { block() }.onFailure { t -> _state.update { it.copy(error = t.userMessage()) } }
+            runCatching { block() }.onFailure { t -> android.util.Log.w("MetrikPlan", "operación fallida", t); _state.update { it.copy(error = t.userMessage()) } }
             _state.update { it.copy(busy = false) }
         }
     }

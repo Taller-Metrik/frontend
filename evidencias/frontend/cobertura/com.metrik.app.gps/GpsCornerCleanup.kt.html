@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GpsCornerCleanup.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.gps</a> &gt; <span class="el_source">GpsCornerCleanup.kt</span></div><h1>GpsCornerCleanup.kt</h1><pre class="source lang-java linenums">package com.metrik.app.gps
+
+import com.metrik.app.core.geometry.Geometry
+import com.metrik.app.core.geometry.Point
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
+
+/**
+ * Limpieza de esquinas espurias antes de compensar la poligonal ([GpsTraverse.adjust]).
+ *
+ * Al volver a la partida por un lugar angosto (un puente, una vereda) es fácil tocar «Esquina» de más: dos veces en
+ * el mismo sitio, a mitad de un lado recto o ya parado en la partida. Con el GPS rebotando entre barandas, cada una de
+ * esas esquinas recibe un ancla corrida unos metros hacia un lado u otro y el final sale en zigzag con lados cortitos.
+ *
+ * Todo se mide sobre el recorrido (pasos + brújula, o el trazo), no sobre las anclas GPS: lo que se caminó dice si
+ * hubo un giro. Los criterios son conservadores; una esquina se descarta solo si:
+ * 1. **Doble toque:** está a menos de [DOUBLE_TAP_M] de la esquina anterior y se caminó menos de [DOUBLE_TAP_PATH_M]
+ *    entre ambas.
+ * 2. **En la partida al final:** es de las últimas (todas las que la siguen también lo están) y queda a menos de
+ *    [START_RADIUS_M] del final del recorrido, o a menos de [START_RADIUS_SOFT_M] si además no dobla (desvío menor
+ *    que [START_SOFT_OFFSET_M] respecto de la recta a la partida). El cierre ya lo da Finalizar.
+ * 2b. **Ida y vuelta junto a la partida:** entre las últimas esquinas que quedan todas a menos de
+ *    [CLUSTER_RADIUS_M] del final, una en la que el recorrido vuelve atrás (giro &gt; [CLUSTER_REVERSAL_DEG]) con algún
+ *    lado de menos de [CLUSTER_SIDE_M] (buscando la partida se va y se viene). Del grupo se conserva solo la que más
+ *    abarca la figura (el borde de afuera: el final del puente de vuelta); las demás eran la búsqueda de la partida.
+ * 3. **Zigzag:** dos esquinas seguidas, a menos de [ZIGZAG_SIDE_M], con giros fuertes (&gt; [ZIGZAG_TURN_DEG]) en
+ *    sentidos opuestos, y la recta de antes y la de después son la misma: casi paralelas (&lt; [ZIGZAG_PARALLEL_DEG]),
+ *    se separan menos de [ZIGZAG_OFFSET_M] y ninguna de las dos esquinas se aparta más de [ZIGZAG_CHORD_M] de la
+ *    cuerda entre sus vecinas.
+ *    Un escalón real (giros de 90° que dejan las rectas corridas, p. ej. 4,6 m) no cumple esto último.
+ * 4. **Casi colineal:** el rumbo cambia menos de [COLLINEAR_TURN_DEG] y la esquina se aparta menos de
+ *    [COLLINEAR_OFFSET_M] de la recta entre sus vecinas.
+ *
+ * Las esquinas que la persona confirmó tocando dos veces (lado de menos de 2 m, esquina junto a la partida; ver
+ * [com.metrik.app.feature.gps.GpsCornerTap]) no se descartan por ninguna regla.
+ *
+ * Siempre quedan al menos [MIN_CORNERS] esquinas (lo que exige el ajuste). Si no hay nada espurio devuelve todas.
+ */
+object GpsCornerCleanup {
+    const val DOUBLE_TAP_M = 2.0
+    const val DOUBLE_TAP_PATH_M = 4.0
+    const val START_RADIUS_M = 3.0
+    const val START_RADIUS_SOFT_M = 6.0
+    const val START_SOFT_OFFSET_M = 2.0
+    const val CLUSTER_RADIUS_M = 12.0
+    const val CLUSTER_REVERSAL_DEG = 120.0
+    const val CLUSTER_SIDE_M = 8.0
+    const val ZIGZAG_SIDE_M = 6.0
+    const val ZIGZAG_TURN_DEG = 30.0
+    const val ZIGZAG_OFFSET_M = 2.0
+    const val ZIGZAG_PARALLEL_DEG = 25.0
+    const val ZIGZAG_CHORD_M = 3.0
+    const val COLLINEAR_TURN_DEG = 15.0
+    const val COLLINEAR_OFFSET_M = 1.5
+    const val MIN_CORNERS = 2
+
+    /**
+     * @param track recorrido con la partida en el primer punto y el final (de vuelta en la partida) en el último.
+     * @param cornerIdx índice del recorrido de cada esquina, en orden.
+     * @param anchors ancla GPS de cada esquina (o null): ante un doble toque se conserva la que tiene ancla.
+     * @param locked posiciones (en [cornerIdx]) de las esquinas que la persona confirmó tocando dos veces (un lado de
+     *   menos de 2 m, una esquina junto a la partida): ninguna regla las descarta.
+     * @return posiciones (en [cornerIdx]) de las esquinas que se conservan, en orden.
+     */
+<span class="fc" id="L66">    fun keep(track: List&lt;Point&gt;, cornerIdx: List&lt;Int&gt;, anchors: List&lt;GpsTraverse.Anchor?&gt;, locked: Set&lt;Int&gt; = emptySet()): List&lt;Int&gt; {</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        require(cornerIdx.size == anchors.size) { &quot;Cada esquina necesita su ancla (o null)&quot; }</span>
+<span class="pc bpc" id="L68" title="6 of 12 branches missed.">        if (track.size &lt; 2 || cornerIdx.size &lt;= MIN_CORNERS || cornerIdx.any { it !in track.indices }) return cornerIdx.indices.toList()</span>
+<span class="fc" id="L69">        val cum = DoubleArray(track.size)</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (i in 1 until track.size) cum[i] = cum[i - 1] + Geometry.euclidean(track[i - 1], track[i])</span>
+<span class="fc" id="L71">        val kept = cornerIdx.indices.toMutableList()</span>
+<span class="fc" id="L72">        val start = track.first()</span>
+<span class="fc" id="L73">        val end = track.last()</span>
+<span class="fc" id="L74">        fun p(j: Int) = track[cornerIdx[kept[j]]]</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        fun prev(j: Int) = if (j == 0) start else p(j - 1)</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        fun next(j: Int) = if (j == kept.lastIndex) end else p(j + 1)</span>
+        // Confirmada por la persona (segundo toque): ninguna regla la descarta
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        fun free(j: Int) = kept[j] !in locked</span>
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        while (kept.size &gt; MIN_CORNERS) {</span>
+            // 1. Doble toque: se queda la que tiene ancla (si la segunda la tiene y la primera no). Si alguna de las dos
+            //    está confirmada, el lado corto es real y no se toca
+<span class="fc" id="L83">            val tap = (1 until kept.size).firstOrNull { j -&gt;</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">                free(j - 1) &amp;&amp; free(j) &amp;&amp;</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">                    Geometry.euclidean(p(j - 1), p(j)) &lt; DOUBLE_TAP_M &amp;&amp; cum[cornerIdx[kept[j]]] - cum[cornerIdx[kept[j - 1]]] &lt; DOUBLE_TAP_PATH_M</span>
+            }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (tap != null) {</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">                val drop = if (anchors[kept[tap - 1]] == null &amp;&amp; anchors[kept[tap]] != null) tap - 1 else tap</span>
+<span class="fc" id="L89">                kept.removeAt(drop); continue</span>
+            }
+            // 2. En la partida al final: solo la última esquina (luego se revisa la anterior)
+<span class="fc" id="L92">            val last = kept.lastIndex</span>
+<span class="fc" id="L93">            val dEnd = Geometry.euclidean(p(last), end)</span>
+<span class="fc bfc" id="L94" title="All 8 branches covered.">            if (free(last) &amp;&amp; (dEnd &lt; START_RADIUS_M || (dEnd &lt; START_RADIUS_SOFT_M &amp;&amp; offset(p(last), prev(last), end) &lt; START_SOFT_OFFSET_M))) {</span>
+<span class="fc" id="L95">                kept.removeAt(last); continue</span>
+            }
+            // 2b. Ida y vuelta junto a la partida: las últimas esquinas, todas cerca del final
+<span class="fc" id="L98">            var first = kept.size</span>
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">            while (first &gt; 0 &amp;&amp; Geometry.euclidean(p(first - 1), end) &lt; CLUSTER_RADIUS_M) first--</span>
+<span class="fc" id="L100">            val back = (first until kept.size).filter { j -&gt;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                abs(turnDeg(prev(j), p(j), next(j))) &gt; CLUSTER_REVERSAL_DEG &amp;&amp;</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                    minOf(Geometry.euclidean(prev(j), p(j)), Geometry.euclidean(p(j), next(j))) &lt; CLUSTER_SIDE_M</span>
+            }
+<span class="fc bfc" id="L104" title="All 4 branches covered.">            if (back.isNotEmpty()) {</span>
+                // Del ir y venir se queda una sola: la que más abarca la figura (el borde de afuera, p. ej. el final
+                // del puente de vuelta); las que quedan adentro son la búsqueda de la partida
+<span class="fc" id="L107">                val outside = kept.subList(0, first).map { track[cornerIdx[it]] }</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">                val sign = signedArea(listOf(start) + outside + kept.subList(first, kept.size).map { track[cornerIdx[it]] }).let { if (it &lt; 0) -1.0 else 1.0 }</span>
+<span class="fc" id="L109">                val best = (first until kept.size).maxByOrNull { j -&gt; sign * signedArea(listOf(start) + outside + p(j)) }!!</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                val candidates = (first until kept.size).filter { it != best }.reversed()</span>
+                // Si la única del grupo es la que vuelve atrás, sale ella (salvo las confirmadas)
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                val drop = (candidates.ifEmpty { listOf(best) }).filter(::free).take(kept.size - MIN_CORNERS)</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">                if (drop.isNotEmpty()) {</span>
+<span class="fc" id="L114">                    drop.forEach { kept.removeAt(it) }</span>
+<span class="fc" id="L115">                    continue</span>
+                }
+            }
+            // 3. Zigzag: dos esquinas cercanas que giran fuerte en sentidos opuestos y vuelven a la misma recta
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (kept.size - 2 &gt;= MIN_CORNERS) {</span>
+<span class="fc" id="L120">                val zig = (0 until kept.lastIndex).firstOrNull { j -&gt;</span>
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">                    if (!free(j) || !free(j + 1)) return@firstOrNull false</span>
+<span class="fc" id="L122">                    val a = p(j); val b = p(j + 1); val pa = prev(j); val nb = next(j + 1)</span>
+<span class="fc" id="L123">                    val ta = turnDeg(pa, a, b); val tb = turnDeg(a, b, nb)</span>
+<span class="pc bpc" id="L124" title="2 of 6 branches missed.">                    Geometry.euclidean(a, b) &lt; ZIGZAG_SIDE_M &amp;&amp; abs(ta) &gt; ZIGZAG_TURN_DEG &amp;&amp; abs(tb) &gt; ZIGZAG_TURN_DEG &amp;&amp;</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">                        ta * tb &lt; 0 &amp;&amp; minOf(lineDistance(nb, pa, a), lineDistance(pa, b, nb)) &lt; ZIGZAG_OFFSET_M &amp;&amp;</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                        abs(turnDeg(pa, a, Point(a.x + nb.x - b.x, a.y + nb.y - b.y))) &lt; ZIGZAG_PARALLEL_DEG &amp;&amp;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                        maxOf(offset(a, pa, nb), offset(b, pa, nb)) &lt; ZIGZAG_CHORD_M</span>
+                }
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                if (zig != null) { kept.removeAt(zig + 1); kept.removeAt(zig); continue }</span>
+            }
+            // 4. Casi colineal: se descarta la que menos dobla
+<span class="fc" id="L132">            val flat = kept.indices.filter { j -&gt;</span>
+<span class="pc bpc" id="L133" title="1 of 6 branches missed.">                free(j) &amp;&amp; abs(turnDeg(prev(j), p(j), next(j))) &lt; COLLINEAR_TURN_DEG &amp;&amp; offset(p(j), prev(j), next(j)) &lt; COLLINEAR_OFFSET_M</span>
+<span class="fc" id="L134">            }.minByOrNull { j -&gt; abs(turnDeg(prev(j), p(j), next(j))) }</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (flat != null) { kept.removeAt(flat); continue }</span>
+<span class="fc" id="L136">            break</span>
+        }
+<span class="fc" id="L138">        return kept</span>
+    }
+
+    /** Giro (grados, con signo) al pasar por [b] viniendo de [a] y yendo a [c]; 0 si algún lado no tiene largo. */
+    private fun turnDeg(a: Point, b: Point, c: Point): Double {
+<span class="fc" id="L143">        val ux = b.x - a.x; val uy = b.y - a.y</span>
+<span class="fc" id="L144">        val vx = c.x - b.x; val vy = c.y - b.y</span>
+<span class="pc bpc" id="L145" title="2 of 4 branches missed.">        if (hypot(ux, uy) &lt; 1e-6 || hypot(vx, vy) &lt; 1e-6) return 0.0</span>
+<span class="fc" id="L146">        return Math.toDegrees(atan2(ux * vy - uy * vx, ux * vx + uy * vy))</span>
+    }
+
+    /** Área con signo (fórmula de Gauss) del polígono [v]: positiva en sentido antihorario. */
+    private fun signedArea(v: List&lt;Point&gt;): Double =
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        v.indices.sumOf { i -&gt; val a = v[i]; val b = v[(i + 1) % v.size]; a.x * b.y - b.x * a.y } / 2</span>
+
+    /** Distancia de [p] al segmento [a]–[b]. */
+    private fun offset(p: Point, a: Point, b: Point): Double {
+<span class="fc" id="L155">        val dx = b.x - a.x; val dy = b.y - a.y</span>
+<span class="fc" id="L156">        val len2 = dx * dx + dy * dy</span>
+<span class="pc bpc" id="L157" title="2 of 4 branches missed.">        if (len2 == 0.0) return Geometry.euclidean(p, a)</span>
+<span class="fc" id="L158">        val t = (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).coerceIn(0.0, 1.0)</span>
+<span class="fc" id="L159">        return Geometry.euclidean(p, Point(a.x + dx * t, a.y + dy * t))</span>
+    }
+
+    /** Distancia de [p] a la recta (infinita) por [a] y [b]. */
+    private fun lineDistance(p: Point, a: Point, b: Point): Double {
+<span class="fc" id="L164">        val dx = b.x - a.x; val dy = b.y - a.y</span>
+<span class="fc" id="L165">        val len = hypot(dx, dy)</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (len &lt; 1e-6) return Geometry.euclidean(p, a)</span>
+<span class="fc" id="L167">        return abs((p.x - a.x) * dy - (p.y - a.y) * dx) / len</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

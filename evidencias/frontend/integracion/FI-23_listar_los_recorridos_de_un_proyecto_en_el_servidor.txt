@@ -11,5 +11,5 @@ Resultado esperado: 2 recorridos con nombre, área y perímetro; vértices vací
 Resultado obtenido: Aula 1: 20.0 m², 18.0 m, vértices=0 | Patio: 120.5 m², 44.2 m, vértices=0
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:15:22
+Fecha:              2026-12-16 12:08:20
 Captura:            FI-23_listar_los_recorridos_de_un_proyecto_en_el_servidor.png

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MetrikDatabase_Impl.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.metrik.app.data.local</a> &gt; <span class="el_source">MetrikDatabase_Impl.kt</span></div><h1>MetrikDatabase_Impl.kt</h1><pre class="source lang-java linenums">package com.metrik.app.`data`.local
+
+import androidx.room.InvalidationTracker
+import androidx.room.RoomOpenDelegate
+import androidx.room.migration.AutoMigrationSpec
+import androidx.room.migration.Migration
+import androidx.room.util.TableInfo
+import androidx.room.util.TableInfo.Companion.read
+import androidx.room.util.dropFtsSyncTriggers
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
+import javax.`annotation`.processing.Generated
+import kotlin.Lazy
+import kotlin.String
+import kotlin.Suppress
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.MutableList
+import kotlin.collections.MutableMap
+import kotlin.collections.MutableSet
+import kotlin.collections.Set
+import kotlin.collections.mutableListOf
+import kotlin.collections.mutableMapOf
+import kotlin.collections.mutableSetOf
+import kotlin.reflect.KClass
+
+<span class="nc" id="L27">@Generated(value = [&quot;androidx.room.RoomProcessor&quot;])</span>
+@Suppress(names = [&quot;UNCHECKED_CAST&quot;, &quot;DEPRECATION&quot;, &quot;REDUNDANT_PROJECTION&quot;, &quot;REMOVAL&quot;])
+public class MetrikDatabase_Impl : MetrikDatabase() {
+<span class="nc" id="L30">  private val _surveyDao: Lazy&lt;SurveyDao&gt; = lazy {</span>
+<span class="nc" id="L31">    SurveyDao_Impl(this)</span>
+  }
+
+  protected override fun createOpenDelegate(): RoomOpenDelegate {
+<span class="nc" id="L35">    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(1, &quot;27a1218f3c36969838156deadb08d06d&quot;, &quot;a08a659905014bb43456ef346b05c956&quot;) {</span>
+      public override fun createAllTables(connection: SQLiteConnection) {
+<span class="nc" id="L37">        connection.execSQL(&quot;CREATE TABLE IF NOT EXISTS `surveys` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `projectId` INTEGER NOT NULL, `name` TEXT NOT NULL, `mode` TEXT NOT NULL, `pointsJson` TEXT NOT NULL, `cornersJson` TEXT, `gpsJson` TEXT, `captureJson` TEXT, `verticesJson` TEXT NOT NULL, `areaM2` REAL NOT NULL, `perimeterM` REAL NOT NULL, `scaleDenominator` INTEGER NOT NULL, `closed` INTEGER NOT NULL, `remoteId` INTEGER, `createdAt` INTEGER NOT NULL)&quot;)</span>
+<span class="nc" id="L38">        connection.execSQL(&quot;CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)&quot;)</span>
+<span class="nc" id="L39">        connection.execSQL(&quot;INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '27a1218f3c36969838156deadb08d06d')&quot;)</span>
+<span class="nc" id="L40">      }</span>
+
+      public override fun dropAllTables(connection: SQLiteConnection) {
+<span class="nc" id="L43">        connection.execSQL(&quot;DROP TABLE IF EXISTS `surveys`&quot;)</span>
+<span class="nc" id="L44">      }</span>
+
+      public override fun onCreate(connection: SQLiteConnection) {
+<span class="nc" id="L47">      }</span>
+
+      public override fun onOpen(connection: SQLiteConnection) {
+<span class="nc" id="L50">        internalInitInvalidationTracker(connection)</span>
+<span class="nc" id="L51">      }</span>
+
+      public override fun onPreMigrate(connection: SQLiteConnection) {
+<span class="nc" id="L54">        dropFtsSyncTriggers(connection)</span>
+<span class="nc" id="L55">      }</span>
+
+      public override fun onPostMigrate(connection: SQLiteConnection) {
+<span class="nc" id="L58">      }</span>
+
+      public override fun onValidateSchema(connection: SQLiteConnection): RoomOpenDelegate.ValidationResult {
+<span class="nc" id="L61">        val _columnsSurveys: MutableMap&lt;String, TableInfo.Column&gt; = mutableMapOf()</span>
+<span class="nc" id="L62">        _columnsSurveys.put(&quot;id&quot;, TableInfo.Column(&quot;id&quot;, &quot;INTEGER&quot;, true, 1, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L63">        _columnsSurveys.put(&quot;projectId&quot;, TableInfo.Column(&quot;projectId&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L64">        _columnsSurveys.put(&quot;name&quot;, TableInfo.Column(&quot;name&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L65">        _columnsSurveys.put(&quot;mode&quot;, TableInfo.Column(&quot;mode&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L66">        _columnsSurveys.put(&quot;pointsJson&quot;, TableInfo.Column(&quot;pointsJson&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L67">        _columnsSurveys.put(&quot;cornersJson&quot;, TableInfo.Column(&quot;cornersJson&quot;, &quot;TEXT&quot;, false, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L68">        _columnsSurveys.put(&quot;gpsJson&quot;, TableInfo.Column(&quot;gpsJson&quot;, &quot;TEXT&quot;, false, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L69">        _columnsSurveys.put(&quot;captureJson&quot;, TableInfo.Column(&quot;captureJson&quot;, &quot;TEXT&quot;, false, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L70">        _columnsSurveys.put(&quot;verticesJson&quot;, TableInfo.Column(&quot;verticesJson&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L71">        _columnsSurveys.put(&quot;areaM2&quot;, TableInfo.Column(&quot;areaM2&quot;, &quot;REAL&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L72">        _columnsSurveys.put(&quot;perimeterM&quot;, TableInfo.Column(&quot;perimeterM&quot;, &quot;REAL&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L73">        _columnsSurveys.put(&quot;scaleDenominator&quot;, TableInfo.Column(&quot;scaleDenominator&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L74">        _columnsSurveys.put(&quot;closed&quot;, TableInfo.Column(&quot;closed&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L75">        _columnsSurveys.put(&quot;remoteId&quot;, TableInfo.Column(&quot;remoteId&quot;, &quot;INTEGER&quot;, false, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L76">        _columnsSurveys.put(&quot;createdAt&quot;, TableInfo.Column(&quot;createdAt&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY))</span>
+<span class="nc" id="L77">        val _foreignKeysSurveys: MutableSet&lt;TableInfo.ForeignKey&gt; = mutableSetOf()</span>
+<span class="nc" id="L78">        val _indicesSurveys: MutableSet&lt;TableInfo.Index&gt; = mutableSetOf()</span>
+<span class="nc" id="L79">        val _infoSurveys: TableInfo = TableInfo(&quot;surveys&quot;, _columnsSurveys, _foreignKeysSurveys, _indicesSurveys)</span>
+<span class="nc" id="L80">        val _existingSurveys: TableInfo = read(connection, &quot;surveys&quot;)</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (!_infoSurveys.equals(_existingSurveys)) {</span>
+<span class="nc" id="L82">          return RoomOpenDelegate.ValidationResult(false, &quot;&quot;&quot;</span>
+              |surveys(com.metrik.app.data.local.SurveyEntity).
+              | Expected:
+<span class="nc" id="L85">              |&quot;&quot;&quot;.trimMargin() + _infoSurveys + &quot;&quot;&quot;</span>
+              |
+              | Found:
+<span class="nc" id="L88">              |&quot;&quot;&quot;.trimMargin() + _existingSurveys)</span>
+        }
+<span class="nc" id="L90">        return RoomOpenDelegate.ValidationResult(true, null)</span>
+      }
+    }
+<span class="nc" id="L93">    return _openDelegate</span>
+  }
+
+  protected override fun createInvalidationTracker(): InvalidationTracker {
+<span class="nc" id="L97">    val _shadowTablesMap: MutableMap&lt;String, String&gt; = mutableMapOf()</span>
+<span class="nc" id="L98">    val _viewTables: MutableMap&lt;String, Set&lt;String&gt;&gt; = mutableMapOf()</span>
+<span class="nc" id="L99">    return InvalidationTracker(this, _shadowTablesMap, _viewTables, &quot;surveys&quot;)</span>
+  }
+
+  public override fun clearAllTables() {
+<span class="nc" id="L103">    super.performClear(false, &quot;surveys&quot;)</span>
+<span class="nc" id="L104">  }</span>
+
+  protected override fun getRequiredTypeConverterClasses(): Map&lt;KClass&lt;*&gt;, List&lt;KClass&lt;*&gt;&gt;&gt; {
+<span class="nc" id="L107">    val _typeConvertersMap: MutableMap&lt;KClass&lt;*&gt;, List&lt;KClass&lt;*&gt;&gt;&gt; = mutableMapOf()</span>
+<span class="nc" id="L108">    _typeConvertersMap.put(SurveyDao::class, SurveyDao_Impl.getRequiredConverters())</span>
+<span class="nc" id="L109">    return _typeConvertersMap</span>
+  }
+
+  public override fun getRequiredAutoMigrationSpecClasses(): Set&lt;KClass&lt;out AutoMigrationSpec&gt;&gt; {
+<span class="nc" id="L113">    val _autoMigrationSpecsSet: MutableSet&lt;KClass&lt;out AutoMigrationSpec&gt;&gt; = mutableSetOf()</span>
+<span class="nc" id="L114">    return _autoMigrationSpecsSet</span>
+  }
+
+  public override fun createAutoMigrations(autoMigrationSpecs: Map&lt;KClass&lt;out AutoMigrationSpec&gt;, AutoMigrationSpec&gt;): List&lt;Migration&gt; {
+<span class="nc" id="L118">    val _autoMigrations: MutableList&lt;Migration&gt; = mutableListOf()</span>
+<span class="nc" id="L119">    return _autoMigrations</span>
+  }
+
+<span class="nc" id="L122">  public override fun surveyDao(): SurveyDao = _surveyDao.value</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span>Generated by the Android Gradle plugin 9.4.0</div></body></html>

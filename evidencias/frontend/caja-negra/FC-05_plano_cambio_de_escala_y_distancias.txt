@@ -1,0 +1,15 @@
+ID:                 FC-05
+Nombre:             Plano: cambio de escala y distancias
+Tipo:               Caja negra (frontend)
+Requisito:          RF-07, RF-10
+Archivo:            com.metrik.app.blackbox.BlackBoxTest :: planEscala
+Objetivo:           Verificar que al elegir otra escala cambian las medidas en papel y que se
+                    muestran ambas distancias.
+Precondiciones:     Ninguna.
+Datos de entrada:   Aula 5×4 m; escala 1:50 → 1:100; vértices V1 y V3
+Resultado esperado: Muro 1: 100.0 mm → 50.0 mm; Euclidiana 6.40 m y Manhattan 9.00 m
+Resultado obtenido: 1:50 → 100.0 mm; 1:100 → 50.0 mm; Euclidiana 6.40 m; Manhattan 9.00 m
+Estado:             APROBADO
+Entorno:            Celular ABR-LX3 (Android 15)
+Fecha:              2026-12-16 12:03:17
+Captura:            FC-05_plano_cambio_de_escala_y_distancias.png

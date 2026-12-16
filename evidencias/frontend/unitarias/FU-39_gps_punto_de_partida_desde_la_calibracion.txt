@@ -11,5 +11,5 @@ Resultado esperado: Partida a menos de 0,2 m del origen; precisión 3 m
 Resultado obtenido: distancia al origen=0.048 m, precisión=3.0 m
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:23:39
+Fecha:              2026-12-16 12:16:28
 Captura:            FU-39_gps_punto_de_partida_desde_la_calibracion.png

@@ -13,5 +13,5 @@ Resultado esperado: 0 pasos por los picos aislados; los 5 pasos de la caminata (
 Resultado obtenido: aislados=0, caminata por paso=[0, 0, 3, 1, 1]
 Estado:             APROBADO
 Entorno:            JVM (Gradle testDebugUnitTest)
-Fecha:              2026-12-16 00:25:07
+Fecha:              2026-12-16 12:18:05
 Captura:            FU-65_pasos_solo_en_racha_de_caminata.png
